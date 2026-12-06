@@ -1278,7 +1278,7 @@ public sealed class MainWindow : Window
         // ----- now playing: the vinyl and the lyrics -----
         p.Children.Add(Caps("Now playing"));
         var music = new StackPanel();
-        music.Children.Add(Divided(IconRow("\uE958", "Vinyl", "The album spinning, with the song's progress under it",
+        music.Children.Add(Divided(IconRow("\uE958", "Vinyl", "The album spinning, with the song's progress under it (off hides both)",
             Switch(settings.PlayerRecord, on => { settings.PlayerRecord = on; Save(); }))));
         music.Children.Add(Divided(SliderRow("\uE740", "Vinyl size", settings.PlayerSize, "Smaller", "Larger", v => { settings.PlayerSize = v; Save(); })));
         music.Children.Add(Divided(IconRow("\uE8D6", "Open on the lyrics", "Start with the words instead of the clock",
@@ -1286,6 +1286,11 @@ public sealed class MainWindow : Window
         music.Children.Add(SliderRow("\uE8D2", "Lyrics size", settings.LockLyricSize, "Smaller", "Larger", v => { settings.LockLyricSize = v; Save(); }));
         p.Children.Add(Panel(music, 0, 16));
         p.Children.Add(Note("The lyrics use the style picked on the Lyrics page."));
+
+        // ----- other screens -----
+        p.Children.Add(Caps("Other screens"));
+        p.Children.Add(Panel(SliderRow("\uE7F4", "Album size", settings.LockCardSize, "Smaller", "Larger", v => { settings.LockCardSize = v; Save(); }), 0, 16));
+        p.Children.Add(Note("Every other monitor shows the album art, the song and its progress on the same background."));
 
         // ----- sounds -----
         p.Children.Add(Caps("Sounds"));
@@ -1401,8 +1406,11 @@ public sealed class MainWindow : Window
 
         // ----- other screens -----
         p.Children.Add(Caps("Other screens"));
-        p.Children.Add(Panel(IconRow("\uE7F4", "Album on other screens", "Every other monitor shows the album art and the song's progress, on the same background",
-            Switch(settings.DesktopOtherScreens, on => { settings.DesktopOtherScreens = on; Save(); })), 0, 16));
+        var others = new StackPanel();
+        others.Children.Add(Divided(IconRow("\uE7F4", "Album on other screens", "Every other monitor shows the album art and the song's progress, on the same background",
+            Switch(settings.DesktopOtherScreens, on => { settings.DesktopOtherScreens = on; Save(); }))));
+        others.Children.Add(SliderRow("\uE740", "Size", settings.DesktopCardSize, "Smaller", "Larger", v => { settings.DesktopCardSize = v; Save(); }));
+        p.Children.Add(Panel(others, 0, 16));
         p.Children.Add(Note("The lyrics (or the album scene) stay on the screen picked in Displays. NotchWave Lock always does the same on every screen."));
 
         return p;
@@ -2022,6 +2030,64 @@ public sealed class MainWindow : Window
     //  General
     // =====================================================================
 
+    /// <summary>
+    /// The logo, alive: the lime tile with the black pill, its four bars bouncing like a
+    /// level meter (they hold still with Effects set to Light). Drawn in code so it stays sharp.
+    /// </summary>
+    private static FrameworkElement AnimatedLogo(double size)
+    {
+        double k = size / 512.0;                       // drawn on the app icon's 512 grid
+        var lime = new SolidColorBrush(Color.FromArgb(255, 0xC8, 0xFF, 0x3E));
+        var tile = new Grid { Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Center };
+        tile.Children.Add(new Border { CornerRadius = new CornerRadius(112 * k), Background = lime });
+        var pill = new Border
+        {
+            Width = 356 * k,
+            Height = 136 * k,
+            CornerRadius = new CornerRadius(68 * k),
+            Background = new SolidColorBrush(Color.FromArgb(255, 13, 13, 13)),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var bars = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 * k, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var story = new Microsoft.UI.Xaml.Media.Animation.Storyboard();
+        var heights = new[] { 46.0, 92, 62, 32 };
+        var speeds = new[] { 0.52, 0.38, 0.47, 0.61 };
+        for (int i = 0; i < heights.Length; i++)
+        {
+            var scale = new ScaleTransform { ScaleY = 1 };
+            var bar = new Border
+            {
+                Width = 17 * k,
+                Height = heights[i] * k,
+                CornerRadius = new CornerRadius(8.5 * k),
+                Background = lime,
+                RenderTransform = scale,
+                RenderTransformOrigin = new Point(0.5, 0.5),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            bars.Children.Add(bar);
+            var bounce = new Microsoft.UI.Xaml.Media.Animation.DoubleAnimation
+            {
+                From = 0.45,
+                To = i == 1 ? 1.15 : 1.45,
+                Duration = TimeSpan.FromSeconds(speeds[i]),
+                AutoReverse = true,
+                RepeatBehavior = Microsoft.UI.Xaml.Media.Animation.RepeatBehavior.Forever,
+                BeginTime = TimeSpan.FromSeconds(i * 0.13),
+                EasingFunction = new Microsoft.UI.Xaml.Media.Animation.SineEase { EasingMode = Microsoft.UI.Xaml.Media.Animation.EasingMode.EaseInOut },
+            };
+            Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTarget(bounce, scale);
+            Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTargetProperty(bounce, "ScaleY");
+            story.Children.Add(bounce);
+        }
+        pill.Child = bars;
+        tile.Children.Add(pill);
+        tile.Loaded += (_, _) => { if (!Native.Motion.Calm) story.Begin(); };
+        tile.Unloaded += (_, _) => story.Stop();
+        return tile;
+    }
+
     private UIElement GeneralPage()
     {
         var p = Column(720);
@@ -2029,10 +2095,24 @@ public sealed class MainWindow : Window
 
         // ----- who we are -----
         var head = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Spacing = 4, Margin = new Thickness(0, 0, 0, 8) };
-        string logo = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "NotchWave.png");
-        if (File.Exists(logo)) head.Children.Add(new Image { Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(logo)), Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Center });
+        head.Children.Add(AnimatedLogo(80));
         head.Children.Add(new TextBlock { Text = "NotchWave", FontSize = 22, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center });
         head.Children.Add(new TextBlock { Text = $"Version {((App)Application.Current).Updater.Version} · made by Ayush Pandey", Foreground = Dim, HorizontalAlignment = HorizontalAlignment.Center });
+        var coffee = new Button
+        {
+            Content = new TextBlock { Text = "☕  Buy me a coffee", FontWeight = FontWeights.SemiBold },
+            Background = new SolidColorBrush(Color.FromArgb(255, 255, 221, 0)),
+            Foreground = new SolidColorBrush(Color.FromArgb(255, 13, 12, 10)),
+            BorderThickness = new Thickness(0),
+            CornerRadius = new CornerRadius(18),
+            Padding = new Thickness(18, 8, 18, 8),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Margin = new Thickness(0, 10, 0, 0),
+        };
+        ToolTipService.SetToolTip(coffee, "buymeacoffee.com/ayush_wg218");
+        coffee.Click += async (_, _) => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://buymeacoffee.com/ayush_wg218"));
+        head.Children.Add(coffee);
+        head.Children.Add(new TextBlock { Text = "NotchWave is free. If you enjoy it, a coffee keeps it going.", FontSize = 12, Foreground = Faint, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) });
         p.Children.Add(head);
 
         // ----- updates -----

@@ -202,7 +202,7 @@ public sealed class LockWindow : Window
         lyricIndex = int.MinValue;
         bool lyricsView = view == View.Lyrics && island.Lyrics != null && island.Playing?.HasTimeline == true;
         clockPanel.Visibility = lyricsView ? Visibility.Collapsed : Visibility.Visible;
-        vinyl.Visibility = island.Playing == null ? Visibility.Collapsed : Visibility.Visible; // under the lyrics too
+        vinyl.Visibility = VinylShown ? Visibility.Visible : Visibility.Collapsed; // under the lyrics too
         if (!lyricsView) words.ShowLine(null, clock.Elapsed.TotalSeconds); // the background stays
     }
 
@@ -216,6 +216,9 @@ public sealed class LockWindow : Window
     // =====================================================================
     //  Look
     // =====================================================================
+
+    /// <summary>The vinyl and its progress bar: on in settings, and something playing.</summary>
+    private bool VinylShown => settings.PlayerRecord && island.Playing != null;
 
     private bool LyricsView => view == View.Lyrics && island.Lyrics != null && island.Playing?.HasTimeline == true;
 
@@ -281,7 +284,7 @@ public sealed class LockWindow : Window
         double k = 0.7 + 0.6 * settings.PlayerSize;
         vinyl.RenderTransform = new ScaleTransform { ScaleX = k, ScaleY = k };
         vinyl.RenderTransformOrigin = new Point(0.5, 1);
-        record.Visibility = settings.PlayerRecord ? Visibility.Visible : Visibility.Collapsed;
+        vinyl.Visibility = VinylShown ? Visibility.Visible : Visibility.Collapsed; // off: the record and its bar
 
         // ----- lyrics: size, and room for the vinyl below -----
         words.TextScale = LyricsCanvas.SizeScale(settings.LockLyricSize);
@@ -300,7 +303,7 @@ public sealed class LockWindow : Window
     private void OnMedia()
     {
         var np = island.Playing;
-        vinyl.Visibility = np == null ? Visibility.Collapsed : Visibility.Visible;
+        vinyl.Visibility = VinylShown ? Visibility.Visible : Visibility.Collapsed;
         if (backdrop.Refresh()) ApplyInk(); // music started or stopped: Aura/Cover ⇄ desktop
         if (np == null) return;
         _ = LabelRecord(np);

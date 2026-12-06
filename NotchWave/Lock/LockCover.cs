@@ -113,6 +113,7 @@ internal sealed class LockCover : Window
     private void OnMedia()
     {
         backdrop.Refresh();
+        card.Size = settings.LockCardSize;
         card.SetInk(backdrop.Light);
         card.SetSong(island.Playing, settings.LockBlackWhite);
     }

@@ -24,6 +24,17 @@ public sealed class NowPlayingCard : Grid
     private readonly Border track, fill;
     private readonly ScaleTransform progress = new() { ScaleX = 0 };
     private string artKey = "-";
+    private double share = 0.6;
+
+    /// <summary>The size setting (0 … 1): the card takes 30 % … 90 % of the screen's height.</summary>
+    public double Size
+    {
+        set
+        {
+            share = 0.3 + 0.6 * Math.Clamp(value, 0, 1);
+            if (ActualHeight > 0) box.Height = Math.Max(160, ActualHeight * share);
+        }
+    }
 
     public NowPlayingCard()
     {
@@ -80,7 +91,7 @@ public sealed class NowPlayingCard : Grid
             VerticalAlignment = VerticalAlignment.Center,
         };
         Children.Add(box);
-        SizeChanged += (_, e) => box.Height = Math.Max(200, e.NewSize.Height * 0.62);
+        SizeChanged += (_, e) => box.Height = Math.Max(160, e.NewSize.Height * share);
         SetInk(light: false);
     }
 

@@ -106,7 +106,7 @@ public sealed class DesktopLyricsWindow : Window
         // which flashed on picture and cover backgrounds. Only act on our own settings.
         string signature = string.Join("|", settings.DesktopLyrics, settings.DesktopStyle, settings.LyricSize,
             settings.DesktopDisplayName, settings.LyricStyle, settings.LyricBackground,
-            settings.LyricColor, settings.LyricScatter, settings.LyricTilt, settings.LyricPictures, settings.LockBlur, settings.LyricCoverBlur);
+            settings.LyricColor, settings.LyricScatter, settings.LyricTilt, settings.LyricPictures, settings.LockBlur, settings.LyricCoverBlur, settings.DesktopCardSize);
         if (signature == appliedSignature) return;
         appliedSignature = signature;
         if (settings.LockBlur != lockBlur)
@@ -125,6 +125,7 @@ public sealed class DesktopLyricsWindow : Window
         }
         lightBackground = style == DesktopStyle.Lyrics && settings.LyricBackground == LyricBackground.White;
         card.SetInk(lightBackground);
+        card.Size = settings.DesktopCardSize;
         screenName = settings.DesktopDisplayName;
         album.SetStyle(style);
 
