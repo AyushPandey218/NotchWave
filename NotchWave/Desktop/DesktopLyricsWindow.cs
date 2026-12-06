@@ -65,6 +65,8 @@ public sealed class DesktopLyricsWindow : Window
     private double lastFit;
     private string appliedSignature = "";
     private double lockBlur = -1;   // Aura uses the lock screen's blur amount
+    private double coverBlur = -1;  // Cover: the Lyrics tab's Cover blur (album styles stay sharp)
+    private int coverRequest;
 
     /// <param name="companionScreen">For a companion: the device name of its screen.</param>
     public DesktopLyricsWindow(string? companionScreen = null)
@@ -104,7 +106,7 @@ public sealed class DesktopLyricsWindow : Window
         // which flashed on picture and cover backgrounds. Only act on our own settings.
         string signature = string.Join("|", settings.DesktopLyrics, settings.DesktopStyle, settings.LyricSize,
             settings.DesktopDisplayName, settings.LyricStyle, settings.LyricBackground,
-            settings.LyricColor, settings.LyricScatter, settings.LyricTilt, settings.LyricPictures, settings.LockBlur);
+            settings.LyricColor, settings.LyricScatter, settings.LyricTilt, settings.LyricPictures, settings.LockBlur, settings.LyricCoverBlur);
         if (signature == appliedSignature) return;
         appliedSignature = signature;
         if (settings.LockBlur != lockBlur)
@@ -115,6 +117,12 @@ public sealed class DesktopLyricsWindow : Window
 
         enabled = settings.DesktopLyrics;
         style = settings.DesktopStyle;
+        double cb = style == DesktopStyle.Lyrics ? LyricsCanvas.CoverBlur(settings.LyricCoverBlur) : 0;
+        if (cb != coverBlur)
+        {
+            coverBlur = cb;
+            _ = FeedCover(playing?.Art, artKey);
+        }
         lightBackground = style == DesktopStyle.Lyrics && settings.LyricBackground == LyricBackground.White;
         card.SetInk(lightBackground);
         screenName = settings.DesktopDisplayName;
@@ -154,12 +162,22 @@ public sealed class DesktopLyricsWindow : Window
             var glow = await ImageBlur.FromBytesAsync(np?.Art, 0.7);
             if (artKey != key) return; // a newer song arrived meanwhile
             canvas.SetArt(look);
-            canvas.SetSoftBackdrop(cover);   // Cover background: the album itself, sharp, behind
-            canvas.SetCoverArt(np?.Art);     // …and the water that reveals it
+            _ = FeedCover(np?.Art, key);     // Cover background: the album and the water over it
             _ = BlurForAura(np?.Art, key);
             album.SetCover(cover, glow);
         }
         Refresh();
+    }
+
+    /// <summary>Cover: the album behind, and the water that reveals it, blurred as set.</summary>
+    private async Task FeedCover(byte[]? art, string key)
+    {
+        int request = ++coverRequest;
+        byte[]? bytes = await ImageBlur.BytesAsync(art, Math.Max(0, coverBlur));
+        var image = await ImageBlur.FromBytesAsync(bytes, 0);
+        if (artKey != key || request != coverRequest) return; // a newer song or setting arrived meanwhile
+        canvas.SetSoftBackdrop(image);
+        canvas.SetCoverArt(bytes);
     }
 
     /// <summary>Aura: the album blurred the way the lock screen blurs it.</summary>

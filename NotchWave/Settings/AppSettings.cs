@@ -22,6 +22,7 @@ public sealed class AppSettings
     public double LyricScatter { get; set; } = DefaultScatter;
     public double LyricTilt { get; set; } = DefaultTilt;
     public bool LyricPictures { get; set; } = true;
+    public double LyricCoverBlur { get; set; }              // Cover background: 0 sharp … 1 soft
     public double LyricSize { get; set; } = 0.5;         // desktop lyrics: 0 small … 1 big (0.5 = normal)
     public double LockLyricSize { get; set; } = 0.5;     // lock-screen lyrics: 0 small … 1 big
     public bool LockBlackWhite { get; set; } = true;     // the lock screen in black and white

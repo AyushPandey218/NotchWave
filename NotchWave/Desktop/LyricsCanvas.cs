@@ -28,6 +28,9 @@ internal sealed class LyricsCanvas : Grid
     private readonly ScaleTransform stageScale = new();
     private double bottomRoom;
 
+    /// <summary>The Cover-blur setting (0 … 1) as an image blur: soft at most, never a plain wash.</summary>
+    public static double CoverBlur(double setting) => 0.6 * Math.Clamp(setting, 0, 1);
+
     /// <summary>The lyrics-size setting (0 … 1) as a scale: 0.55× … 1.45×, 1× in the middle.</summary>
     public static double SizeScale(double setting) => 0.55 + 0.9 * Math.Clamp(setting, 0, 1);
 

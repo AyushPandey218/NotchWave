@@ -144,15 +144,17 @@ internal sealed class LockBackdrop
     {
         var mode = Mode();
         if (mode is not (LockBackground.Cover or LockBackground.Aura)) return;
-        string key = $"{np.ArtKey}|{settings.LockBlackWhite}|{settings.LockBlur:0.00}|{mode}";
+        string key = $"{np.ArtKey}|{settings.LockBlackWhite}|{settings.LockBlur:0.00}|{settings.LyricCoverBlur:0.00}|{mode}";
         if (key == feedKey) return;
         feedKey = key;
         byte[]? art = settings.LockBlackWhite ? await ImageBlur.GrayBytesAsync(np.Art) : np.Art;
-        var sharp = await ImageBlur.FromBytesAsync(art, 0);
+        // Cover: the album and its water, blurred as on the Lyrics tab.
+        byte[]? coverArt = await ImageBlur.BytesAsync(art, LyricsCanvas.CoverBlur(settings.LyricCoverBlur));
+        var sharp = await ImageBlur.FromBytesAsync(coverArt, 0);
         var soft = await ImageBlur.FromBytesAsync(art, Math.Max(0.35, settings.LockBlur));
         if (feedKey != key) return;
         Canvas.SetSoftBackdrop(sharp);
-        Canvas.SetCoverArt(art);
+        Canvas.SetCoverArt(coverArt);
         Canvas.SetAuraBackdrop(soft);
     }
 

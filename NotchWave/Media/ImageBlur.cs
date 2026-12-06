@@ -39,9 +39,16 @@ internal static class ImageBlur
     }
 
     /// <summary>The picture in black and white, as PNG bytes (up to 800 px wide).</summary>
-    public static async Task<byte[]?> GrayBytesAsync(byte[]? data)
+    public static Task<byte[]?> GrayBytesAsync(byte[]? data) => BytesAsync(data, 0, gray: true);
+
+    /// <summary>
+    /// The picture blurred (same scale as <see cref="FromBytesAsync"/>) and/or in black and
+    /// white, as PNG bytes, for things that take raw image data (the Cover water).
+    /// </summary>
+    public static async Task<byte[]?> BytesAsync(byte[]? data, double blur, bool gray = false)
     {
         if (data == null || data.Length == 0) return null;
+        if (blur < 0.02 && !gray) return data;
         try
         {
             using var stream = new InMemoryRandomAccessStream();
@@ -53,15 +60,23 @@ internal static class ImageBlur
             }
             stream.Seek(0);
             var decoder = await BitmapDecoder.CreateAsync(stream);
-            uint width = Math.Min(decoder.PixelWidth, 800u);
+            uint width = blur < 0.02 ? Math.Min(decoder.PixelWidth, 800u) : (uint)Math.Round(300 - 282 * Math.Sqrt(blur));
             uint height = (uint)Math.Max(1, Math.Round(width * (double)decoder.PixelHeight / Math.Max(1, decoder.PixelWidth)));
             var t = new BitmapTransform { ScaledWidth = width, ScaledHeight = height, InterpolationMode = BitmapInterpolationMode.Fant };
             var pixels = (await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, t,
                 ExifOrientationMode.RespectExifOrientation, ColorManagementMode.DoNotColorManage)).DetachPixelData();
-            for (int i = 0; i + 3 < pixels.Length; i += 4)
+            if (blur >= 0.02)
             {
-                byte l = (byte)Math.Round(pixels[i] * 0.114 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.299);
-                pixels[i] = pixels[i + 1] = pixels[i + 2] = l;
+                int passes = blur > 0.5 ? 3 : 2;
+                for (int i = 0; i < passes; i++) pixels = BoxBlur(pixels, (int)width, (int)height, 1);
+            }
+            if (gray)
+            {
+                for (int i = 0; i + 3 < pixels.Length; i += 4)
+                {
+                    byte l = (byte)Math.Round(pixels[i] * 0.114 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.299);
+                    pixels[i] = pixels[i + 1] = pixels[i + 2] = l;
+                }
             }
             using var output = new InMemoryRandomAccessStream();
             var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, output);

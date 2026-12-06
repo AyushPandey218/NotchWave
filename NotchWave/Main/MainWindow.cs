@@ -1528,17 +1528,26 @@ public sealed class MainWindow : Window
         p.Children.Add(Caps("Background"));
         string[] bgHints =
         {
-            "Plain black", "Plain white, with dark text", "The album, sharp, with water smearing across it", "The album blurred like the lock screen, with a glow of its colours",
+            "Plain black", "Plain white, with dark text", "The album, with water smearing across it", "The album blurred like the lock screen, with a glow of its colours",
         };
         var bgHint = new TextBlock { FontSize = 12, Foreground = Faint, Margin = new Thickness(4, 4, 0, 0), Text = bgHints[(int)settings.LyricBackground] };
+        var coverBlur = Panel(SliderRow("\uE727", "Cover blur", settings.LyricCoverBlur, "Sharp", "Soft", v =>
+        {
+            settings.LyricCoverBlur = v;
+            settings.Save();
+        }), 0, 16);
+        coverBlur.Margin = new Thickness(0, 12, 0, 0);
+        coverBlur.Visibility = settings.LyricBackground == LyricBackground.Cover ? Visibility.Visible : Visibility.Collapsed;
         p.Children.Add(Segmented(new[] { "Black", "White", "Cover", "Aura" }, (int)settings.LyricBackground, i =>
         {
             settings.LyricBackground = (LyricBackground)i;
             settings.Save();
             bgHint.Text = bgHints[i];
+            coverBlur.Visibility = i == (int)LyricBackground.Cover ? Visibility.Visible : Visibility.Collapsed;
             preview?.Apply(settings);
         }));
         p.Children.Add(bgHint);
+        p.Children.Add(coverBlur);
 
         // ----- size -----
         p.Children.Add(Caps("Size"));
