@@ -321,7 +321,7 @@ internal sealed class ExpandedView : Grid
                 : Windows.UI.Color.FromArgb(255, 255, 159, 10)); // orange: microphone
             inUseText.Text = cameraApp != null && micApp != null && micApp != cameraApp ? $"{cameraApp} · {micApp}" : app;
         }
-        if (Current == Tab.Privacy) privacyView.Refresh();
+        if (Current == Tab.Privacy) privacyView.Refresh(); // any app starting or stopping
     }
 
     private (Border, FontIcon) TabPill(string glyph, Tab tab)

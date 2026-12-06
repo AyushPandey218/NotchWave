@@ -12,7 +12,7 @@ internal sealed record PrivacyUse(bool Camera, string App, bool Active, DateTime
 /// registry for its own privacy indicator (CapabilityAccessManager\ConsentStore): every
 /// app that used the webcam or microphone has a key, and while it's still in use its
 /// LastUsedTimeStop is 0. Read every 1.5 s, off the UI thread; Changed fires (on the
-/// UI thread) only when something changes, with the name of the app that started.
+/// UI thread) whenever any app starts or stops, with every app in use.
 /// </summary>
 internal sealed class PrivacyWatch : IDisposable
 {
@@ -20,10 +20,10 @@ internal sealed class PrivacyWatch : IDisposable
 
     private readonly DispatcherQueue ui;
     private readonly CancellationTokenSource stop = new();
-    private (string? Camera, string? Mic) last = (null, null);
+    private string lastKey = "";
 
-    /// <summary>Camera in use (by which app), microphone in use (by which app).</summary>
-    public event Action<string?, string?>? Changed;
+    /// <summary>The apps using the camera or microphone now, whenever that set changes.</summary>
+    public event Action<IReadOnlyList<PrivacyUse>>? Changed;
 
     public PrivacyWatch(DispatcherQueue ui)
     {
@@ -37,11 +37,14 @@ internal sealed class PrivacyWatch : IDisposable
         {
             try
             {
-                var now = (InUse("webcam"), InUse("microphone"));
-                if (now != last)
+                // Every app in use now (camera and mic), so a second app starting, or one of
+                // two stopping, is a change too — not just the first one.
+                var active = Snapshot().Where(u => u.Active).ToList();
+                string key = string.Join("|", active.Select(u => $"{(u.Camera ? 'c' : 'm')}:{u.App}").OrderBy(k => k));
+                if (key != lastKey)
                 {
-                    last = now;
-                    ui.TryEnqueue(() => Changed?.Invoke(now.Item1, now.Item2));
+                    lastKey = key;
+                    ui.TryEnqueue(() => Changed?.Invoke(active));
                 }
             }
             catch (Exception ex)
@@ -50,50 +53,6 @@ internal sealed class PrivacyWatch : IDisposable
             }
             try { await Task.Delay(1500, stop.Token); } catch (OperationCanceledException) { }
         }
-    }
-
-    /// <summary>The name of an app using <paramref name="capability"/> now, or null.</summary>
-    private static string? InUse(string capability)
-    {
-        using var root = Registry.CurrentUser.OpenSubKey($@"{Store}\{capability}");
-        if (root == null) return null;
-        foreach (string name in root.GetSubKeyNames())
-        {
-            using var app = root.OpenSubKey(name);
-            if (app == null) continue;
-            if (name == "NonPackaged")
-            {
-                // Desktop apps: one key per program, named by its path with \ written as #.
-                foreach (string exe in app.GetSubKeyNames())
-                {
-                    using var e = app.OpenSubKey(exe);
-                    if (Active(e)) return Pretty(exe.Replace('#', '\\'));
-                }
-            }
-            else if (Active(app))
-            {
-                return Pretty(name);
-            }
-        }
-        return null;
-    }
-
-    private static bool Active(RegistryKey? key)
-    {
-        if (key == null) return false;
-        long start = Convert.ToInt64(key.GetValue("LastUsedTimeStart") ?? 0L);
-        long end = Convert.ToInt64(key.GetValue("LastUsedTimeStop") ?? 0L);
-        return start > 0 && end == 0;
-    }
-
-    /// <summary>"C:\…\Zoom.exe" → "Zoom"; "Microsoft.WindowsCamera_8wekyb3d8bbwe" → "Camera".</summary>
-    private static string Pretty(string name)
-    {
-        if (name.Contains('\\')) return Path.GetFileNameWithoutExtension(name);
-        string package = name.Split('_')[0];
-        string last = package[(package.LastIndexOf('.') + 1)..];
-        if (last.StartsWith("Windows", StringComparison.Ordinal) && last.Length > 7) last = last[7..]; // WindowsCamera → Camera
-        return last;
     }
 
     /// <summary>
@@ -148,6 +107,16 @@ internal sealed class PrivacyWatch : IDisposable
         if (start <= 0) return;
         DateTime? Time(long t) { try { return t > 0 ? DateTime.FromFileTime(t) : null; } catch { return null; } }
         all.Add(new PrivacyUse(camera, app, end == 0, Time(start), Time(end)));
+    }
+
+    /// <summary>"C:\…\Zoom.exe" → "Zoom"; "Microsoft.WindowsCamera_8wekyb3d8bbwe" → "Camera".</summary>
+    private static string Pretty(string name)
+    {
+        if (name.Contains('\\')) return Path.GetFileNameWithoutExtension(name);
+        string package = name.Split('_')[0];
+        string last = package[(package.LastIndexOf('.') + 1)..];
+        if (last.StartsWith("Windows", StringComparison.Ordinal) && last.Length > 7) last = last[7..]; // WindowsCamera → Camera
+        return last;
     }
 
     public void Dispose() => stop.Cancel();

@@ -101,6 +101,7 @@ public sealed class IslandWindow : Window
     private readonly Native.DeviceBatteryWatch batteries;
     private bool privacyDots = true, deviceBattery = true;
     private (string? Camera, string? Mic) inUse;
+    private IReadOnlyList<Native.PrivacyUse> activeUses = Array.Empty<Native.PrivacyUse>();
     private readonly DispatcherQueueTimer momentTimer;
     private readonly DispatcherQueueTimer watchTimer;
     private Grid root = null!;
@@ -242,14 +243,15 @@ public sealed class IslandWindow : Window
 
         // Camera and microphone in use: dots in the notch, and a note naming the app.
         privacy = new Native.PrivacyWatch(queue);
-        privacy.Changed += (camera, mic) =>
+        privacy.Changed += active =>
         {
-            var was = inUse;
-            inUse = (camera, mic);
-            ShowPrivacy();
-            if (!privacyDots) return;
-            if (camera != null && was.Camera == null) ShowNote("\uE714", $"{camera} is using your camera", TimeSpan.FromSeconds(4));
-            else if (mic != null && was.Mic == null) ShowNote("\uE720", $"{mic} is using your microphone", TimeSpan.FromSeconds(4));
+            var started = active.Where(u => !activeUses.Any(w => w.Camera == u.Camera && w.App == u.App)).ToList();
+            activeUses = active;
+            inUse = (active.FirstOrDefault(u => u.Camera)?.App, active.FirstOrDefault(u => !u.Camera)?.App);
+            ShowPrivacy(); // dots, the pill, and the Privacy tab if it's open
+            if (!privacyDots || started.Count == 0) return;
+            var first = started.FirstOrDefault(u => u.Camera) ?? started[0]; // the camera is the bigger news
+            ShowNote(first.Camera ? "\uE714" : "\uE720", $"{first.App} is using your {(first.Camera ? "camera" : "microphone")}", TimeSpan.FromSeconds(4));
         };
 
         // Earbuds, headphones and controllers: their battery when they connect.

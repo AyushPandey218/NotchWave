@@ -94,6 +94,21 @@ internal abstract class ListTab : StackPanel
 /// </summary>
 internal sealed class PrivacyView : ListTab
 {
+    private readonly DispatcherQueueTimer tick;
+
+    public PrivacyView()
+    {
+        // While the tab is on screen: redraw now and then so "12 min ago" stays true
+        // (starts and stops redraw it straight away, from the watcher).
+        tick = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        tick.Interval = TimeSpan.FromSeconds(20);
+        tick.Tick += (_, _) => { if (Visibility == Visibility.Visible) Refresh(); else tick.Stop(); };
+        RegisterPropertyChangedCallback(VisibilityProperty, (_, _) =>
+        {
+            if (Visibility == Visibility.Visible) tick.Start(); else tick.Stop();
+        });
+    }
+
     public override void Refresh()
     {
         var uses = PrivacyWatch.Snapshot();
