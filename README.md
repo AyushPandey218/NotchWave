@@ -213,6 +213,10 @@ There's nothing to bump by hand: the version you release is the version. Either:
 GitHub Actions builds NotchWave on Windows, wraps it with Velopack (custom splash with a lime progress bar, no wizard) and publishes a release with the installer and the update packages. Installed copies pick the update up within a few hours, or straight away from **General → Updates**.
 </details>
 
+## 📄 License
+
+NotchWave is licensed under the [MIT License](LICENSE). Copyright © 2026 Ayush Pandey.
+
 ## 🙏 Credits
 
 Inspired by [Needle](https://needlemac.com) and Apple's Dynamic Island.
