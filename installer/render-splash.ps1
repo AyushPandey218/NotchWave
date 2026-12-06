@@ -1,4 +1,6 @@
-# Rebuild the native-size installer artwork. No simulated progress indicator.
+# Rebuild the native-size installer artwork. The progress bar isn't drawn here:
+# Velopack draws the real one along the bottom edge (--splashProgressColor in release.yml),
+# so the bottom corners stay square for it to sit flush.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $bitmap = [Drawing.Bitmap]::new(760, 420)
@@ -22,6 +24,7 @@ $surface = Brush '#10110F'; $panel = Brush '#171A14'; $black = Brush '#050605'
 try {
     $g.Clear([Drawing.Color]::Transparent)
     Rounded 0 0 760 420 24 $surface
+    $g.FillRectangle($surface, 0, 396, 760, 24)   # square bottom edge for the progress bar
     Rounded 32 32 36 36 11 $lime
     Rounded 38 44 24 12 6 $black
     Rounded 44 47 3 6 1.5 $lime; Rounded 49 45 3 10 1.5 $lime; Rounded 54 48 3 4 1.5 $lime

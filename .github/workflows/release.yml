@@ -56,7 +56,7 @@ jobs:
           vpk pack --packId NotchWaveApp --packVersion ${{ env.VERSION }} --packDir publish
           --mainExe NotchWave.exe --packTitle NotchWave --packAuthors "Ayush Pandey"
           --icon installer/NotchWave.ico --splashImage installer/installer-splash.png
-          --splashProgressColor None --shortcuts None --runtime win-x64
+          --splashProgressColor "#C8FF3E" --shortcuts None --runtime win-x64
 
       - name: Publish the release
         run: >

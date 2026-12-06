@@ -24,6 +24,8 @@ public sealed class AppSettings
     public double LyricScatter { get; set; } = DefaultScatter;
     public double LyricTilt { get; set; } = DefaultTilt;
     public bool LyricPictures { get; set; } = true;
+    public double LockLyricSize { get; set; } = 0.5;     // lock-screen lyrics: 0 small … 1 big
+    public bool LockBlackWhite { get; set; } = true;     // the lock screen in black and white
     public bool LyricsOnLock { get; set; }
     public bool KeepScreenOn { get; set; }
 

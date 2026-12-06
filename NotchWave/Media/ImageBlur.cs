@@ -25,12 +25,12 @@ internal static class ImageBlur
         return SystemParametersInfoW(SPI_GETDESKWALLPAPER, (uint)sb.Capacity, sb, 0) && File.Exists(sb.ToString()) ? sb.ToString() : null;
     }
 
-    public static async Task<ImageSource?> FromFileAsync(string? path, double blur)
+    public static async Task<ImageSource?> FromFileAsync(string? path, double blur, bool gray = false)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
         try
         {
-            return await FromBytesAsync(await File.ReadAllBytesAsync(path), blur);
+            return await FromBytesAsync(await File.ReadAllBytesAsync(path), blur, gray);
         }
         catch
         {
@@ -38,7 +38,8 @@ internal static class ImageBlur
         }
     }
 
-    public static async Task<ImageSource?> FromBytesAsync(byte[]? data, double blur)
+    /// <param name="gray">Black and white: the picture's colours taken out.</param>
+    public static async Task<ImageSource?> FromBytesAsync(byte[]? data, double blur, bool gray = false)
     {
         if (data == null || data.Length == 0) return null;
         try
@@ -52,7 +53,7 @@ internal static class ImageBlur
             }
             stream.Seek(0);
 
-            if (blur < 0.02)
+            if (blur < 0.02 && !gray)
             {
                 var sharp = new BitmapImage();
                 await sharp.SetSourceAsync(stream);
@@ -61,14 +62,27 @@ internal static class ImageBlur
 
             var decoder = await BitmapDecoder.CreateAsync(stream);
             // 0.02 → ~300 px wide (barely soft); 1 → 18 px (a pure colour wash).
-            uint width = (uint)Math.Round(300 - 282 * Math.Sqrt(blur));
+            uint width = blur < 0.02
+                ? Math.Min(decoder.PixelWidth, 1600u)                       // sharp (black and white only)
+                : (uint)Math.Round(300 - 282 * Math.Sqrt(blur));
             uint height = (uint)Math.Max(1, Math.Round(width * (double)decoder.PixelHeight / Math.Max(1, decoder.PixelWidth)));
             var t = new BitmapTransform { ScaledWidth = width, ScaledHeight = height, InterpolationMode = BitmapInterpolationMode.Fant };
             var pixels = (await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, t,
                 ExifOrientationMode.RespectExifOrientation, ColorManagementMode.DoNotColorManage)).DetachPixelData();
 
-            int passes = blur > 0.5 ? 3 : 2;
-            for (int i = 0; i < passes; i++) pixels = BoxBlur(pixels, (int)width, (int)height, 1);
+            if (blur >= 0.02)
+            {
+                int passes = blur > 0.5 ? 3 : 2;
+                for (int i = 0; i < passes; i++) pixels = BoxBlur(pixels, (int)width, (int)height, 1);
+            }
+            if (gray)
+            {
+                for (int i = 0; i + 3 < pixels.Length; i += 4)
+                {
+                    byte l = (byte)Math.Round(pixels[i] * 0.114 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.299);
+                    pixels[i] = pixels[i + 1] = pixels[i + 2] = l;
+                }
+            }
 
             using var output = new InMemoryRandomAccessStream();
             var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, output);

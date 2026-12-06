@@ -114,14 +114,14 @@ internal sealed class LockCover : Window
         double blur = settings.LockBlur;
         if (mode == LockBackground.Cover && np?.Art == null) mode = LockBackground.Desktop;
 
-        string key = $"{mode}|{blur:0.00}|{np?.ArtKey}|{settings.LockPicture}";
+        string key = $"{mode}|{blur:0.00}|{np?.ArtKey}|{settings.LockPicture}|{settings.LockBlackWhite}";
         if (key == pictureKey) return;
         pictureKey = key;
         ImageSource? image = mode switch
         {
-            LockBackground.Cover => await ImageBlur.FromBytesAsync(np?.Art, blur),
-            LockBackground.Picture => await ImageBlur.FromFileAsync(settings.LockPicture, blur),
-            _ => await ImageBlur.FromFileAsync(ImageBlur.WallpaperPath(), blur),
+            LockBackground.Cover => await ImageBlur.FromBytesAsync(np?.Art, blur, settings.LockBlackWhite),
+            LockBackground.Picture => await ImageBlur.FromFileAsync(settings.LockPicture, blur, settings.LockBlackWhite),
+            _ => await ImageBlur.FromFileAsync(ImageBlur.WallpaperPath(), blur, settings.LockBlackWhite),
         };
         if (pictureKey != key) return;
         picture.Source = image;

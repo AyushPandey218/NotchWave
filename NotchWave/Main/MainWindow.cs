@@ -1202,7 +1202,7 @@ public sealed class MainWindow : Window
         bg.Children.Add(choose);
         bg.Children.Add(SliderRow("", "Blur", settings.LockBlur, "Sharp", "Soft", v => { settings.LockBlur = v; Save(); }));
         p.Children.Add(Panel(bg, 0, 16));
-        p.Children.Add(Note("Behind the clock and the player. With no music playing, Cover shows your wallpaper instead."));
+        p.Children.Add(Note("Behind the clock and the lyrics. With no music playing, Cover shows your wallpaper instead."));
 
         // ----- clock -----
         p.Children.Add(Caps("Clock"));
@@ -1276,22 +1276,17 @@ public sealed class MainWindow : Window
             WithPlay("unlock", Switch(settings.UnlockSound, on => { settings.UnlockSound = on; Save(); }))));
         p.Children.Add(Panel(sounds, 0, 16));
 
-        // ----- player -----
-        p.Children.Add(Caps("Player"));
-        var player = new StackPanel();
-        player.Children.Add(Divided(IconRow("", "Record", "A spinning record above the player",
+        // ----- vinyl & lyrics -----
+        p.Children.Add(Caps("Music"));
+        var music = new StackPanel();
+        music.Children.Add(Divided(IconRow("", "Black and white", "The picture, the vinyl and the lyrics without colour",
+            Switch(settings.LockBlackWhite, on => { settings.LockBlackWhite = on; Save(); }))));
+        music.Children.Add(Divided(IconRow("", "Vinyl", "The album spinning, with the song's progress under it",
             Switch(settings.PlayerRecord, on => { settings.PlayerRecord = on; Save(); }))));
-        player.Children.Add(IconRow("", "Glass", null, null, padTop: 12));
-        player.Children.Add(Pad(ChoiceCards(new (string, UIElement)[]
-        {
-            ("Liquid", MiniPill(new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), LitEdge())),
-            ("Frosted", MiniPill(new SolidColorBrush(Color.FromArgb(110, 255, 255, 255)), Edge)),
-            ("Dark", MiniPill(new SolidColorBrush(Colors.Black), Edge)),
-        }, (int)settings.PlayerGlass, i => { settings.PlayerGlass = (Lock.PlayerGlass)i; Save(); })));
-        player.Children.Add(Divided(SliderRow("", "Opacity", settings.PlayerOpacity, "No card", "Full card", v => { settings.PlayerOpacity = v; Save(); })));
-        player.Children.Add(SliderRow("", "Size", settings.PlayerSize, "Smaller", "Larger", v => { settings.PlayerSize = v; Save(); }));
-        p.Children.Add(Panel(player, 0, 16));
-        p.Children.Add(Note("With no card, the cover, the song and the buttons sit straight on the picture."));
+        music.Children.Add(Divided(SliderRow("", "Vinyl size", settings.PlayerSize, "Smaller", "Larger", v => { settings.PlayerSize = v; Save(); })));
+        music.Children.Add(SliderRow("", "Lyrics size", settings.LockLyricSize, "Smaller", "Larger", v => { settings.LockLyricSize = v; Save(); }));
+        p.Children.Add(Panel(music, 0, 16));
+        p.Children.Add(Note("Lyrics use the style you picked on the Lyrics page."));
 
         // ----- tips -----
         p.Children.Add(Caps("Tips"));

@@ -1,88 +1,224 @@
-# NotchWave
+<p align="center">
+  <img src="docs/assets/banner.png" alt="NotchWave — Windows, in tune" width="100%">
+</p>
 
-A Dynamic-Island-style notch for Windows, plus music on your desktop and lock screen.
-Inspired by Needle (needlemac.com). C# · WinUI 3 · .NET 8 · Windows App SDK 1.8, unpackaged.
+<p align="center">
+  <a href="https://github.com/AyushPandey218/NotchWave/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/AyushPandey218/NotchWave?style=for-the-badge&color=C8FF3E&labelColor=0A0A0A&label=release"></a>
+  <a href="https://github.com/AyushPandey218/NotchWave/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/AyushPandey218/NotchWave/total?style=for-the-badge&color=F4F4F2&labelColor=0A0A0A&label=downloads"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-C8FF3E?style=for-the-badge&logo=windows&logoColor=white&labelColor=0A0A0A">
+  <img alt=".NET 8 · WinUI 3" src="https://img.shields.io/badge/.NET%208-WinUI%203-F4F4F2?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=0A0A0A">
+  <a href="https://github.com/AyushPandey218/NotchWave/actions/workflows/release.yml"><img alt="Release build" src="https://img.shields.io/github/actions/workflow/status/AyushPandey218/NotchWave/release.yml?style=for-the-badge&label=build&labelColor=0A0A0A"></a>
+</p>
 
-## What it does
+<p align="center">
+  <b>The notch your PC never had — and your music, word by word, everywhere.</b><br>
+  A Dynamic Island for Windows that shows what's playing, sings along with it, and dresses up your desktop and lock screen.
+</p>
 
-- **The notch** — hangs from the top of your screen. Shows what's playing (Spotify, any
-  media app, or a video in your browser), the lyric line being sung, the time and the
-  weather; opens into a card with the cover, controls and lyrics. Briefly shows volume,
-  brightness and charging changes. Classic or floating, any size, follows the mouse or
-  stays on one display, steps aside in full-screen apps.
-- **Desktop** — a layer behind your icons while music plays: **Turntable**, **Sleeve**,
-  **Aura** (album scenes with title and progress) or **Lyrics**, with a clock on top if
-  you like.
-- **Lyrics** — synced lyrics from lrclib.net, word-perfect when the lyrics carry word
-  timing (estimated by syllables otherwise), in 20 styles (Lines, Big Words, Poster,
-  Typewriter, Glow, Wave, Slot, Breath, Reveal, Slide, Bounce, Flip, Swing, Orbit,
-  Elastic, Ripple, Converge, Lens, Fisheye, Stars), each in its own typeface, on a Black,
-  White, Cover (water flowing over the album) or Aura background. Hindi supported.
-- **NotchWave Lock** — Ctrl+Alt+L or after idle: a full-screen clock, the cover and the
-  lyrics, with lock and unlock sounds; other screens show the same background.
-- **Sound** — output device, master and per-app volume with live meters.
-- **Weather** — finds your city by itself (Windows location, or your connection).
-- **Timer and stopwatch** — run in the notch; a timer chimes when it ends.
-- **Calendar** — paste your Google/Outlook iCal link; the notch says "Class in 10 min".
-- **Updates** — checks NotchWave's GitHub releases and updates itself.
-- **Effects** — Best / Balanced / Light: frame rate and how much moves.
+<p align="center">
+  <a href="https://github.com/AyushPandey218/NotchWave/releases/latest"><b>⬇ Download for Windows</b></a>
+  &nbsp;·&nbsp;
+  <a href="#-features">Features</a>
+  &nbsp;·&nbsp;
+  <a href="#-lyrics-20-ways">Lyric styles</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
+</p>
 
-## Install
+<p align="center">
+  <img src="docs/assets/notch.png" alt="The NotchWave notch: compact with the line being sung, expanded with cover, controls and lyrics, and quick moments for volume, calendar and timer" width="100%">
+</p>
 
-Download **NotchWaveApp-win-Setup.exe** from the
-[latest release](https://github.com/AyushPandey218/NotchWave/releases/latest) and run it.
-No wizard: NotchWave's splash shows while it installs (for you only, no admin needed),
-then it starts. It updates itself from then on.
+<table>
+  <tr>
+    <td width="33%" valign="top" align="center">
+      <h3>🎧 Hear it</h3>
+      Spotify, any media app, or a video in your browser — the notch knows what's on.
+    </td>
+    <td width="33%" valign="top" align="center">
+      <h3>🎤 Read it</h3>
+      Synced lyrics, lit up word by word, right under your camera.
+    </td>
+    <td width="33%" valign="top" align="center">
+      <h3>🖼️ See it</h3>
+      The song becomes your desktop and your lock screen.
+    </td>
+  </tr>
+</table>
 
-Setup uses the branded splash without a second progress bar. Start-menu and desktop
-shortcuts are created after the app launches, in a separate helper with a 10-second
-timeout, so a stalled Windows shell cannot hold the installer open. Existing shortcuts
-are preserved. If Windows cannot create them, launch the installed
-`%LOCALAPPDATA%\NotchWaveApp\NotchWave.exe`; shortcut creation retries on the next launch.
+---
 
-## Uninstall
+## ✨ Features
 
-Use **Windows Settings → Apps → Installed apps → NotchWave → Uninstall**, Control
-Panel's **Programs and Features**, or **General → Uninstall NotchWave** inside the app.
-All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your saved
-settings and lyric cache are kept. Installed builds repair a missing Control Panel
-entry on startup; source and portable builds do not register themselves.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🏝️ The notch</h3>
+      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into a card with the cover, controls and lyrics. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; steps aside for full-screen apps.
+    </td>
+    <td width="50%" valign="top">
+      <h3>⚡ Moments</h3>
+      Volume, brightness and charging changes slide in and out of the notch. So do your timer, your stopwatch, and calendar reminders like <i>"Lecture in 10 min"</i> from any Google or Outlook iCal link.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🎤 Word-perfect lyrics</h3>
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>20 styles</b>, each with its own typeface. Hindi included.
+    </td>
+    <td valign="top">
+      <h3>💿 A living desktop</h3>
+      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>. A clock on top if you like.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🔒 NotchWave Lock</h3>
+      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white. Lyric size is yours to set. Lock and unlock clicks, like a phone; every other screen matches.
+    </td>
+    <td valign="top">
+      <h3>🔊 Sound & weather</h3>
+      Switch output devices and set master and per-app volume with live meters. The weather finds your city on its own, through Windows location or your connection.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🎛️ Effects that fit your PC</h3>
+      <b>Best</b>, <b>Balanced</b> or <b>Light</b>: choose the frame rate and how much moves. Every animation runs in step with your screen.
+    </td>
+    <td valign="top">
+      <h3>🔄 Updates itself</h3>
+      Checks NotchWave's GitHub releases in the background, downloads a new version quietly and lets you restart into it, from the tray or from <b>General → Updates</b>.
+    </td>
+  </tr>
+</table>
 
-## Run from source
+## 🎤 Lyrics, 20 ways
 
-```
+<p align="center">
+  <img src="docs/assets/styles.png" alt="Six of the lyric styles: Lines, Big Words, Lens, Typewriter, Cover with water, and Stars" width="100%">
+</p>
+
+| Family | Styles |
+|---|---|
+| **Read along** | Lines · Typewriter · Reveal · Slide · Poster |
+| **Big & bold** | Big Words · Glow · Breath · Converge |
+| **In motion** | Wave · Slot · Bounce · Flip · Swing · Orbit · Elastic · Ripple |
+| **Through glass** | Lens · Fisheye (3D) |
+| **In the sky** | Stars — words join up into constellations |
+
+On a **Black**, **White**, **Cover** (water flowing over the album) or **Aura** (the album's own colours) background, in the album's palette or a colour you pick.
+
+## 🖼️ Desktop & lock screen
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/desktop.jpg" alt="Turntable desktop: the album spinning on a record with its title and progress" width="100%"></td>
+    <td width="50%"><img src="docs/assets/lock.jpg" alt="NotchWave Lock in black and white: clock, the line being sung, and the vinyl with a progress bar" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Turntable</b> — one of four desktop scenes</sub></td>
+    <td align="center"><sub><b>NotchWave Lock</b> — clock, lyrics and vinyl, in black and white</sub></td>
+  </tr>
+</table>
+
+<sub>Artwork shows invented songs and covers.</sub>
+
+## 📦 Install
+
+1. Download **`NotchWaveApp-win-Setup.exe`** from the [latest release](https://github.com/AyushPandey218/NotchWave/releases/latest) and run it.
+2. There's no wizard. NotchWave's splash and its progress bar show while it installs, for you only and without admin rights, and then it starts.
+3. From then on it updates itself.
+
+Needs Windows 10 (1809) or Windows 11, x64.
+
+<details>
+<summary><b>Shortcuts, uninstalling and the portable build</b></summary>
+
+**Shortcuts.** Start-menu and desktop shortcuts are created after the app launches, by a separate helper with a 10-second timeout, so a stalled Windows shell can't hold the installer open. Existing shortcuts are preserved. If Windows can't create them, launch `%LOCALAPPDATA%\NotchWaveApp\NotchWave.exe` yourself; shortcut creation retries on the next launch.
+
+**Uninstall.** Use any of these:
+- **Windows Settings → Apps → Installed apps → NotchWave → Uninstall**
+- Control Panel's **Programs and Features**
+- **General → Uninstall NotchWave** inside the app
+
+All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your settings and lyric cache are kept. Installed builds repair a missing Control Panel entry on startup.
+
+**Portable.** `NotchWaveApp-win-Portable.zip` runs without installing and doesn't register an uninstaller.
+</details>
+
+## ⌨️ Quick keys
+
+| Do this | To |
+|---|---|
+| Hover the notch | Open it |
+| Left-click the tray icon | Open NotchWave |
+| Right-click the tray icon | Lock · timer · stopwatch · hide the notch · check for updates · quit |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> | NotchWave Lock |
+| On the lock screen: <kbd>Space</kbd> or a click | Switch between the clock and the lyrics |
+| On the lock screen: press twice, or <kbd>Esc</kbd> | Dismiss |
+
+## 🛠️ Built with
+
+| Part | Tool |
+|---|---|
+| App | C# · **WinUI 3** · .NET 8 · Windows App SDK 1.8 (unpackaged), built entirely in code without XAML |
+| Now playing | Windows media session controls (`GlobalSystemMediaTransportControls`) |
+| Motion | Composition animations, masks and 3D projection, on a frame loop in step with the display |
+| Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing and a local cache |
+| Weather | [Open-Meteo](https://open-meteo.com), with MET Norway as a backup |
+| Installer & updates | [Velopack](https://velopack.io), with a custom splash and GitHub Releases |
+| Release | GitHub Actions builds, packs and publishes on every version tag |
+
+<details>
+<summary><b>👩‍💻 Run from source</b></summary>
+
+```bash
 cd NotchWave
 dotnet run
 ```
-Needs the .NET 8 SDK on Windows 10 1809+ / Windows 11. Left-click the tray icon for the
-main window; right-click for Lock, hide notch, Quit.
 
-## Where things are
+Needs the .NET 8 SDK on Windows 10 1809+ or Windows 11.
+</details>
+
+<details>
+<summary><b>🗂️ Where things are</b></summary>
 
 | Folder | What's in it |
 |---|---|
 | `App.cs`, `Program.cs` | Start-up, single instance, tray, hotkeys, timers, lock |
 | `IslandWindow.cs`, `Views/` | The notch: shape, compact and expanded views |
 | `Main/MainWindow.cs` | The main window: dock, home page and every settings page |
-| `Desktop/` | Desktop layer (`DesktopLyricsWindow`, `WallpaperHost`), album scenes, lyric canvas and every lyric style (`Scenes`, `MotionWordsScene`, `LensScene`, `FisheyeScene`, `StarsScene`), the water (`WaterLayer`) |
+| `Desktop/` | Desktop layer (`DesktopLyricsWindow`, `WallpaperHost`), album scenes, the lyric canvas and every lyric style (`Scenes`, `MotionWordsScene`, `LensScene`, `FisheyeScene`, `StarsScene`), the water (`WaterLayer`) |
 | `Lock/` | NotchWave Lock, other-screen covers, sounds |
-| `Media/` | Now-playing (Windows media controls), cover colours and blur |
+| `Media/` | Now playing, cover colours, blur and black and white |
 | `Lyrics/` | LRC parsing, lrclib lookup and cache |
 | `Audio/`, `Moments/` | Volume and devices; volume, brightness and charging moments |
 | `Weather/` | Open-Meteo (MET Norway as backup), location finding |
 | `Tools/`, `Calendar/` | Timer and stopwatch; calendar link reading and reminders |
-| `Updates/` | In-app updates from GitHub releases (Velopack) |
+| `Updates/` | In-app updates, shortcuts and uninstall registration (Velopack) |
 | `installer/`, `.github/workflows/release.yml` | Installer icon and splash; the release build |
-| `Native/` | Win32 calls, displays, full-screen and idle detection, keep-awake, `RenderLoop` (frames in step with the screen), `Motion` (the Effects setting) |
-| `Settings/` | Settings, saved in `%LOCALAPPDATA%\NotchWave\settings.json` (old files are upgraded as they load) |
+| `Native/` | Win32 calls, displays, full-screen and idle detection, keep-awake, `RenderLoop`, `Motion` (the Effects setting) |
+| `Settings/` | Settings, saved in `%LOCALAPPDATA%\NotchWave\settings.json` (older files are upgraded as they load) |
+</details>
 
-## Releasing a version
+<details>
+<summary><b>🚀 Releasing a version</b></summary>
 
-Bump nothing by hand — the version you release is the version. Either:
+There's nothing to bump by hand: the version you release is the version. Either:
 
-- **GitHub → Actions → Release → Run workflow**, type the version (e.g. `0.2.0`), Run; or
-- push a tag: `git tag v0.2.0` then `git push origin v0.2.0`.
+- go to **GitHub → Actions → Release → Run workflow**, type the version (e.g. `0.2.0`) and run it; or
+- push a tag: `git tag v0.2.0`, then `git push origin v0.2.0`.
 
-GitHub Actions builds NotchWave on Windows, wraps it with Velopack (custom splash, no
-wizard) and publishes a release with the installer and the update packages. Installed
-copies pick the update up within a few hours, or straight away from General → Updates.
+GitHub Actions builds NotchWave on Windows, wraps it with Velopack (custom splash with a lime progress bar, no wizard) and publishes a release with the installer and the update packages. Installed copies pick the update up within a few hours, or straight away from **General → Updates**.
+</details>
+
+## 🙏 Credits
+
+Inspired by [Needle](https://needlemac.com) and Apple's Dynamic Island.
+Lyrics by [lrclib.net](https://lrclib.net) · weather by [Open-Meteo](https://open-meteo.com) and [MET Norway](https://api.met.no) · installer and updates by [Velopack](https://velopack.io).
+
+<p align="center">
+  <img src="NotchWave/Assets/NotchWave.png" width="56" alt="NotchWave logo"><br>
+  <sub>NotchWave · WINDOWS, IN TUNE.</sub>
+</p>
