@@ -1,0 +1,57 @@
+# Builds NotchWave on Windows and publishes the installer and update packages as a
+# GitHub release. Run it by pushing a version tag:
+#
+#   git tag v0.2.0
+#   git push origin v0.2.0
+#
+# The release gets NotchWaveApp-win-Setup.exe (the installer, with NotchWave's own
+# splash screen) plus the packages the app's updater downloads.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Version from the tag
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Build
+        shell: pwsh
+        run: >
+          dotnet publish NotchWave/NotchWave.csproj -c Release -r win-x64 -p:Platform=x64
+          --self-contained true -p:Version=${{ env.VERSION }} -o publish
+
+      - name: Install Velopack
+        run: dotnet tool install -g vpk --version 1.2.161
+
+      - name: Fetch the previous release (for small update downloads)
+        continue-on-error: true
+        run: vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Package the installer
+        run: >
+          vpk pack --packId NotchWaveApp --packVersion ${{ env.VERSION }} --packDir publish
+          --mainExe NotchWave.exe --packTitle NotchWave --packAuthors "Ayush Pandey"
+          --icon installer/NotchWave.ico --splashImage installer/installer-splash.png
+
+      - name: Publish the release
+        run: >
+          vpk upload github --repoUrl https://github.com/${{ github.repository }}
+          --publish --releaseName "NotchWave ${{ env.VERSION }}" --tag ${{ github.ref_name }}
+          --token ${{ secrets.GITHUB_TOKEN }}

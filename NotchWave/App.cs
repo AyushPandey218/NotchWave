@@ -1,0 +1,254 @@
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.XamlTypeInfo;
+using NotchWave.Desktop;
+using NotchWave.Lock;
+using NotchWave.Main;
+using NotchWave.Native;
+using NotchWave.Settings;
+using NotchWave.Weather;
+
+namespace NotchWave;
+
+/// <summary>
+/// Starts everything. Also tells WinUI about its own built-in controls,
+/// which a XAML-free app has to do by hand so the settings window's
+/// switches, boxes and buttons get their normal look.
+/// </summary>
+public sealed class App : Application, IXamlMetadataProvider
+{
+    private static readonly TimeSpan WeatherEvery = TimeSpan.FromMinutes(20);
+
+    private readonly XamlControlsXamlMetaDataProvider controls = new();
+    private readonly AppSettings settings = AppSettings.Load();
+
+    private IslandWindow? island;
+    private TrayIcon? tray;
+    private MainWindow? mainWindow;
+    private DesktopLyricsWindow? desktopLyrics;
+    private LockWindow? lockWindow;
+    private readonly List<LockCover> lockCovers = new();
+    private DispatcherQueueTimer? idleTimer;
+    private const int LockHotkeyId = 1;
+
+    /// <summary>Updates from GitHub releases.</summary>
+    public Updates.Updater Updater { get; } = new();
+    private DispatcherQueueTimer? updateTimer;
+
+    /// <summary>Your calendar, for the notch's reminders (and the Notch page's status line).</summary>
+    public global::NotchWave.Calendar.CalendarService Calendar { get; private set; } = null!;
+    private DispatcherQueueTimer? weatherTimer;
+    private CancellationTokenSource? weatherCancel;
+    private string weatherFor = "";
+
+    public IXamlType GetXamlType(Type type) => controls.GetXamlType(type);
+    public IXamlType GetXamlType(string fullName) => controls.GetXamlType(fullName);
+    public XmlnsDefinition[] GetXmlnsDefinitions() => controls.GetXmlnsDefinitions();
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        // New design (Island, black and lime): move older settings onto it once.
+        Resources ??= new ResourceDictionary();
+        Resources.MergedDictionaries.Add(new XamlControlsResources());
+
+        Motion.Set(settings.Effects); // before anything starts drawing
+        Calendar = new global::NotchWave.Calendar.CalendarService(DispatcherQueue.GetForCurrentThread());
+        island = new IslandWindow();
+        island.Apply(settings);
+
+        desktopLyrics = new DesktopLyricsWindow();
+        desktopLyrics.Apply(settings);
+        island.SongChanged += (np, lyrics) => desktopLyrics?.Update(np, lyrics);
+
+
+        string icon = Path.Combine(AppContext.BaseDirectory, "Assets", "NotchWave.ico");
+        tray = new TrayIcon("NotchWave", icon);
+        tray.LeftClick += OpenMain;
+        tray.Menu.Add(("Open NotchWave", OpenMain));
+        tray.Menu.Add(("Lock with NotchWave", Lock));
+        tray.Hotkey += id =>
+        {
+            if (id == LockHotkeyId) Lock();
+        };
+        tray.Menu.Add(("Show / hide notch", ToggleIsland));
+        var clockTool = Tools.ClockTool.Shared;
+        tray.Menu.Add(("Timer: 5 minutes", () => clockTool.StartTimer(TimeSpan.FromMinutes(5))));
+        tray.Menu.Add(("Timer: 25 minutes", () => clockTool.StartTimer(TimeSpan.FromMinutes(25))));
+        tray.Menu.Add(("Stopwatch", clockTool.StartStopwatch));
+        tray.Menu.Add(("Pause / resume timer", clockTool.PauseResume));
+        tray.Menu.Add(("Stop timer", clockTool.Stop));
+        tray.Menu.Add(("Check for updates", () => OpenMain("General")));
+        tray.Menu.Add(("Quit NotchWave", Quit));
+
+        // Updates: a first look a little after start-up, then every six hours.
+        Updater.Ready += version => island?.ShowNote("\uE895", $"NotchWave {version} is ready · restart to update", TimeSpan.FromSeconds(10));
+        updateTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        updateTimer.Interval = TimeSpan.FromSeconds(30);
+        updateTimer.Tick += (_, _) =>
+        {
+            updateTimer.Interval = TimeSpan.FromHours(6);
+            _ = Updater.CheckAsync();
+        };
+        updateTimer.Start();
+
+        // Lock when idle: check every 10 s how long since the last key or mouse input.
+        idleTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        idleTimer.Interval = TimeSpan.FromSeconds(10);
+        idleTimer.Tick += (_, _) =>
+        {
+            if (settings.LockIdleMinutes > 0 && lockWindow == null && Idle.Time >= TimeSpan.FromMinutes(settings.LockIdleMinutes)) Lock();
+        };
+        idleTimer.Start();
+        ApplyLock();
+
+        // Calendar reminders show as a note in the notch.
+        Calendar.Remind += (glyph, text) => island?.ShowNote(glyph, text, TimeSpan.FromSeconds(10));
+        Calendar.Configure(settings.CalendarLink, settings.CalendarRemind);
+
+        settings.Changed += () =>
+        {
+            Motion.Set(settings.Effects);
+            Calendar.Configure(settings.CalendarLink, settings.CalendarRemind);
+            island?.Apply(settings);
+            ApplyLock();
+            desktopLyrics?.Apply(settings);
+            _ = RefreshWeather();
+        };
+
+        weatherTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        weatherTimer.Interval = WeatherEvery;
+        weatherTimer.Tick += (_, _) => _ = RefreshWeather(force: true);
+        weatherTimer.Start();
+        _ = RefreshWeather(force: true);
+    }
+
+    private async Task RefreshWeather(bool force = false)
+    {
+        if (island == null) return;
+        if (settings.Weather && settings.AutoLocation) await DetectLocation(force);
+        if (!settings.Weather || !settings.HasCity)
+        {
+            weatherFor = "";
+            island.SetWeather(null);
+            return;
+        }
+
+        // Settings changes that don't touch the weather shouldn't refetch it.
+        string key = $"{settings.Latitude},{settings.Longitude},{settings.Fahrenheit}";
+        if (!force && key == weatherFor) return;
+        weatherFor = key;
+
+        weatherCancel?.Cancel();
+        var cancel = weatherCancel = new CancellationTokenSource();
+        var place = new Place(settings.City, settings.CityDetail, settings.Latitude, settings.Longitude);
+        var now = await WeatherService.CurrentAsync(place, settings.Fahrenheit, cancel.Token);
+        if (cancel.IsCancellationRequested) return;
+        if (now == null)
+        {
+            weatherFor = ""; // try again on the next change or tick
+            return;          // keep showing the last reading rather than nothing
+        }
+        island.SetWeather(now);
+    }
+
+    private DateTime locatedAt = DateTime.MinValue;
+
+    /// <summary>
+    /// "Find my location": works out the city at start-up and then every couple of hours
+    /// (a laptop moves), and saves it as if it had been typed in.
+    /// </summary>
+    private async Task DetectLocation(bool force)
+    {
+        bool due = DateTime.Now - locatedAt > TimeSpan.FromHours(2) || !settings.HasCity;
+        if (!due && !(force && DateTime.Now - locatedAt > TimeSpan.FromMinutes(20))) return;
+        locatedAt = DateTime.Now;
+        var place = await WeatherService.DetectPlaceAsync();
+        if (place == null || !settings.AutoLocation) return;
+        bool moved = Math.Abs(place.Latitude - settings.Latitude) > 0.02 || Math.Abs(place.Longitude - settings.Longitude) > 0.02 || place.Name != settings.City;
+        if (!moved) return;
+        settings.City = place.Name;
+        settings.CityDetail = place.Detail;
+        settings.Latitude = place.Latitude;
+        settings.Longitude = place.Longitude;
+        settings.Save(); // the weather follows (Changed → RefreshWeather)
+    }
+
+    /// <summary>For the Weather page's switch: look again now.</summary>
+    public async Task LocateNow()
+    {
+        locatedAt = DateTime.MinValue;
+        await DetectLocation(true);
+    }
+
+    // ---------- NotchWave Lock ----------
+
+    private void ApplyLock()
+    {
+        tray?.SetHotkey(LockHotkeyId, TrayIcon.MOD_CONTROL | TrayIcon.MOD_ALT, 'L', settings.LockHotkey);
+        lockWindow?.Restyle();
+    }
+
+    /// <summary>Covers the screen with the lock screen (Windows itself stays unlocked).</summary>
+    public void Lock()
+    {
+        if (island == null || lockWindow != null) return;
+        lockWindow = new LockWindow(settings, island);
+        lockWindow.Dismissed += () =>
+        {
+            if (settings.UnlockSound) LockSounds.Play("unlock");
+            foreach (var c in lockCovers) c.Close();
+            lockCovers.Clear();
+        };
+        lockWindow.Closed += (_, _) => lockWindow = null;
+
+        // NotchWave Lock covers every screen, so nothing on another one shows while it's up.
+        foreach (var screen in Displays.All().Where(d => !d.IsMain))
+        {
+            var cover = new LockCover(screen, settings, island!);
+            cover.Activate();
+            lockCovers.Add(cover);
+        }
+        lockWindow.Activate();
+
+        if (settings.LockSound) LockSounds.Play("lock");
+    }
+
+    private void OpenMain() => OpenMain(null);
+
+    /// <summary>Opens the main window, optionally on a page ("Sound", say).</summary>
+    private void OpenMain(string? page)
+    {
+        if (island == null) return;
+        if (mainWindow == null)
+        {
+            mainWindow = new MainWindow(settings, island, ToggleIsland, Lock, Quit);
+            mainWindow.Closed += (_, _) => mainWindow = null;
+        }
+        if (page != null) mainWindow.ShowPage(page);
+        mainWindow.Activate();
+    }
+
+    private void ToggleIsland()
+    {
+        if (island == null) return;
+        // Saved, so the notch stays off (or on) after a restart too.
+        settings.NotchEnabled = !settings.NotchEnabled;
+        settings.Save();
+    }
+
+    private void Quit()
+    {
+        weatherTimer?.Stop();
+        idleTimer?.Stop();
+        lockWindow?.Close();
+        weatherCancel?.Cancel();
+        tray?.Dispose();
+        tray = null;
+        mainWindow?.Close();
+        desktopLyrics?.Close();
+        island?.Close();
+        Exit();
+    }
+}
