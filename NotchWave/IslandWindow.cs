@@ -25,9 +25,12 @@ public sealed class IslandWindow : Window
 {
     // Sizes in device-independent pixels (DIPs); scaled for the monitor's DPI.
     private const double CompactW = 210, CompactH = 38;
-    private const double ExpandedW = 420, ExpandedH = 150, ExpandedRadius = 32;
+    // The open card's heights include the tab strip at its top (ExpandedView.TabBarH).
+    private const double ExpandedW = 420, ExpandedH = 180, ExpandedRadius = 32;
+    private const double ControlsH = 212, CalendarH = 300;
+    private const double MaxExpandedH = 300; // the tallest tab: the window is sized for it
     private const double CompactLyricsW = 360;  // the notch widens to fit a lyric line
-    private const double ExpandedLyricsH = 236; // the card grows to fit three lyric lines
+    private const double ExpandedLyricsH = 266; // the card grows to fit three lyric lines
     private static readonly TimeSpan LyricLead = TimeSpan.FromMilliseconds(150); // show a line just before it's sung
     private const double Shoulder = 10; // the inward curves where the notch meets the top edge
     private const double AnimSeconds = 0.32;
@@ -94,6 +97,10 @@ public sealed class IslandWindow : Window
     private const double FloatGap = 8;          // floating notch: space above it
     private static readonly TimeSpan MomentTime = TimeSpan.FromSeconds(1.8);
     private readonly MomentsWatcher moments;
+    private readonly Native.PrivacyWatch privacy;
+    private readonly Native.DeviceBatteryWatch batteries;
+    private bool privacyDots = true, deviceBattery = true;
+    private (string? Camera, string? Mic) inUse;
     private readonly DispatcherQueueTimer momentTimer;
     private readonly DispatcherQueueTimer watchTimer;
     private Grid root = null!;
@@ -134,7 +141,9 @@ public sealed class IslandWindow : Window
         expandedView = new ExpandedView(ExpandedW, ExpandedH,
             previous: Back,
             playPause: () => _ = media.PlayPause(),
-            next: Forward);
+            next: Forward,
+            calendarService: (Application.Current as App)?.Calendar);
+        expandedView.TabChanged += _ => ApplySizes();
         expandedView.Opacity = 0;
 
         // The stage holds the views and is scaled for the Small/Normal/Large setting,
@@ -144,7 +153,11 @@ public sealed class IslandWindow : Window
         stage.Children.Add(compactView);
         root = new Grid { Background = Theme.Background };
         root.Children.Add(stage);
-        root.PointerEntered += (_, _) => Animate(1);
+        root.PointerEntered += (_, _) =>
+        {
+            if (target < 1) expandedView.Opened();
+            Animate(1);
+        };
         root.PointerExited += (_, _) => Animate(0);
         Content = root;
 
@@ -227,6 +240,25 @@ public sealed class IslandWindow : Window
             ShowNote("\uE823", "Time's up", TimeSpan.FromSeconds(8));
         };
 
+        // Camera and microphone in use: dots in the notch, and a note naming the app.
+        privacy = new Native.PrivacyWatch(queue);
+        privacy.Changed += (camera, mic) =>
+        {
+            var was = inUse;
+            inUse = (camera, mic);
+            ShowPrivacy();
+            if (!privacyDots) return;
+            if (camera != null && was.Camera == null) ShowNote("\uE714", $"{camera} is using your camera", TimeSpan.FromSeconds(4));
+            else if (mic != null && was.Mic == null) ShowNote("\uE720", $"{mic} is using your microphone", TimeSpan.FromSeconds(4));
+        };
+
+        // Earbuds, headphones and controllers: their battery when they connect.
+        batteries = new Native.DeviceBatteryWatch(queue);
+        batteries.Connected += (glyph, name, percent) =>
+        {
+            if (deviceBattery) ShowNote(glyph, percent is int p ? $"{name} · {p}%" : $"{name} connected", TimeSpan.FromSeconds(5));
+        };
+
         // Twice a second: which monitor to be on, and whether a full-screen app is up.
         watchTimer = queue.CreateTimer();
         watchTimer.Interval = TimeSpan.FromMilliseconds(500);
@@ -242,11 +274,20 @@ public sealed class IslandWindow : Window
             noteTimer.Stop();
             watchTimer.Stop();
             moments.Dispose();
+            privacy.Dispose();
+            batteries.Dispose();
             media.Dispose();
             lyricsCancel?.Cancel();
         };
 
         Layout(0);
+    }
+
+    private void ShowPrivacy()
+    {
+        bool cam = privacyDots && inUse.Camera != null, mic = privacyDots && inUse.Mic != null;
+        compactView.SetPrivacy(cam, mic);
+        expandedView.SetPrivacy(cam, mic);
     }
 
     public void ShowIsland()
@@ -321,6 +362,9 @@ public sealed class IslandWindow : Window
         media.IncludeBrowsers = settings.BrowserVideos;
         moments.Configure(settings.VolumeMoments, settings.ChargingMoments);
         followMouse = settings.NotchFollowsMouse;
+        privacyDots = settings.PrivacyDots;
+        deviceBattery = settings.DeviceBattery;
+        ShowPrivacy();
         hideInFullScreen = settings.HideInFullScreen;
         chosenDisplay = settings.NotchDisplayName;
         if (!followMouse)
@@ -392,6 +436,8 @@ public sealed class IslandWindow : Window
         string songKey = np == null ? "" : $"{np.Artist}\n{np.Title}";
         if (songKey != lyricsFor)
         {
+            // A new song while the notch is closed: it opens on Music next time.
+            if (np != null && target < 1) expandedView.Show(ExpandedView.Tab.Music);
             lyricsFor = songKey;
             _ = LoadLyrics(np);
         }
@@ -460,7 +506,12 @@ public sealed class IslandWindow : Window
     private void ApplySizes()
     {
         double compact = noteShown ? Math.Max(wantCompact, NoteW) : momentShown ? Math.Max(wantCompact, MomentW) : wantCompact;
-        double expanded = wantExpanded;
+        double expanded = expandedView.Current switch
+        {
+            ExpandedView.Tab.Controls => ControlsH,
+            ExpandedView.Tab.Calendar => CalendarH,
+            _ => wantExpanded,
+        };
         if (compact == compactWTarget && expanded == expandedHTarget) return;
         compactWTarget = compact;
         expandedHTarget = expanded;
@@ -542,7 +593,7 @@ public sealed class IslandWindow : Window
 
         // 1. Place the fixed-size window flush with the top of the monitor.
         int winW = (int)Math.Ceiling(ExpandedW * Overshoot * scale) + 2 * sh;
-        int winH = (int)Math.Ceiling(ExpandedLyricsH * Overshoot * scale);
+        int winH = (int)Math.Ceiling(MaxExpandedH * Overshoot * scale);
         var screen = display.OuterBounds;
         int gap = floating ? (int)Math.Round(FloatGap * scale) : 0;
         var rect = new RectInt32(screen.X + (screen.Width - winW) / 2, screen.Y + gap, winW, winH);

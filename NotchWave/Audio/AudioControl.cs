@@ -105,6 +105,44 @@ public static class AudioControl
         set { using var d = Speaker(); if (d != null) d.AudioEndpointVolume.MasterVolumeLevelScalar = Math.Clamp(value, 0, 1); }
     }
 
+    /// <summary>The speakers' mute.</summary>
+    public static bool MasterMuted
+    {
+        get { using var d = Speaker(); return d?.AudioEndpointVolume.Mute ?? false; }
+        set { using var d = Speaker(); if (d != null) d.AudioEndpointVolume.Mute = value; }
+    }
+
+    /// <summary>The default microphone's mute; null when there's no microphone.</summary>
+    public static bool? MicMuted
+    {
+        get
+        {
+            try
+            {
+                using var e = new MMDeviceEnumerator();
+                using var mic = e.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Communications);
+                return mic.AudioEndpointVolume.Mute;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+        set
+        {
+            try
+            {
+                using var e = new MMDeviceEnumerator();
+                using var mic = e.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Communications);
+                mic.AudioEndpointVolume.Mute = value == true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"audio: couldn't mute the mic: {ex.Message}");
+            }
+        }
+    }
+
     public static float MasterPeak
     {
         get { using var d = Speaker(); return d?.AudioMeterInformation.MasterPeakValue ?? 0; }

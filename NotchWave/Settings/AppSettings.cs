@@ -54,6 +54,8 @@ public sealed class AppSettings
     // ----- Displays ("" = the main screen) -----
     public string NotchDisplayName { get; set; } = "";
     public string DesktopDisplayName { get; set; } = "";
+    public bool PrivacyDots { get; set; } = true;          // camera / mic in use: dots in the notch
+    public bool DeviceBattery { get; set; } = true;        // earbuds / controller battery when they connect
     public bool DesktopOtherScreens { get; set; } = true;    // other monitors: the album and the song's progress
     public double DesktopCardSize { get; set; } = 0.5;       // …how big, on the desktop (0 small … 1 big)
     public double LockCardSize { get; set; } = 0.5;          // …and under NotchWave Lock

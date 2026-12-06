@@ -35,6 +35,12 @@ public sealed class CalendarService
 
     public CalendarEvent? Next => events.FirstOrDefault(e => e.End > DateTime.Now);
 
+    /// <summary>Events from about six weeks back to ten weeks ahead (the notch's month view).</summary>
+    public IReadOnlyList<CalendarEvent> Events => events;
+
+    /// <summary>A calendar link is set.</summary>
+    public bool Linked => url.Length > 0;
+
     public CalendarService(DispatcherQueue ui)
     {
         check = ui.CreateTimer();
@@ -78,7 +84,7 @@ public sealed class CalendarService
             try
             {
                 string ics = await http.GetStringAsync(url);
-                events = Parse(ics, DateTime.Now.AddHours(-12), DateTime.Now.AddDays(2));
+                events = Parse(ics, DateTime.Today.AddDays(-42), DateTime.Today.AddDays(72));
                 Updated?.Invoke(Next, true);
             }
             catch (Exception)

@@ -8,11 +8,27 @@ using NotchWave.Weather;
 namespace NotchWave.Views;
 
 /// <summary>
-/// The open card: a big clock when nothing plays, otherwise
-/// the album art, song, artist, progress and playback buttons.
+/// The open card, in three tabs along the top (scroll over the card to switch):
+///   • Music: a big clock when nothing plays, otherwise the album art, song, artist,
+///     progress, playback buttons and lyrics;
+///   • Controls: volume, brightness, Wi-Fi, Bluetooth, microphone, output;
+///   • Calendar: a month view with your events.
+/// The camera and microphone dots sit at the right of the tab strip.
 /// </summary>
 internal sealed class ExpandedView : Grid
 {
+    public const double TabBarH = 30;
+    public enum Tab { Music, Controls, Calendar }
+
+    private readonly (Border Pill, FontIcon Icon)[] tabs;
+    private readonly ControlsView controls;
+    private readonly CalendarView calendar;
+    private readonly Microsoft.UI.Xaml.Shapes.Ellipse cameraDot, micDot;
+    public Tab Current { get; private set; } = Tab.Music;
+
+    /// <summary>The tab changed (the notch resizes for it).</summary>
+    public event Action<Tab>? TabChanged;
+
     // --- clock card ---
     private readonly Grid clockCard;
     private readonly TextBlock bigTime;
@@ -44,11 +60,11 @@ internal sealed class ExpandedView : Grid
 
     private NowPlaying? current;
 
-    public ExpandedView(double width, double height, Action previous, Action playPause, Action next)
+    public ExpandedView(double width, double height, Action previous, Action playPause, Action next, Calendar.CalendarService? calendarService)
     {
         Width = width;
         Height = height;
-        Padding = new Thickness(22, 14, 22, 16);
+        Padding = new Thickness(22, 14 + TabBarH, 22, 16);
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Top;
 
@@ -198,7 +214,111 @@ internal sealed class ExpandedView : Grid
         Children.Add(clockCard);
         Children.Add(mediaCard);
         Children.Add(lyricsPanel);
+
+        // ----- the other tabs -----
+        controls = new ControlsView { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+        calendar = new CalendarView(calendarService) { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+        Children.Add(controls);
+        Children.Add(calendar);
+
+        // ----- the tab strip (in the top padding) -----
+        var strip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
+        tabs = new[] { ("\uE8D6", Tab.Music), ("\uE9E9", Tab.Controls), ("\uE787", Tab.Calendar) }
+            .Select(t => TabPill(t.Item1, t.Item2))
+            .ToArray();
+        foreach (var t in tabs) strip.Children.Add(t.Pill);
+        cameraDot = Dot(Windows.UI.Color.FromArgb(255, 52, 199, 89));   // green: camera
+        micDot = Dot(Windows.UI.Color.FromArgb(255, 255, 159, 10));     // orange: microphone
+        var dots = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        dots.Children.Add(cameraDot);
+        dots.Children.Add(micDot);
+        var bar = new Grid { Height = 26, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(-6, -TabBarH - 2, -6, 0) };
+        bar.Children.Add(strip);
+        bar.Children.Add(dots);
+        Children.Add(bar);
+        PaintTabs();
+
+        // Scroll over the card: the next or previous tab.
+        PointerWheelChanged += (_, e) =>
+        {
+            if (e.Handled) return;
+            int delta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
+            int next = Math.Clamp((int)Current + (delta < 0 ? 1 : -1), 0, tabs.Length - 1);
+            Show((Tab)next);
+            e.Handled = true;
+        };
     }
+
+    /// <summary>Switches tab (reading the Controls and Calendar fresh).</summary>
+    public void Show(Tab tab)
+    {
+        if (tab == Current) return;
+        Current = tab;
+        bool music = tab == Tab.Music;
+        clockCard.Visibility = music && current == null ? Visibility.Visible : Visibility.Collapsed;
+        mediaCard.Visibility = music && current != null ? Visibility.Visible : Visibility.Collapsed;
+        lyricsPanel.Opacity = music ? 1 : 0;
+        lyricsPanel.IsHitTestVisible = music;
+        controls.Visibility = tab == Tab.Controls ? Visibility.Visible : Visibility.Collapsed;
+        calendar.Visibility = tab == Tab.Calendar ? Visibility.Visible : Visibility.Collapsed;
+        if (tab == Tab.Controls) controls.Refresh();
+        if (tab == Tab.Calendar) calendar.Refresh();
+        PaintTabs();
+        TabChanged?.Invoke(tab);
+    }
+
+    /// <summary>The notch opened: the open tab reads its values again.</summary>
+    public void Opened()
+    {
+        if (Current == Tab.Controls) controls.Refresh();
+        if (Current == Tab.Calendar) calendar.Refresh();
+    }
+
+    /// <summary>The camera and microphone dots.</summary>
+    public void SetPrivacy(bool camera, bool microphone)
+    {
+        cameraDot.Visibility = camera ? Visibility.Visible : Visibility.Collapsed;
+        micDot.Visibility = microphone ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private (Border, FontIcon) TabPill(string glyph, Tab tab)
+    {
+        var icon = new FontIcon { Glyph = glyph, FontFamily = Theme.Icons, FontSize = 13 };
+        var pill = new Border
+        {
+            Width = 40,
+            Height = 24,
+            CornerRadius = new CornerRadius(12),
+            Child = icon,
+        };
+        ToolTipService.SetToolTip(pill, tab.ToString());
+        pill.PointerEntered += (_, _) => { if (Current != tab) pill.Background = Theme.Hover; };
+        pill.PointerExited += (_, _) => PaintTabs();
+        pill.Tapped += (_, e) =>
+        {
+            e.Handled = true;
+            Show(tab);
+        };
+        return (pill, icon);
+    }
+
+    private void PaintTabs()
+    {
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            bool on = (int)Current == i;
+            tabs[i].Pill.Background = on ? new SolidColorBrush(Windows.UI.Color.FromArgb(40, 255, 255, 255)) : Theme.Clear;
+            tabs[i].Icon.Foreground = on ? Theme.White : Theme.Faint;
+        }
+    }
+
+    private static Microsoft.UI.Xaml.Shapes.Ellipse Dot(Windows.UI.Color color) => new()
+    {
+        Width = 7,
+        Height = 7,
+        Fill = new SolidColorBrush(color),
+        Visibility = Visibility.Collapsed,
+    };
 
     private static TextBlock LyricText(double size, Brush color, Windows.UI.Text.FontWeight weight) => new()
     {
@@ -260,8 +380,9 @@ internal sealed class ExpandedView : Grid
     public void SetMedia(NowPlaying? np, ImageSource? cover)
     {
         current = np;
-        clockCard.Visibility = np == null ? Visibility.Visible : Visibility.Collapsed;
-        mediaCard.Visibility = np == null ? Visibility.Collapsed : Visibility.Visible;
+        bool music = Current == Tab.Music;
+        clockCard.Visibility = music && np == null ? Visibility.Visible : Visibility.Collapsed;
+        mediaCard.Visibility = music && np != null ? Visibility.Visible : Visibility.Collapsed;
         if (np == null) return;
 
         title.Text = np.Title;

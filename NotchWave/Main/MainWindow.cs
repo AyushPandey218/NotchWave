@@ -995,10 +995,14 @@ public sealed class MainWindow : Window
         var momentRows = new StackPanel();
         momentRows.Children.Add(Divided(IconRow("", "Volume & brightness", "Each change as a level",
             Switch(settings.VolumeMoments, on => { settings.VolumeMoments = on; Save(); }))));
-        momentRows.Children.Add(IconRow("", "Charging", "The battery filling up",
-            Switch(settings.ChargingMoments, on => { settings.ChargingMoments = on; Save(); })));
+        momentRows.Children.Add(Divided(IconRow("", "Charging", "The battery filling up",
+            Switch(settings.ChargingMoments, on => { settings.ChargingMoments = on; Save(); }))));
+        momentRows.Children.Add(Divided(IconRow("\uE714", "Camera & microphone", "A green or orange dot while an app uses them, and who it is",
+            Switch(settings.PrivacyDots, on => { settings.PrivacyDots = on; Save(); }))));
+        momentRows.Children.Add(IconRow("\uE7F6", "Earbuds & controllers", "Their battery when they connect",
+            Switch(settings.DeviceBattery, on => { settings.DeviceBattery = on; Save(); })));
         p.Children.Add(Panel(momentRows, 0, 16));
-        p.Children.Add(Note("The notch shows these for a moment, then gets out of the way. Brightness works on laptop screens."));
+        p.Children.Add(Note("The notch shows these for a moment, then gets out of the way. Open the notch for the Music, Controls and Calendar tabs (scroll over it to switch)."));
 
         // ----- notifications (needs the installed app) -----
         p.Children.Add(Caps("Notifications"));

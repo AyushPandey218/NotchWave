@@ -34,6 +34,7 @@ internal sealed class CompactView : Grid
     private readonly FontIcon noteIcon;
     private readonly TextBlock noteText;
     private bool hasCover;
+    private readonly Ellipse cameraDot, micDot;
 
     public WaveBars Wave => wave;
 
@@ -139,6 +140,16 @@ internal sealed class CompactView : Grid
         noteView = new Grid { Visibility = Visibility.Collapsed };
         noteView.Children.Add(noteRow);
         Children.Add(noteView);
+
+        // Camera (green) and microphone (orange) in use: two small dots at the right edge.
+        cameraDot = PrivacyDot(Windows.UI.Color.FromArgb(255, 52, 199, 89));
+        micDot = PrivacyDot(Windows.UI.Color.FromArgb(255, 255, 159, 10));
+        var dots = new StackPanel { Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, -10, 0) };
+        dots.Children.Add(cameraDot);
+        dots.Children.Add(micDot);
+        SetColumnSpan(dots, 3);
+        SetColumn(dots, 0);
+        Children.Add(dots);
     }
 
     /// <summary>Shows a timer or stopwatch in place of the time (and the wave); null hides it.</summary>
@@ -154,6 +165,20 @@ internal sealed class CompactView : Grid
     }
 
     /// <summary>A short note in place of everything else; null goes back.</summary>
+    public void SetPrivacy(bool camera, bool microphone)
+    {
+        cameraDot.Visibility = camera ? Visibility.Visible : Visibility.Collapsed;
+        micDot.Visibility = microphone ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static Ellipse PrivacyDot(Windows.UI.Color color) => new()
+    {
+        Width = 6,
+        Height = 6,
+        Fill = new SolidColorBrush(color),
+        Visibility = Visibility.Collapsed,
+    };
+
     public void SetNote(string? glyph, string? text)
     {
         bool on = text != null;
