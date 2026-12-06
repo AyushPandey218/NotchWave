@@ -21,7 +21,19 @@ public sealed class Updater
 {
     public const string Repository = "https://github.com/AyushPandey218/NotchWave";
 
-    private readonly UpdateManager manager = new(new GithubSource(Repository, null, false));
+    /// <summary>
+    /// Where updates come from: the latest GitHub release's files, read as plain downloads
+    /// (…/releases/latest/download/releases.win.json and the packages next to it).
+    /// Velopack's GitHub source asked GitHub's API instead, which allows only 60 requests
+    /// an hour per network without signing in; once used up, checks hung on "Checking…".
+    /// Plain downloads have no such limit.
+    /// </summary>
+    public const string Feed = Repository + "/releases/latest/download";
+
+    /// <summary>A check that takes longer than this is given up (it used to wait forever).</summary>
+    private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(30);
+
+    private readonly UpdateManager manager = new(new SimpleWebSource(Feed, null, timeout: 10)); // minutes, per request (downloads are ~90 MB)
     private UpdateInfo? ready;
     private bool busy;
     private DispatcherQueue? ui = DispatcherQueue.GetForCurrentThread();
@@ -58,7 +70,15 @@ public sealed class Updater
         try
         {
             Set("Checking for updates…");
-            info = await manager.CheckForUpdatesAsync();
+            var check = manager.CheckForUpdatesAsync();
+            if (await Task.WhenAny(check, Task.Delay(CheckTimeout)) != check)
+            {
+                // GitHub didn't answer: say so, and let the next check (or a click) try again.
+                _ = check.ContinueWith(t => _ = t.Exception, TaskScheduler.Default); // observe a late failure
+                Set("GitHub didn't answer in time. Try again in a moment.");
+                return;
+            }
+            info = await check;
             if (info == null)
             {
                 Set($"You're up to date (version {Version}).");
