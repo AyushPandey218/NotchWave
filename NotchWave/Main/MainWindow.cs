@@ -2116,6 +2116,19 @@ public sealed class MainWindow : Window
         };
         p.Children.Add(Panel(IconRow("", "Settings and saved lyrics", null, folder), 0, 16));
 
+        p.Children.Add(Caps("Uninstall"));
+        var uninstall = new Button { Content = "Uninstall NotchWave", CornerRadius = new CornerRadius(9), IsEnabled = Updates.InstallationRegistration.Root != null };
+        var uninstallStatus = new TextBlock { Text = uninstall.IsEnabled
+            ? "Windows will ask you to confirm. Your settings and saved lyrics are kept."
+            : "Uninstall is available in the installed app.", Foreground = Dim, FontSize = 12, TextWrapping = TextWrapping.Wrap };
+        uninstall.Click += (_, _) =>
+        {
+            try { Updates.InstallationRegistration.Uninstall(); }
+            catch (Exception ex) { uninstallStatus.Text = $"Couldn't open the uninstaller: {ex.Message}"; }
+        };
+        p.Children.Add(Panel(IconRow("\uE74D", "Remove the app", "Also available in Windows Settings and Control Panel", uninstall), 0, 16));
+        p.Children.Add(uninstallStatus);
+
         var quitButton = new Button { HorizontalAlignment = HorizontalAlignment.Stretch, CornerRadius = new CornerRadius(12), Padding = new Thickness(0, 10, 0, 10), Margin = new Thickness(0, 14, 0, 0) };
         var quitLabel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         quitLabel.Children.Add(new FontIcon { Glyph = "", FontFamily = Icons, FontSize = 13 });

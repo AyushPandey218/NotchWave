@@ -11,12 +11,19 @@ public static class Program
         // Installer and updater hooks come first: Velopack starts the app briefly during
         // install, update and uninstall, and this answers those runs and exits.
         Velopack.VelopackApp.Build()
+            .OnAfterInstallFastCallback(_ => Updates.InstallationRegistration.Ensure())
+            .OnAfterUpdateFastCallback(_ => Updates.InstallationRegistration.Ensure())
             .OnBeforeUninstallFastCallback(_ =>
             {
                 // Leave nothing behind: stop starting with Windows.
                 try { Settings.AppSettings.StartsWithWindows = false; } catch { }
             })
             .Run();
+
+        if (args.Length == 1 && args[0] == Updates.InstallerShortcuts.HelperArgument)
+            return Updates.InstallerShortcuts.Create();
+
+        Updates.InstallationRegistration.Ensure();
 
         // Only one NotchWave per user session.
         using var mutex = new Mutex(initiallyOwned: true, @"Local\NotchWave.SingleInstance", out bool first);

@@ -82,6 +82,9 @@ public sealed class App : Application, IXamlMetadataProvider
         tray.Menu.Add(("Check for updates", () => OpenMain("General")));
         tray.Menu.Add(("Quit NotchWave", Quit));
 
+        // Keep Windows shell work out of the installer's completion path.
+        _ = Task.Run(Updates.InstallerShortcuts.EnsureAsync);
+
         // Updates: a first look a little after start-up, then every six hours.
         Updater.Ready += version => island?.ShowNote("\uE895", $"NotchWave {version} is ready · restart to update", TimeSpan.FromSeconds(10));
         updateTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();

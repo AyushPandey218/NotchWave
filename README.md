@@ -34,6 +34,20 @@ Download **NotchWaveApp-win-Setup.exe** from the
 No wizard: NotchWave's splash shows while it installs (for you only, no admin needed),
 then it starts. It updates itself from then on.
 
+Setup uses the branded splash without a second progress bar. Start-menu and desktop
+shortcuts are created after the app launches, in a separate helper with a 10-second
+timeout, so a stalled Windows shell cannot hold the installer open. Existing shortcuts
+are preserved. If Windows cannot create them, launch the installed
+`%LOCALAPPDATA%\NotchWaveApp\NotchWave.exe`; shortcut creation retries on the next launch.
+
+## Uninstall
+
+Use **Windows Settings → Apps → Installed apps → NotchWave → Uninstall**, Control
+Panel's **Programs and Features**, or **General → Uninstall NotchWave** inside the app.
+All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your saved
+settings and lyric cache are kept. Installed builds repair a missing Control Panel
+entry on startup; source and portable builds do not register themselves.
+
 ## Run from source
 
 ```
