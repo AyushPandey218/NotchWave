@@ -31,6 +31,7 @@ internal static class Win32
     public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_FRAMECHANGED = 0x20;
     public const nint WS_EX_TOOLWINDOW = 0x80;
     public const nint WS_EX_NOACTIVATE = 0x08000000;
+    public static readonly nint HWND_TOPMOST = -1;
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     public const int DWMWA_BORDER_COLOR = 34;
     public const int DWMWCP_DONOTROUND = 1;

@@ -112,7 +112,7 @@ internal sealed class PrivacyView : ListTab
     public override void Refresh()
     {
         var uses = PrivacyWatch.Snapshot();
-        int live = uses.Count(u => u.Active);
+        int live = uses.Where(u => u.Active).Select(u => u.App).Distinct(StringComparer.OrdinalIgnoreCase).Count();
         string title = live == 0 ? "Nothing is using your camera or mic" : live == 1 ? "1 app using your camera or mic" : $"{live} apps using your camera or mic";
         var rows = uses.Take(MaxRows).Select(u =>
         {
@@ -121,7 +121,7 @@ internal sealed class PrivacyView : ListTab
             FrameworkElement right = u.Active
                 ? Pill("In use", color)
                 : new TextBlock { Text = Ago(u.Stopped), FontSize = 11, Foreground = Theme.Faint };
-            string? detail = u.Active ? $"{what} · since {u.Since?.ToString("t", CultureInfo.CurrentCulture)}" : what;
+            string? detail = u.Active && u.Since != null ? $"{what} · since {u.Since?.ToString("t", CultureInfo.CurrentCulture)}" : what;
             return (FrameworkElement)Row(u.Camera ? "" : "", u.Active ? color : Theme.Dim, u.App, detail, right);
         }).ToList();
         Show(title, rows, "No app has used them in the last day.", Math.Max(0, uses.Count - MaxRows));

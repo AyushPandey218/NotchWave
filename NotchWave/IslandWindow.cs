@@ -182,7 +182,7 @@ public sealed class IslandWindow : Window
         // A plain popup has no frame at all, so nothing white peeks out around the pill.
         long style = GetWindowLongPtr(hwnd, GWL_STYLE).ToInt64();
         SetWindowLongPtr(hwnd, GWL_STYLE, (nint)(WS_POPUP | (style & WS_VISIBLE)));
-        SetWindowPos(hwnd, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 
         nint ex = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, ex | WS_EX_TOOLWINDOW);
@@ -247,7 +247,12 @@ public sealed class IslandWindow : Window
         {
             var started = active.Where(u => !activeUses.Any(w => w.Camera == u.Camera && w.App == u.App)).ToList();
             activeUses = active;
-            inUse = (active.FirstOrDefault(u => u.Camera)?.App, active.FirstOrDefault(u => !u.Camera)?.App);
+            string? Names(bool camera)
+            {
+                var names = active.Where(u => u.Camera == camera).Select(u => u.App).Distinct().ToArray();
+                return names.Length == 0 ? null : string.Join(", ", names);
+            }
+            inUse = (Names(true), Names(false));
             ShowPrivacy(); // dots, the pill, and the Privacy tab if it's open
             if (!privacyDots || started.Count == 0) return;
             var first = started.FirstOrDefault(u => u.Camera) ?? started[0]; // the camera is the bigger news
@@ -297,7 +302,7 @@ public sealed class IslandWindow : Window
         Layout(progress);
         app.Show(false); // show without stealing focus from what you're doing
         // Showing can bring the presenter's frame back; ask Windows to re-measure it.
-        SetWindowPos(hwnd, 0, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
     }
 
     public void HideIsland() => app.Hide();
@@ -331,6 +336,10 @@ public sealed class IslandWindow : Window
             fullScreenNow = full;
             UpdateVisibility();
         }
+        // WinUI/Explorer and other overlays can change z-order after activation or
+        // monitor changes. Reassert without activating or unhiding a hidden notch.
+        if (app.IsVisible)
+            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
     /// <summary>A short note in the notch ("Time's up", a calendar reminder) for a few seconds.</summary>

@@ -7,6 +7,7 @@ namespace NotchWave.Native;
 internal static class FullScreen
 {
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool IsZoomed(nint hwnd);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(nint hwnd, out RECT rect);
     [DllImport("user32.dll")] private static extern nint MonitorFromWindow(nint hwnd, uint flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfoW(nint monitor, ref MONITORINFO info);
@@ -32,6 +33,9 @@ internal static class FullScreen
     {
         nint fg = GetForegroundWindow();
         if (fg == 0 || fg == ours) return false;
+        // A maximized desktop window is not exclusive/borderless full-screen,
+        // even when an auto-hidden taskbar makes its rectangle cover the monitor.
+        if (IsZoomed(fg)) return false;
 
         // The desktop and taskbar are "full screen" in a sense; never hide for those.
         var cls = new StringBuilder(64);

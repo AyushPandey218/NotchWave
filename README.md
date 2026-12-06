@@ -56,11 +56,11 @@
   <tr>
     <td width="50%" valign="top">
       <h3>🏝️ The notch</h3>
-      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into three tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output) a month <b>Calendar</b>, <b>Privacy</b> (which apps use your camera and mic) and <b>Devices</b> (the battery of everything connected). <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; steps aside for full-screen apps.
+      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into five tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Privacy</b> (which apps use your camera and mic) and <b>Devices</b> (the battery of everything connected). <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus. The optional full-screen hiding setting is still available.
     </td>
     <td width="50%" valign="top">
       <h3>⚡ Moments</h3>
-      Volume, brightness and charging changes slide in and out of the notch. Green and orange dots show when an app uses your camera or mic, and earbuds or a controller show their battery as they connect. So do your timer, your stopwatch, and calendar reminders like <i>"Lecture in 10 min"</i> from any Google or Outlook iCal link.
+      Volume, brightness and charging changes slide in and out of the notch. Green and orange dots report camera and microphone activity. Microphone activity comes from live Windows capture sessions; camera activity uses Windows usage records checked against running apps, so stale records from exited apps are ignored. Some protected apps and drivers may not expose activity. Earbuds or a controller show their battery as they connect. So do your timer, your stopwatch, and calendar reminders like <i>"Lecture in 10 min"</i> from any Google or Outlook iCal link.
     </td>
   </tr>
   <tr>
@@ -90,7 +90,7 @@
     </td>
     <td valign="top">
       <h3>🔄 Updates itself</h3>
-      Checks NotchWave's GitHub releases in the background, downloads a new version quietly and lets you restart into it, from the tray or from <b>General → Updates</b>.
+      Checks NotchWave's GitHub releases with an eight-second metadata-request timeout and briefly reuses successful checks, downloads a new version quietly and lets you restart into it, from the tray or from <b>General → Updates</b>.
     </td>
   </tr>
 </table>

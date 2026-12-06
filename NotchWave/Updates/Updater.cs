@@ -30,10 +30,10 @@ public sealed class Updater
     /// </summary>
     public const string Feed = Repository + "/releases/latest/download";
 
-    /// <summary>A check that takes longer than this is given up (it used to wait forever).</summary>
-    private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(30);
+    /// <summary>Reuse successful up-to-date results briefly when Check now is clicked again.</summary>
+    private DateTime lastSuccessfulCheckUtc;
 
-    private readonly UpdateManager manager = new(new SimpleWebSource(Feed, null, timeout: 10)); // minutes, per request (downloads are ~90 MB)
+    private readonly UpdateManager manager = new(new SimpleWebSource(Feed, new UpdateDownloader(), timeout: 10));
     private UpdateInfo? ready;
     private bool busy;
     private DispatcherQueue? ui = DispatcherQueue.GetForCurrentThread();
@@ -65,22 +65,20 @@ public sealed class Updater
             Set($"Version {ReadyVersion} is ready. Restart NotchWave to update.");
             return;
         }
+        if (DateTime.UtcNow - lastSuccessfulCheckUtc < TimeSpan.FromSeconds(30))
+        {
+            Set($"You're up to date (version {Version}; checked just now).");
+            return;
+        }
         busy = true;
         UpdateInfo? info = null;
         try
         {
             Set("Checking for updates…");
-            var check = manager.CheckForUpdatesAsync();
-            if (await Task.WhenAny(check, Task.Delay(CheckTimeout)) != check)
-            {
-                // GitHub didn't answer: say so, and let the next check (or a click) try again.
-                _ = check.ContinueWith(t => _ = t.Exception, TaskScheduler.Default); // observe a late failure
-                Set("GitHub didn't answer in time. Try again in a moment.");
-                return;
-            }
-            info = await check;
+            info = await manager.CheckForUpdatesAsync();
             if (info == null)
             {
+                lastSuccessfulCheckUtc = DateTime.UtcNow;
                 Set($"You're up to date (version {Version}).");
                 return;
             }
@@ -95,6 +93,10 @@ public sealed class Updater
             ready = info;
             Set($"Version {v} is ready. Restart NotchWave to update.");
             OnUi(() => Ready?.Invoke(v));
+        }
+        catch (OperationCanceledException)
+        {
+            Set(info == null ? "Update check timed out. Please try again." : "Download timed out. Please try again.");
         }
         catch (Exception ex)
         {
