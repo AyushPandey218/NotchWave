@@ -219,7 +219,7 @@ NotchWave is licensed under the [MIT License](LICENSE). Copyright © 2026 Ayush 
 
 ## 🙏 Credits
 
-Inspired by [Needle](https://needlemac.com) and Apple's Dynamic Island.
+Inspired by  Apple's Dynamic Island.
 Lyrics by [lrclib.net](https://lrclib.net) · weather by [Open-Meteo](https://open-meteo.com) and [MET Norway](https://api.met.no) · installer and updates by [Velopack](https://velopack.io).
 
 <p align="center">
