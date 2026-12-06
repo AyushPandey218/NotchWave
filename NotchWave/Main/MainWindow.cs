@@ -1200,9 +1200,11 @@ public sealed class MainWindow : Window
             Save();
         }), top: 14));
         bg.Children.Add(choose);
+        bg.Children.Add(Divided(IconRow("\uE790", "Black and white", "The picture, the vinyl and the lyrics without colour",
+            Switch(settings.LockBlackWhite, on => { settings.LockBlackWhite = on; Save(); }))));
         bg.Children.Add(SliderRow("", "Blur", settings.LockBlur, "Sharp", "Soft", v => { settings.LockBlur = v; Save(); }));
         p.Children.Add(Panel(bg, 0, 16));
-        p.Children.Add(Note("Behind the clock and the lyrics. With no music playing, Cover shows your wallpaper instead."));
+        p.Children.Add(Note("Behind the clock, the lyrics and the vinyl. With no music playing, Cover shows your wallpaper instead."));
 
         // ----- clock -----
         p.Children.Add(Caps("Clock"));
@@ -1267,6 +1269,18 @@ public sealed class MainWindow : Window
         clockBox.Children.Add(SliderRow("", "Size", settings.ClockSize, "Smaller", "Larger", v => { settings.ClockSize = v; Save(); }));
         p.Children.Add(Panel(clockBox, 0, 16));
 
+        // ----- now playing: the vinyl and the lyrics -----
+        p.Children.Add(Caps("Now playing"));
+        var music = new StackPanel();
+        music.Children.Add(Divided(IconRow("\uE958", "Vinyl", "The album spinning, with the song's progress under it",
+            Switch(settings.PlayerRecord, on => { settings.PlayerRecord = on; Save(); }))));
+        music.Children.Add(Divided(SliderRow("\uE740", "Vinyl size", settings.PlayerSize, "Smaller", "Larger", v => { settings.PlayerSize = v; Save(); })));
+        music.Children.Add(Divided(IconRow("\uE8D6", "Open on the lyrics", "Start with the words instead of the clock",
+            Switch(settings.LyricsOnLock, on => { settings.LyricsOnLock = on; Save(); }))));
+        music.Children.Add(SliderRow("\uE8D2", "Lyrics size", settings.LockLyricSize, "Smaller", "Larger", v => { settings.LockLyricSize = v; Save(); }));
+        p.Children.Add(Panel(music, 0, 16));
+        p.Children.Add(Note("The lyrics use the style picked on the Lyrics page."));
+
         // ----- sounds -----
         p.Children.Add(Caps("Sounds"));
         var sounds = new StackPanel();
@@ -1276,28 +1290,8 @@ public sealed class MainWindow : Window
             WithPlay("unlock", Switch(settings.UnlockSound, on => { settings.UnlockSound = on; Save(); }))));
         p.Children.Add(Panel(sounds, 0, 16));
 
-        // ----- vinyl & lyrics -----
-        p.Children.Add(Caps("Music"));
-        var music = new StackPanel();
-        music.Children.Add(Divided(IconRow("", "Black and white", "The picture, the vinyl and the lyrics without colour",
-            Switch(settings.LockBlackWhite, on => { settings.LockBlackWhite = on; Save(); }))));
-        music.Children.Add(Divided(IconRow("", "Vinyl", "The album spinning, with the song's progress under it",
-            Switch(settings.PlayerRecord, on => { settings.PlayerRecord = on; Save(); }))));
-        music.Children.Add(Divided(SliderRow("", "Vinyl size", settings.PlayerSize, "Smaller", "Larger", v => { settings.PlayerSize = v; Save(); })));
-        music.Children.Add(SliderRow("", "Lyrics size", settings.LockLyricSize, "Smaller", "Larger", v => { settings.LockLyricSize = v; Save(); }));
-        p.Children.Add(Panel(music, 0, 16));
-        p.Children.Add(Note("Lyrics use the style you picked on the Lyrics page."));
-
-        // ----- tips -----
-        p.Children.Add(Caps("Tips"));
-        var tips = new StackPanel();
-        tips.Children.Add(Divided(IconRow("", "Click the cover", "The album becomes the wallpaper", null)));
-        tips.Children.Add(Divided(IconRow("", "Click it again", "The lyrics, line by line", null)));
-        tips.Children.Add(IconRow("", "Space or a click", "Switches between the clock and the lyrics; twice quickly, or Esc, unlocks", null));
-        p.Children.Add(Panel(tips, 0, 16));
-
         // ----- shortcut and idle -----
-        p.Children.Add(Caps("NotchWave Lock"));
+        p.Children.Add(Caps("Shortcut & idle"));
         var keys = new StackPanel();
         var shortcut = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
         shortcut.Children.Add(new Border
@@ -1315,6 +1309,14 @@ public sealed class MainWindow : Window
             Segmented(new[] { "Off", "5 min", "10 min", "15 min", "30 min" }, Math.Max(0, Array.IndexOf(minutes, settings.LockIdleMinutes)),
                 i => { settings.LockIdleMinutes = minutes[i]; Save(); }, compact: true)));
         p.Children.Add(Panel(keys, 0, 16));
+        // ----- tips -----
+        p.Children.Add(Caps("Tips"));
+        var tips = new StackPanel();
+        tips.Children.Add(Divided(IconRow("", "Click the vinyl", "The album becomes the wallpaper", null)));
+        tips.Children.Add(Divided(IconRow("", "Click it again", "The lyrics, line by line", null)));
+        tips.Children.Add(IconRow("", "Space or a click", "Switches between the clock and the lyrics; twice quickly, or Esc, unlocks", null));
+        p.Children.Add(Panel(tips, 0, 16));
+
         p.Children.Add(Note("NotchWave Lock covers your screen with your music; it doesn't lock your PC. Windows' own lock is Win+L."));
         p.Children.Add(Note("Windows doesn't let apps change its own lock-screen picture this way, so NotchWave Lock is a separate screen of its own."));
         return p;
