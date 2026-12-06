@@ -93,7 +93,9 @@ internal sealed class LyricsCanvas : Grid
     private LyricBackground background = LyricBackground.Cover;
     private string colorChoice = "album";
     private double scatter = 0.35, tilt = 0.2;
-    private IReadOnlyList<Color> albumColors = ArtPalette.Fallback;
+    private IReadOnlyList<Color> albumColors = ArtPalette.Fallback;          // words on dark
+    private IReadOnlyList<Color> albumOnLight = ArtPalette.FallbackOnLight;  // words on white
+    private IReadOnlyList<Color> albumDeep = ArtPalette.FallbackDeep;        // the Aura gradient
 
     private LyricScene? current;
     private LineInfo? currentLine;
@@ -249,6 +251,8 @@ internal sealed class LyricsCanvas : Grid
     public void SetArt(ArtLook look)
     {
         albumColors = look.Colors;
+        albumOnLight = look.OnLight;
+        albumDeep = look.Deep;
         heavyBackdrop = look.Backdrop;
         ChooseCover();
         ApplyBackground();
@@ -388,8 +392,9 @@ internal sealed class LyricsCanvas : Grid
     private LyricsLook Look()
     {
         bool light = background == LyricBackground.White;
-        IReadOnlyList<Color> colors = colorChoice == "album" ? albumColors : FromHex(colorChoice);
-        if (light) colors = colors.Select(Deepen).ToList(); // pale colours vanish on white
+        IReadOnlyList<Color> colors = colorChoice == "album"
+            ? (light ? albumOnLight : albumColors)                         // picked for each background
+            : light ? FromHex(colorChoice).Select(Deepen).ToList() : FromHex(colorChoice); // pale colours vanish on white
         Color ink = light ? Color.FromArgb(255, 22, 20, 28) : Color.FromArgb(255, 255, 255, 255);
         Color soft = light ? Color.FromArgb(90, 22, 20, 28) : Color.FromArgb(85, 255, 255, 255);
         return new LyricsLook(style, colors, ink, soft, scatter, tilt, pictures);
@@ -437,16 +442,23 @@ internal sealed class LyricsCanvas : Grid
         // Aura: a gradient made of the album's own colours, with their glows drifting over it.
         if (background == LyricBackground.Aura)
         {
-            Color Deep(Color c, double k) => Color.FromArgb(255, (byte)(c.R * k), (byte)(c.G * k), (byte)(c.B * k));
+            // The album's own dominant colours (already deep); a chosen text colour, darkened.
+            bool album = colorChoice == "album";
+            Color Deep(int i, double k)
+            {
+                if (album) return albumDeep[i % albumDeep.Count];
+                var c = palette[i % palette.Count];
+                return Color.FromArgb(255, (byte)(c.R * k), (byte)(c.G * k), (byte)(c.B * k));
+            }
             Background = new LinearGradientBrush
             {
                 StartPoint = new Point(0, 0),
                 EndPoint = new Point(1, 1),
                 GradientStops =
                 {
-                    new GradientStop { Color = Deep(palette[0], 0.55), Offset = 0 },
-                    new GradientStop { Color = Deep(palette[1 % palette.Count], 0.42), Offset = 0.5 },
-                    new GradientStop { Color = Deep(palette[2 % palette.Count], 0.30), Offset = 1 },
+                    new GradientStop { Color = Deep(0, 0.55), Offset = 0 },
+                    new GradientStop { Color = Deep(1, 0.42), Offset = 0.5 },
+                    new GradientStop { Color = Deep(2, 0.30), Offset = 1 },
                 },
             };
         }

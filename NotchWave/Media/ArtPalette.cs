@@ -7,14 +7,18 @@ using Windows.UI;
 namespace NotchWave.Media;
 
 /// <summary>
-/// Everything the desktop lyrics need from a cover: a few bright colours
-/// for the words, and a very soft, blurred version for the background.
+/// Everything the lyrics need from a cover:
+///   • Colors: up to three distinct, vivid colours of the album, made light enough to read
+///     on a dark background (the words, the glows);
+///   • OnLight: the same hues made dark enough to read on white;
+///   • Deep: the album's dominant colours, rich and dark, for the Aura gradient;
+///   • Backdrop: a very soft, blurred copy for washes.
 /// </summary>
-internal sealed record ArtLook(IReadOnlyList<Color> Colors, ImageSource? Backdrop);
+internal sealed record ArtLook(IReadOnlyList<Color> Colors, ImageSource? Backdrop, IReadOnlyList<Color> Deep, IReadOnlyList<Color> OnLight);
 
 internal static class ArtPalette
 {
-    // Pinks and violets, used when there's no cover or it's grey.
+    // Pinks and violets, used when there's no cover.
     public static readonly IReadOnlyList<Color> Fallback = new[]
     {
         Color.FromArgb(255, 255, 122, 220),
@@ -22,9 +26,25 @@ internal static class ArtPalette
         Color.FromArgb(255, 255, 196, 236),
     };
 
+    public static readonly IReadOnlyList<Color> FallbackDeep = new[]
+    {
+        Color.FromArgb(255, 92, 28, 84),
+        Color.FromArgb(255, 58, 36, 110),
+        Color.FromArgb(255, 34, 18, 52),
+    };
+
+    public static readonly IReadOnlyList<Color> FallbackOnLight = new[]
+    {
+        Color.FromArgb(255, 176, 30, 140),
+        Color.FromArgb(255, 110, 60, 190),
+        Color.FromArgb(255, 150, 70, 150),
+    };
+
+    private static ArtLook Plain => new(Fallback, null, FallbackDeep, FallbackOnLight);
+
     public static async Task<ArtLook> FromAsync(byte[]? art)
     {
-        if (art == null) return new ArtLook(Fallback, null);
+        if (art == null) return Plain;
         try
         {
             using var stream = new InMemoryRandomAccessStream();
@@ -37,13 +57,13 @@ internal static class ArtPalette
             stream.Seek(0);
             var decoder = await BitmapDecoder.CreateAsync(stream);
 
-            var colors = Pick(await Pixels(decoder, 24));
+            var (colors, deep, onLight) = Pick(await Pixels(decoder, 64));
             var backdrop = await Backdrop(await Pixels(decoder, 28), 28);
-            return new ArtLook(colors.Count > 0 ? colors : Fallback, backdrop);
+            return new ArtLook(colors, backdrop, deep, onLight);
         }
         catch
         {
-            return new ArtLook(Fallback, null);
+            return Plain;
         }
     }
 
@@ -55,80 +75,211 @@ internal static class ArtPalette
         return data.DetachPixelData();
     }
 
-    /// <summary>
-    /// Groups colourful pixels by hue and returns up to three of the strongest
-    /// distinct hues, brightened so they read well on a dark background.
-    /// </summary>
-    private static List<Color> Pick(byte[] px)
-    {
-        const int bins = 12;
-        var weight = new double[bins];
-        var r = new double[bins];
-        var g = new double[bins];
-        var b = new double[bins];
+    // =====================================================================
+    //  Finding the album's colours
+    // =====================================================================
 
+    /// <summary>A colour in OKLab (perceptual: equal steps look equally different).</summary>
+    private readonly record struct Lab(double L, double A, double B)
+    {
+        public double Chroma => Math.Sqrt(A * A + B * B);
+        public double Hue => (Math.Atan2(B, A) * 180 / Math.PI + 360) % 360;
+    }
+
+    private sealed class Cluster
+    {
+        public Lab Center;
+        public double Weight;
+    }
+
+    /// <summary>
+    /// Groups the cover's pixels into its main colours (k-means in OKLab), then picks:
+    /// for the words, the most vivid distinct hues (weighted by how much of the cover
+    /// they cover); for Aura, the most dominant ones. Grey covers get soft neutrals,
+    /// tinted with whatever little colour they have, never a made-up pink.
+    /// </summary>
+    private static (List<Color> Text, List<Color> Deep, List<Color> OnLight) Pick(byte[] px)
+    {
+        var points = new List<Lab>(px.Length / 4);
         for (int i = 0; i + 3 < px.Length; i += 4)
         {
-            double B = px[i] / 255.0, G = px[i + 1] / 255.0, R = px[i + 2] / 255.0;
-            double max = Math.Max(R, Math.Max(G, B)), min = Math.Min(R, Math.Min(G, B));
-            double sat = max == 0 ? 0 : (max - min) / max;
-            if (sat < 0.25 || max < 0.25) continue;
-            int bin = (int)(Hue(R, G, B, max, min) / 360.0 * bins) % bins;
-            double w = sat * max;
-            weight[bin] += w;
-            r[bin] += R * w;
-            g[bin] += G * w;
-            b[bin] += B * w;
+            if (px[i + 3] < 128) continue; // transparent edges
+            points.Add(ToLab(px[i + 2], px[i + 1], px[i]));
         }
+        if (points.Count == 0) return (Fallback.ToList(), FallbackDeep.ToList(), FallbackOnLight.ToList());
 
-        var result = new List<Color>();
-        foreach (int bin in Enumerable.Range(0, bins).OrderByDescending(i => weight[i]))
+        var clusters = KMeans(points, 8);
+        double total = clusters.Sum(c => c.Weight);
+
+        // ----- the words: vivid and distinct -----
+        // A colour counts when it covers a bit of the cover, or is strong and covers a little
+        // (the red stripe on a black sleeve).
+        var colourful = clusters.Where(c =>
+            (c.Center.Chroma > 0.045 && c.Weight / total > 0.012) || (c.Center.Chroma > 0.09 && c.Weight / total > 0.003)).ToList();
+        var text = new List<Lab>();
+        foreach (var c in colourful.OrderByDescending(c => Math.Pow(c.Weight / total, 0.45) * (c.Center.Chroma + 0.02) * (0.4 + c.Center.L)))
         {
-            if (weight[bin] < 0.5 || result.Count == 3) break;
-            // Skip hues right next to one we already have.
-            if (result.Count > 0 && result.Any(c => HueGap(c, bin, bins) < 2)) continue;
-            var c = Color.FromArgb(255, (byte)(r[bin] / weight[bin] * 255), (byte)(g[bin] / weight[bin] * 255), (byte)(b[bin] / weight[bin] * 255));
-            result.Add(Bright(c));
+            if (text.Count == 3) break;
+            if (text.Any(t => HueGap(t.Hue, c.Center.Hue) < 28)) continue;
+            text.Add(c.Center);
         }
 
-        // One colour is enough to work with: add lighter tints of it.
-        if (result.Count == 1)
+        // ----- Aura: what the cover is mostly made of -----
+        var deep = new List<Lab>();
+        foreach (var c in clusters.OrderByDescending(c => c.Weight * (0.35 + Math.Min(0.25, c.Center.Chroma) * 3)))
         {
-            result.Add(Tint(result[0], 0.45));
-            result.Add(Tint(result[0], 0.75));
+            if (deep.Count == 3) break;
+            if (deep.Any(d => Distance(d, c.Center) < 0.08)) continue;
+            deep.Add(c.Center);
         }
-        else if (result.Count == 2)
+
+        if (text.Count == 0)
         {
-            result.Add(Tint(result[0], 0.6));
+            // A grey (or black-and-white) cover: near-white words with a hint of its tone.
+            var tone = clusters.OrderByDescending(c => c.Weight).First().Center;
+            double h = tone.Hue * Math.PI / 180, ch = Math.Min(0.02, tone.Chroma);
+            text.Add(new Lab(0.95, ch * Math.Cos(h), ch * Math.Sin(h)));
+            text.Add(new Lab(0.82, ch * Math.Cos(h), ch * Math.Sin(h)));
+            text.Add(new Lab(0.70, ch * Math.Cos(h), ch * Math.Sin(h)));
         }
-        return result;
+        while (deep.Count < 3) deep.Add(deep[^1] with { L = deep[^1].L * 0.7 });
+
+        // Lightness for words on dark (light enough to read) and on white (dark enough),
+        // keeping each hue and as much colour as fits. Same-looking neighbours are spread
+        // apart so the three never come out identical.
+        var darkL = text.Select(t => Math.Clamp(t.L, 0.78, 0.93)).ToList();
+        var lightL = text.Select(t => Math.Clamp(t.L, 0.36, 0.5)).ToList();
+        for (int i = 1; i < text.Count; i++)
+        {
+            for (int j = 0; j < i; j++)
+            {
+                bool alike = HueGap(text[i].Hue, text[j].Hue) < 28 || (text[i].Chroma < 0.03 && text[j].Chroma < 0.03);
+                if (!alike) continue;
+                if (Math.Abs(darkL[i] - darkL[j]) < 0.04) darkL[i] = Math.Max(0.72, darkL[j] - 0.06);
+                if (Math.Abs(lightL[i] - lightL[j]) < 0.04) lightL[i] = Math.Max(0.24, lightL[j] - 0.08);
+            }
+        }
+        var onDark = text.Select((t, i) => Fit(darkL[i], t.Chroma * 1.08, t.Hue)).ToList();
+        var onLight = text.Select((t, i) => Fit(lightL[i], t.Chroma * 1.1, t.Hue)).ToList();
+        // Fewer than three hues: lighter, softer (and on white, darker) shades of the first.
+        for (int k = 1; onDark.Count < 3; k++)
+        {
+            onDark.Add(Fit(Math.Min(0.96, darkL[0] + 0.06 * k), text[0].Chroma * Math.Pow(0.72, k), text[0].Hue));
+            onLight.Add(Fit(Math.Max(0.28, lightL[0] - 0.07 * k), text[0].Chroma * Math.Pow(0.85, k), text[0].Hue));
+        }
+        // Aura: deep and rich, darkest last (the gradient runs light → dark).
+        var aura = deep.Select((d, i) => Fit(Math.Clamp(d.L, 0.30, 0.56) - i * 0.04, Math.Min(0.2, d.Chroma * 1.25), d.Hue)).ToList();
+        return (onDark, aura, onLight);
     }
 
-    private static double Hue(double r, double g, double b, double max, double min)
+    /// <summary>k-means with a fixed, spread-out start (the same cover always gives the same colours).</summary>
+    private static List<Cluster> KMeans(List<Lab> points, int k)
     {
-        double d = max - min;
-        if (d == 0) return 0;
-        double h = max == r ? (g - b) / d % 6 : max == g ? (b - r) / d + 2 : (r - g) / d + 4;
-        return (h * 60 + 360) % 360;
+        // Start: the first point, then repeatedly the point farthest from all chosen ones.
+        var centers = new List<Lab> { points[points.Count / 2] };
+        var nearest = points.Select(p => Distance(p, centers[0])).ToArray();
+        while (centers.Count < k)
+        {
+            int far = 0;
+            for (int i = 1; i < points.Count; i++) if (nearest[i] > nearest[far]) far = i;
+            if (nearest[far] < 0.02) break; // fewer real colours than k
+            centers.Add(points[far]);
+            for (int i = 0; i < points.Count; i++) nearest[i] = Math.Min(nearest[i], Distance(points[i], points[far]));
+        }
+
+        var assign = new int[points.Count];
+        for (int round = 0; round < 12; round++)
+        {
+            for (int i = 0; i < points.Count; i++)
+            {
+                int best = 0;
+                double bestD = double.MaxValue;
+                for (int c = 0; c < centers.Count; c++)
+                {
+                    double d = Distance(points[i], centers[c]);
+                    if (d < bestD) { bestD = d; best = c; }
+                }
+                assign[i] = best;
+            }
+            var sum = new (double L, double A, double B, int N)[centers.Count];
+            for (int i = 0; i < points.Count; i++)
+            {
+                var s = sum[assign[i]];
+                sum[assign[i]] = (s.L + points[i].L, s.A + points[i].A, s.B + points[i].B, s.N + 1);
+            }
+            for (int c = 0; c < centers.Count; c++)
+            {
+                if (sum[c].N > 0) centers[c] = new Lab(sum[c].L / sum[c].N, sum[c].A / sum[c].N, sum[c].B / sum[c].N);
+            }
+        }
+
+        var clusters = centers.Select(c => new Cluster { Center = c }).ToList();
+        foreach (int a in assign) clusters[a].Weight++;
+        return clusters.Where(c => c.Weight > 0).ToList();
     }
 
-    private static int HueGap(Color c, int bin, int bins)
+    private static double Distance(Lab x, Lab y)
     {
-        double max = Math.Max(c.R, Math.Max(c.G, c.B)) / 255.0, min = Math.Min(c.R, Math.Min(c.G, c.B)) / 255.0;
-        int other = (int)(Hue(c.R / 255.0, c.G / 255.0, c.B / 255.0, max, min) / 360.0 * bins) % bins;
-        int gap = Math.Abs(other - bin);
-        return Math.Min(gap, bins - gap);
+        double dl = x.L - y.L, da = x.A - y.A, db = x.B - y.B;
+        return Math.Sqrt(dl * dl + da * da + db * db);
     }
 
-    private static Color Bright(Color c)
+    private static double HueGap(double a, double b)
     {
-        double max = Math.Max(c.R, Math.Max(c.G, c.B));
-        double k = max < 215 ? 215 / Math.Max(1, max) : 1;
-        return Color.FromArgb(255, (byte)Math.Min(255, c.R * k), (byte)Math.Min(255, c.G * k), (byte)Math.Min(255, c.B * k));
+        double d = Math.Abs(a - b) % 360;
+        return Math.Min(d, 360 - d);
     }
 
-    private static Color Tint(Color c, double toWhite) => Color.FromArgb(255,
-        (byte)(c.R + (255 - c.R) * toWhite), (byte)(c.G + (255 - c.G) * toWhite), (byte)(c.B + (255 - c.B) * toWhite));
+    // ----- OKLab ⇄ sRGB -----
+
+    private static double ToLinear(double c) => c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+    private static double ToGamma(double c) => c <= 0.0031308 ? c * 12.92 : 1.055 * Math.Pow(c, 1 / 2.4) - 0.055;
+
+    private static Lab ToLab(byte r8, byte g8, byte b8)
+    {
+        double r = ToLinear(r8 / 255.0), g = ToLinear(g8 / 255.0), b = ToLinear(b8 / 255.0);
+        double l = Math.Cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        double m = Math.Cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        double s = Math.Cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        return new Lab(
+            0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s);
+    }
+
+    /// <summary>Linear sRGB of an OKLab colour (may fall outside 0…1 when out of gamut).</summary>
+    private static (double R, double G, double B) ToLinearRgb(double L, double a, double b)
+    {
+        double l = Math.Pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+        double m = Math.Pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+        double s = Math.Pow(L - 0.0894841775 * a - 1.2914855480 * b, 3);
+        return (
+            4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+            -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+            -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s);
+    }
+
+    /// <summary>
+    /// The colour with this lightness and hue and as much of <paramref name="chroma"/> as
+    /// sRGB can show (lowered until it fits, so the hue never shifts).
+    /// </summary>
+    private static Color Fit(double L, double chroma, double hue)
+    {
+        double h = hue * Math.PI / 180;
+        for (int step = 0; step < 24; step++)
+        {
+            var (r, g, b) = ToLinearRgb(L, chroma * Math.Cos(h), chroma * Math.Sin(h));
+            if ((r >= -0.001 && r <= 1.001 && g >= -0.001 && g <= 1.001 && b >= -0.001 && b <= 1.001) || chroma < 0.002)
+            {
+                return Color.FromArgb(255, To8(r), To8(g), To8(b));
+            }
+            chroma *= 0.88;
+        }
+        var (r2, g2, b2) = ToLinearRgb(L, 0, 0);
+        return Color.FromArgb(255, To8(r2), To8(g2), To8(b2));
+    }
+
+    private static byte To8(double linear) => (byte)Math.Round(Math.Clamp(ToGamma(Math.Clamp(linear, 0, 1)), 0, 1) * 255);
 
     /// <summary>
     /// A tiny, blurred copy of the cover. Stretched to full screen it becomes a
