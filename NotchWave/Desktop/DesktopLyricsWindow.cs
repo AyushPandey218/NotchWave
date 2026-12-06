@@ -20,6 +20,11 @@ namespace NotchWave.Desktop;
 /// The layer inside the wallpaper, behind the desktop icons. While music plays
 /// it shows the album (turntable, sleeve, aura) or the lyrics. With nothing to
 /// show it fades away and your normal wallpaper is back.
+///
+/// One of these sits on the screen picked in Displays; every other monitor gets a
+/// companion (made with that screen's device name): the same background, with the
+/// album art, the song and a progress bar instead of the lyrics or the album scene.
+/// It appears and fades with the main one.
 /// </summary>
 public sealed class DesktopLyricsWindow : Window
 {
@@ -33,6 +38,10 @@ public sealed class DesktopLyricsWindow : Window
     private readonly Grid root;
     private readonly LyricsCanvas canvas;
     private readonly AlbumScene album;
+    private readonly NowPlayingCard card = new() { Visibility = Visibility.Collapsed };
+    private readonly string? companionOf;   // a companion's screen (device name); null for the main layer
+    private bool Companion => companionOf != null;
+    private bool lightBackground;
     private readonly Native.RenderLoop frameTimer = new(); // in step with the display
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly SubclassProc subclass;
@@ -47,7 +56,8 @@ public sealed class DesktopLyricsWindow : Window
     private string screenName = "";
 
     // The screen the desktop layer is on (the main one unless picked in Displays).
-    private Windows.Graphics.RectInt32 Screen => Native.Displays.Find(screenName)?.Bounds ?? DisplayArea.Primary.OuterBounds;
+    private Windows.Graphics.RectInt32 Screen =>
+        Native.Displays.Find(Companion ? companionOf : screenName)?.Bounds ?? DisplayArea.Primary.OuterBounds;
     private DesktopStyle style = DesktopStyle.Lyrics;
     private bool shown;
     private double fade;       // 0 = hidden, 1 = fully shown
@@ -56,8 +66,10 @@ public sealed class DesktopLyricsWindow : Window
     private string appliedSignature = "";
     private double lockBlur = -1;   // Aura uses the lock screen's blur amount
 
-    public DesktopLyricsWindow()
+    /// <param name="companionScreen">For a companion: the device name of its screen.</param>
+    public DesktopLyricsWindow(string? companionScreen = null)
     {
+        companionOf = companionScreen;
         Title = "NotchWave desktop";
         hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
@@ -68,6 +80,7 @@ public sealed class DesktopLyricsWindow : Window
         root = new Grid { Opacity = 0 };
         root.Children.Add(canvas);
         root.Children.Add(album);
+        root.Children.Add(card);
         Content = root;
 
         // Frameless, never in the taskbar or Alt+Tab.
@@ -102,6 +115,8 @@ public sealed class DesktopLyricsWindow : Window
 
         enabled = settings.DesktopLyrics;
         style = settings.DesktopStyle;
+        lightBackground = style == DesktopStyle.Lyrics && settings.LyricBackground == LyricBackground.White;
+        card.SetInk(lightBackground);
         screenName = settings.DesktopDisplayName;
         album.SetStyle(style);
 
@@ -128,6 +143,7 @@ public sealed class DesktopLyricsWindow : Window
         playing = np;
         lyrics = found;
         album.SetSong(np);
+        if (Companion) card.SetSong(np);
 
         string key = np?.ArtKey ?? "";
         if (key != artKey)
@@ -166,7 +182,8 @@ public sealed class DesktopLyricsWindow : Window
     {
         bool albumOn = AlbumShowing;
         canvas.Visibility = albumOn ? Visibility.Visible : Visibility.Collapsed;
-        album.Visibility = albumOn && style is DesktopStyle.Turntable or DesktopStyle.Sleeve or DesktopStyle.Aura ? Visibility.Visible : Visibility.Collapsed;
+        album.Visibility = !Companion && albumOn && style is DesktopStyle.Turntable or DesktopStyle.Sleeve or DesktopStyle.Aura ? Visibility.Visible : Visibility.Collapsed;
+        card.Visibility = Companion && albumOn ? Visibility.Visible : Visibility.Collapsed;
 
         if (ShouldShow && !attached) attached = Attach();
         if (ShouldShow && attached && !shown)
@@ -228,8 +245,9 @@ public sealed class DesktopLyricsWindow : Window
         if (AlbumShowing)
         {
             canvas.Tick(now);
-            album.Tick(dt, playing);
-            if (style == DesktopStyle.Lyrics && lyrics != null && canvas.ActualWidth > 0)
+            if (Companion) card.Tick(playing);
+            else album.Tick(dt, playing);
+            if (!Companion && style == DesktopStyle.Lyrics && lyrics != null && canvas.ActualWidth > 0)
             {
                 var pos = playing!.EstimatedPosition + Lead;
                 int i = lyrics.IndexAt(pos);
@@ -243,7 +261,7 @@ public sealed class DesktopLyricsWindow : Window
         }
 
         // Nothing moving: no need to keep drawing every frame.
-        bool moving = AlbumShowing && (playing!.IsPlaying || !album.Settled(playing!.IsPlaying));
+        bool moving = AlbumShowing && (playing!.IsPlaying || (!Companion && !album.Settled(playing!.IsPlaying)));
         if (!moving && fade == 1 && canvas.Settled) frameTimer.Stop();
     }
 

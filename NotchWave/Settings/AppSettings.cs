@@ -53,6 +53,7 @@ public sealed class AppSettings
     // ----- Displays ("" = the main screen) -----
     public string NotchDisplayName { get; set; } = "";
     public string DesktopDisplayName { get; set; } = "";
+    public bool DesktopOtherScreens { get; set; } = true;    // other monitors: the album and the song's progress
 
     // ----- General -----
     public int Effects { get; set; } = 1;               // 0 best, 1 balanced, 2 light

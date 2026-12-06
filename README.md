@@ -68,13 +68,13 @@
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
-      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like.
+      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. Every other monitor shows the album art and the song's progress on the same background.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🔒 NotchWave Lock</h3>
-      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white. One background for the whole screen: Aura, Cover, Black, White, your desktop or a picture. Lock and unlock clicks, like a phone; every other screen matches.
+      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white. One background for the whole screen: Aura, Cover, Black, White, your desktop or a picture. Every other monitor shows the album and its progress on that same background. Lock and unlock clicks, like a phone; every other screen matches.
     </td>
     <td valign="top">
       <h3>🔊 Sound & weather</h3>

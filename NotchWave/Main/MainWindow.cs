@@ -1399,6 +1399,12 @@ public sealed class MainWindow : Window
             i => { settings.DesktopStyle = styles[i].Style; Save(); }));
         p.Children.Add(Note("Turntable, Sleeve and Aura sit on a soft wash of the cover, with the song and its progress. Lyrics uses the look from the Lyrics tab."));
 
+        // ----- other screens -----
+        p.Children.Add(Caps("Other screens"));
+        p.Children.Add(Panel(IconRow("\uE7F4", "Album on other screens", "Every other monitor shows the album art and the song's progress, on the same background",
+            Switch(settings.DesktopOtherScreens, on => { settings.DesktopOtherScreens = on; Save(); })), 0, 16));
+        p.Children.Add(Note("The lyrics (or the album scene) stay on the screen picked in Displays. NotchWave Lock always does the same on every screen."));
+
         return p;
     }
 

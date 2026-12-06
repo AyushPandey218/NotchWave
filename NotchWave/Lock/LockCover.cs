@@ -17,9 +17,9 @@ using static NotchWave.Native.Win32;
 namespace NotchWave.Lock;
 
 /// <summary>
-/// Covers one of your other screens while NotchWave Lock is up, with the same background
-/// as the main lock screen (Aura, Cover, Black, White, desktop or your picture) and
-/// nothing on top of it.
+/// Covers one of your other screens while NotchWave Lock is up (one per monitor, however
+/// many there are): the same background as the main lock screen (shared LockBackdrop),
+/// with what's playing on top — the album art, the song and a progress bar.
 ///
 /// Placement is done the Win32 way, not with the full-screen presenter: a frameless popup,
 /// topmost, set to the screen's exact pixel rectangle. The presenter places a window on
@@ -30,11 +30,12 @@ internal sealed class LockCover : Window
     private readonly AppSettings settings;
     private readonly IslandWindow island;
     private readonly DisplayInfo screen;
-    private readonly Image picture = new() { Stretch = Stretch.UniformToFill };
-    private readonly Rectangle shade;
     private readonly Grid root;
+    private readonly LockBackdrop backdrop;
+    private readonly NowPlayingCard card = new();
+    private readonly Native.RenderLoop frame = new();
+    private readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
     private readonly SubclassProc subclass; // kept alive: Windows calls it
-    private string pictureKey = "-";
     private bool placed;
 
     private static readonly nint HWND_TOPMOST = -1;
@@ -46,24 +47,10 @@ internal sealed class LockCover : Window
         this.island = island;
         Title = "NotchWave Lock";
 
-        // Same layers as the main lock screen: the picture, then the same shade.
-        shade = new Rectangle
-        {
-            Fill = new LinearGradientBrush
-            {
-                StartPoint = new Point(0, 0),
-                EndPoint = new Point(0, 1),
-                GradientStops =
-                {
-                    new GradientStop { Color = Color.FromArgb(110, 0, 0, 0), Offset = 0 },
-                    new GradientStop { Color = Color.FromArgb(20, 0, 0, 0), Offset = 0.45 },
-                    new GradientStop { Color = Color.FromArgb(150, 0, 0, 0), Offset = 1 },
-                },
-            },
-        };
         root = new Grid { Background = new SolidColorBrush(Colors.Black), RequestedTheme = ElementTheme.Dark };
-        root.Children.Add(picture);
-        root.Children.Add(shade);
+        root.Children.Add(card);
+        backdrop = new LockBackdrop(settings, island, root); // under the card
+        backdrop.ApplyLook();
         Content = root;
 
         // ----- a frameless, topmost popup on exactly this screen -----
@@ -96,8 +83,18 @@ internal sealed class LockCover : Window
         };
 
         island.MediaUpdated += OnMedia;
-        Closed += (_, _) => island.MediaUpdated -= OnMedia;
-        _ = LoadBackground();
+        frame.Tick += () =>
+        {
+            backdrop.Tick(clock.Elapsed.TotalSeconds);
+            card.Tick(island.Playing);
+        };
+        Closed += (_, _) =>
+        {
+            frame.Stop();
+            island.MediaUpdated -= OnMedia;
+        };
+        OnMedia();
+        frame.Start();
     }
 
     private void Place(nint hwnd)
@@ -106,31 +103,17 @@ internal sealed class LockCover : Window
         SetWindowPos(hwnd, HWND_TOPMOST, b.X, b.Y, b.Width, b.Height, SWP_NOACTIVATE | SWP_FRAMECHANGED);
     }
 
-    private void OnMedia() => _ = LoadBackground();
-
-    /// <summary>The main lock screen's background, minus everything on top of it.</summary>
-    private async Task LoadBackground()
+    /// <summary>A setting changed while locked: follow the main lock screen.</summary>
+    public void Restyle()
     {
-        var np = island.Playing;
-        var mode = settings.LockBackdrop;
-        double blur = settings.LockBlur;
-        bool gray = settings.LockBlackWhite;
-        if (mode is LockBackground.Aura or LockBackground.Cover && np?.Art == null) mode = LockBackground.Desktop;
+        backdrop.ApplyLook();
+        OnMedia();
+    }
 
-        string key = $"{mode}|{blur:0.00}|{np?.ArtKey}|{settings.LockPicture}|{gray}";
-        if (key == pictureKey) return;
-        pictureKey = key;
-        root.Background = new SolidColorBrush(mode == LockBackground.White ? Colors.White : Colors.Black);
-        shade.Visibility = mode is LockBackground.Black or LockBackground.White ? Visibility.Collapsed : Visibility.Visible;
-        ImageSource? image = mode switch
-        {
-            LockBackground.Aura => await ImageBlur.FromBytesAsync(np?.Art, Math.Max(0.35, blur), gray),
-            LockBackground.Cover => await ImageBlur.FromBytesAsync(np?.Art, 0, gray),   // the album, as under the water
-            LockBackground.Picture => await ImageBlur.FromFileAsync(settings.LockPicture, blur, gray),
-            LockBackground.Desktop => await ImageBlur.FromFileAsync(ImageBlur.WallpaperPath(), blur, gray),
-            _ => null,                                                                    // Black / White
-        };
-        if (pictureKey != key) return;
-        picture.Source = image;
+    private void OnMedia()
+    {
+        backdrop.Refresh();
+        card.SetInk(backdrop.Light);
+        card.SetSong(island.Playing, settings.LockBlackWhite);
     }
 }

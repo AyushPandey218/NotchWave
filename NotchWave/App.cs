@@ -28,6 +28,9 @@ public sealed class App : Application, IXamlMetadataProvider
     private TrayIcon? tray;
     private MainWindow? mainWindow;
     private DesktopLyricsWindow? desktopLyrics;
+    private readonly Dictionary<string, DesktopLyricsWindow> desktopOthers = new(); // other monitors, by device name
+    private string desktopScreensKey = "";
+    private DispatcherQueueTimer? screensTimer;
     private LockWindow? lockWindow;
     private readonly List<LockCover> lockCovers = new();
     private DispatcherQueueTimer? idleTimer;
@@ -60,7 +63,17 @@ public sealed class App : Application, IXamlMetadataProvider
 
         desktopLyrics = new DesktopLyricsWindow();
         desktopLyrics.Apply(settings);
-        island.SongChanged += (np, lyrics) => desktopLyrics?.Update(np, lyrics);
+        island.SongChanged += (np, lyrics) =>
+        {
+            desktopLyrics?.Update(np, lyrics);
+            foreach (var other in desktopOthers.Values) other.Update(np, lyrics);
+        };
+        SyncDesktopScreens();
+        // Monitors come and go (a laptop docks, a TV turns on): check every few seconds.
+        screensTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        screensTimer.Interval = TimeSpan.FromSeconds(3);
+        screensTimer.Tick += (_, _) => SyncDesktopScreens();
+        screensTimer.Start();
 
 
         string icon = Path.Combine(AppContext.BaseDirectory, "Assets", "NotchWave.ico");
@@ -117,6 +130,8 @@ public sealed class App : Application, IXamlMetadataProvider
             island?.Apply(settings);
             ApplyLock();
             desktopLyrics?.Apply(settings);
+            foreach (var other in desktopOthers.Values) other.Apply(settings);
+            SyncDesktopScreens();
             _ = RefreshWeather();
         };
 
@@ -191,6 +206,38 @@ public sealed class App : Application, IXamlMetadataProvider
     {
         tray?.SetHotkey(LockHotkeyId, TrayIcon.MOD_CONTROL | TrayIcon.MOD_ALT, 'L', settings.LockHotkey);
         lockWindow?.Restyle();
+        foreach (var cover in lockCovers) cover.Restyle();
+    }
+
+    /// <summary>
+    /// One desktop layer per monitor: the main one (lyrics or album) on the screen picked
+    /// in Displays, and a companion on every other screen with the same background, the
+    /// album art and the progress. Runs again whenever screens or the choice change.
+    /// </summary>
+    private void SyncDesktopScreens()
+    {
+        if (island == null) return;
+        var all = Displays.All();
+        var main = Displays.Find(settings.DesktopDisplayName) ?? all.FirstOrDefault(d => d.IsMain);
+        string key = string.Join(";", all.Select(d => d.DeviceName)) + "|" + main?.DeviceName + "|" + settings.DesktopOtherScreens;
+        if (key == desktopScreensKey) return;
+        desktopScreensKey = key;
+
+        var wanted = settings.DesktopOtherScreens
+            ? all.Where(d => d.DeviceName != main?.DeviceName).Select(d => d.DeviceName).ToHashSet()
+            : new HashSet<string>();
+        foreach (var gone in desktopOthers.Keys.Where(k => !wanted.Contains(k)).ToList())
+        {
+            desktopOthers[gone].Close();
+            desktopOthers.Remove(gone);
+        }
+        foreach (var name in wanted.Where(n => !desktopOthers.ContainsKey(n)))
+        {
+            var other = new DesktopLyricsWindow(name);
+            other.Apply(settings);
+            other.Update(island.Playing, island.Lyrics);
+            desktopOthers[name] = other;
+        }
     }
 
     /// <summary>Covers the screen with the lock screen (Windows itself stays unlocked).</summary>
@@ -250,7 +297,10 @@ public sealed class App : Application, IXamlMetadataProvider
         tray?.Dispose();
         tray = null;
         mainWindow?.Close();
+        screensTimer?.Stop();
         desktopLyrics?.Close();
+        foreach (var other in desktopOthers.Values) other.Close();
+        desktopOthers.Clear();
         island?.Close();
         Exit();
     }
