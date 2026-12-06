@@ -8,22 +8,29 @@ using NotchWave.Weather;
 namespace NotchWave.Views;
 
 /// <summary>
-/// The open card, in three tabs along the top (scroll over the card to switch):
+/// The open card, in tabs along the top (scroll over the card to switch):
 ///   • Music: a big clock when nothing plays, otherwise the album art, song, artist,
 ///     progress, playback buttons and lyrics;
 ///   • Controls: volume, brightness, Wi-Fi, Bluetooth, microphone, output;
-///   • Calendar: a month view with your events.
-/// The camera and microphone dots sit at the right of the tab strip.
+///   • Calendar: a month view with your events;
+///   • Privacy: which apps use the camera and microphone, now and lately;
+///   • Devices: the battery of everything connected.
+/// While the camera or mic is in use, a small pill at the right of the tab strip
+/// names the app; clicking it opens Privacy.
 /// </summary>
 internal sealed class ExpandedView : Grid
 {
     public const double TabBarH = 30;
-    public enum Tab { Music, Controls, Calendar }
+    public enum Tab { Music, Controls, Calendar, Privacy, Devices }
 
     private readonly (Border Pill, FontIcon Icon)[] tabs;
     private readonly ControlsView controls;
     private readonly CalendarView calendar;
-    private readonly Microsoft.UI.Xaml.Shapes.Ellipse cameraDot, micDot;
+    private readonly PrivacyView privacyView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    private readonly DevicesView devicesView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    private readonly Border inUsePill;
+    private readonly Microsoft.UI.Xaml.Shapes.Ellipse inUseDot;
+    private readonly TextBlock inUseText;
     public Tab Current { get; private set; } = Tab.Music;
 
     /// <summary>The tab changed (the notch resizes for it).</summary>
@@ -220,18 +227,38 @@ internal sealed class ExpandedView : Grid
         calendar = new CalendarView(calendarService) { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
         Children.Add(controls);
         Children.Add(calendar);
+        Children.Add(privacyView);
+        Children.Add(devicesView);
 
         // ----- the tab strip (in the top padding) -----
         var strip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        tabs = new[] { ("\uE8D6", Tab.Music), ("\uE9E9", Tab.Controls), ("\uE787", Tab.Calendar) }
+        tabs = new[] { ("\uE8D6", Tab.Music), ("\uE9E9", Tab.Controls), ("\uE787", Tab.Calendar), ("\uE714", Tab.Privacy), ("\uE83F", Tab.Devices) }
             .Select(t => TabPill(t.Item1, t.Item2))
             .ToArray();
         foreach (var t in tabs) strip.Children.Add(t.Pill);
-        cameraDot = Dot(Windows.UI.Color.FromArgb(255, 52, 199, 89));   // green: camera
-        micDot = Dot(Windows.UI.Color.FromArgb(255, 255, 159, 10));     // orange: microphone
-        var dots = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
-        dots.Children.Add(cameraDot);
-        dots.Children.Add(micDot);
+        // Camera / mic in use: "● Zoom" at the right of the strip (green camera, orange mic).
+        inUseDot = new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center };
+        inUseText = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.White, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 120, TextTrimming = TextTrimming.CharacterEllipsis };
+        var inUseRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
+        inUseRow.Children.Add(inUseDot);
+        inUseRow.Children.Add(inUseText);
+        inUsePill = new Border
+        {
+            Height = 22,
+            Padding = new Thickness(8, 0, 10, 0),
+            CornerRadius = new CornerRadius(11),
+            Background = new SolidColorBrush(Windows.UI.Color.FromArgb(26, 255, 255, 255)),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            Visibility = Visibility.Collapsed,
+            Child = inUseRow,
+        };
+        inUsePill.Tapped += (_, e) =>
+        {
+            e.Handled = true;
+            Show(Tab.Privacy);
+        };
+        var dots = inUsePill;
         var bar = new Grid { Height = 26, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(-6, -TabBarH - 2, -6, 0) };
         bar.Children.Add(strip);
         bar.Children.Add(dots);
@@ -261,24 +288,40 @@ internal sealed class ExpandedView : Grid
         lyricsPanel.IsHitTestVisible = music;
         controls.Visibility = tab == Tab.Controls ? Visibility.Visible : Visibility.Collapsed;
         calendar.Visibility = tab == Tab.Calendar ? Visibility.Visible : Visibility.Collapsed;
-        if (tab == Tab.Controls) controls.Refresh();
-        if (tab == Tab.Calendar) calendar.Refresh();
+        privacyView.Visibility = tab == Tab.Privacy ? Visibility.Visible : Visibility.Collapsed;
+        devicesView.Visibility = tab == Tab.Devices ? Visibility.Visible : Visibility.Collapsed;
+        RefreshTab();
         PaintTabs();
         TabChanged?.Invoke(tab);
     }
 
     /// <summary>The notch opened: the open tab reads its values again.</summary>
-    public void Opened()
+    public void Opened() => RefreshTab();
+
+    private void RefreshTab()
     {
-        if (Current == Tab.Controls) controls.Refresh();
-        if (Current == Tab.Calendar) calendar.Refresh();
+        switch (Current)
+        {
+            case Tab.Controls: controls.Refresh(); break;
+            case Tab.Calendar: calendar.Refresh(); break;
+            case Tab.Privacy: privacyView.Refresh(); break;
+            case Tab.Devices: devicesView.Refresh(); break;
+        }
     }
 
-    /// <summary>The camera and microphone dots.</summary>
-    public void SetPrivacy(bool camera, bool microphone)
+    /// <summary>The app using the camera / microphone (null: not in use); shown in the strip.</summary>
+    public void SetPrivacy(string? cameraApp, string? micApp)
     {
-        cameraDot.Visibility = camera ? Visibility.Visible : Visibility.Collapsed;
-        micDot.Visibility = microphone ? Visibility.Visible : Visibility.Collapsed;
+        string? app = cameraApp ?? micApp;
+        inUsePill.Visibility = app == null ? Visibility.Collapsed : Visibility.Visible;
+        if (app != null)
+        {
+            inUseDot.Fill = new SolidColorBrush(cameraApp != null
+                ? Windows.UI.Color.FromArgb(255, 52, 199, 89)    // green: camera
+                : Windows.UI.Color.FromArgb(255, 255, 159, 10)); // orange: microphone
+            inUseText.Text = cameraApp != null && micApp != null && micApp != cameraApp ? $"{cameraApp} · {micApp}" : app;
+        }
+        if (Current == Tab.Privacy) privacyView.Refresh();
     }
 
     private (Border, FontIcon) TabPill(string glyph, Tab tab)
@@ -311,14 +354,6 @@ internal sealed class ExpandedView : Grid
             tabs[i].Icon.Foreground = on ? Theme.White : Theme.Faint;
         }
     }
-
-    private static Microsoft.UI.Xaml.Shapes.Ellipse Dot(Windows.UI.Color color) => new()
-    {
-        Width = 7,
-        Height = 7,
-        Fill = new SolidColorBrush(color),
-        Visibility = Visibility.Collapsed,
-    };
 
     private static TextBlock LyricText(double size, Brush color, Windows.UI.Text.FontWeight weight) => new()
     {

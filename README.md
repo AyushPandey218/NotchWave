@@ -54,7 +54,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>🏝️ The notch</h3>
-      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into three tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output) and a month <b>Calendar</b>. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; steps aside for full-screen apps.
+      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into three tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output) a month <b>Calendar</b>, <b>Privacy</b> (which apps use your camera and mic) and <b>Devices</b> (the battery of everything connected). <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; steps aside for full-screen apps.
     </td>
     <td width="50%" valign="top">
       <h3>⚡ Moments</h3>

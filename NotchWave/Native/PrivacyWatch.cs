@@ -4,6 +4,9 @@ using Microsoft.Win32;
 
 namespace NotchWave.Native;
 
+/// <summary>One app's use of the camera or microphone: in use now, or when it last stopped.</summary>
+internal sealed record PrivacyUse(bool Camera, string App, bool Active, DateTime? Since, DateTime? Stopped);
+
 /// <summary>
 /// Is an app using the camera or the microphone right now? Windows keeps that in the
 /// registry for its own privacy indicator (CapabilityAccessManager\ConsentStore): every
@@ -91,6 +94,60 @@ internal sealed class PrivacyWatch : IDisposable
         string last = package[(package.LastIndexOf('.') + 1)..];
         if (last.StartsWith("Windows", StringComparison.Ordinal) && last.Length > 7) last = last[7..]; // WindowsCamera → Camera
         return last;
+    }
+
+    /// <summary>
+    /// Every app using the camera or microphone now, and those that used them in the last
+    /// day (most recent first). Quick: a few registry reads.
+    /// </summary>
+    public static List<PrivacyUse> Snapshot()
+    {
+        var all = new List<PrivacyUse>();
+        foreach (var (capability, camera) in new[] { ("webcam", true), ("microphone", false) })
+        {
+            try
+            {
+                using var root = Registry.CurrentUser.OpenSubKey($@"{Store}\{capability}");
+                if (root == null) continue;
+                foreach (string name in root.GetSubKeyNames())
+                {
+                    using var app = root.OpenSubKey(name);
+                    if (app == null) continue;
+                    if (name == "NonPackaged")
+                    {
+                        foreach (string exe in app.GetSubKeyNames())
+                        {
+                            using var e = app.OpenSubKey(exe);
+                            Add(all, e, camera, Pretty(exe.Replace('#', '\\')));
+                        }
+                    }
+                    else
+                    {
+                        Add(all, app, camera, Pretty(name));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"privacy: {ex.Message}");
+            }
+        }
+        var dayAgo = DateTime.Now.AddDays(-1);
+        return all
+            .Where(u => u.Active || u.Stopped > dayAgo)
+            .OrderByDescending(u => u.Active)
+            .ThenByDescending(u => u.Active ? u.Since : u.Stopped)
+            .ToList();
+    }
+
+    private static void Add(List<PrivacyUse> all, RegistryKey? key, bool camera, string app)
+    {
+        if (key == null) return;
+        long start = Convert.ToInt64(key.GetValue("LastUsedTimeStart") ?? 0L);
+        long end = Convert.ToInt64(key.GetValue("LastUsedTimeStop") ?? 0L);
+        if (start <= 0) return;
+        DateTime? Time(long t) { try { return t > 0 ? DateTime.FromFileTime(t) : null; } catch { return null; } }
+        all.Add(new PrivacyUse(camera, app, end == 0, Time(start), Time(end)));
     }
 
     public void Dispose() => stop.Cancel();

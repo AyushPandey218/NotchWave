@@ -27,7 +27,7 @@ public sealed class IslandWindow : Window
     private const double CompactW = 210, CompactH = 38;
     // The open card's heights include the tab strip at its top (ExpandedView.TabBarH).
     private const double ExpandedW = 420, ExpandedH = 180, ExpandedRadius = 32;
-    private const double ControlsH = 212, CalendarH = 300;
+    private const double ControlsH = 212, CalendarH = 300, ListTabH = 256; // Privacy / Devices: up to five rows
     private const double MaxExpandedH = 300; // the tallest tab: the window is sized for it
     private const double CompactLyricsW = 360;  // the notch widens to fit a lyric line
     private const double ExpandedLyricsH = 266; // the card grows to fit three lyric lines
@@ -287,7 +287,7 @@ public sealed class IslandWindow : Window
     {
         bool cam = privacyDots && inUse.Camera != null, mic = privacyDots && inUse.Mic != null;
         compactView.SetPrivacy(cam, mic);
-        expandedView.SetPrivacy(cam, mic);
+        expandedView.SetPrivacy(cam ? inUse.Camera : null, mic ? inUse.Mic : null);
     }
 
     public void ShowIsland()
@@ -510,6 +510,7 @@ public sealed class IslandWindow : Window
         {
             ExpandedView.Tab.Controls => ControlsH,
             ExpandedView.Tab.Calendar => CalendarH,
+            ExpandedView.Tab.Privacy or ExpandedView.Tab.Devices => ListTabH,
             _ => wantExpanded,
         };
         if (compact == compactWTarget && expanded == expandedHTarget) return;

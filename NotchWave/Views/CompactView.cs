@@ -35,6 +35,7 @@ internal sealed class CompactView : Grid
     private readonly TextBlock noteText;
     private bool hasCover;
     private readonly Ellipse cameraDot, micDot;
+    private readonly StackPanel privacyDots;
 
     public WaveBars Wave => wave;
 
@@ -141,15 +142,16 @@ internal sealed class CompactView : Grid
         noteView.Children.Add(noteRow);
         Children.Add(noteView);
 
-        // Camera (green) and microphone (orange) in use: two small dots at the right edge.
+        // Camera (green) and microphone (orange) in use: side by side in their own slot
+        // after the time / wave, so they never sit on top of anything.
         cameraDot = PrivacyDot(Windows.UI.Color.FromArgb(255, 52, 199, 89));
         micDot = PrivacyDot(Windows.UI.Color.FromArgb(255, 255, 159, 10));
-        var dots = new StackPanel { Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, -10, 0) };
-        dots.Children.Add(cameraDot);
-        dots.Children.Add(micDot);
-        SetColumnSpan(dots, 3);
-        SetColumn(dots, 0);
-        Children.Add(dots);
+        privacyDots = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Visibility = Visibility.Collapsed };
+        privacyDots.Children.Add(cameraDot);
+        privacyDots.Children.Add(micDot);
+        normalView.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        SetColumn(privacyDots, 3);
+        normalView.Children.Add(privacyDots);
     }
 
     /// <summary>Shows a timer or stopwatch in place of the time (and the wave); null hides it.</summary>
@@ -169,12 +171,13 @@ internal sealed class CompactView : Grid
     {
         cameraDot.Visibility = camera ? Visibility.Visible : Visibility.Collapsed;
         micDot.Visibility = microphone ? Visibility.Visible : Visibility.Collapsed;
+        privacyDots.Visibility = camera || microphone ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static Ellipse PrivacyDot(Windows.UI.Color color) => new()
     {
-        Width = 6,
-        Height = 6,
+        Width = 7,
+        Height = 7,
         Fill = new SolidColorBrush(color),
         Visibility = Visibility.Collapsed,
     };

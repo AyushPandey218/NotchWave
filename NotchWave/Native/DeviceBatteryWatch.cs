@@ -6,6 +6,9 @@ using Windows.Gaming.Input;
 
 namespace NotchWave.Native;
 
+/// <summary>A connected device and its battery (percent; null when it doesn't say).</summary>
+internal sealed record DeviceBattery(string Glyph, string Name, int? Percent, bool Charging = false);
+
 /// <summary>
 /// Says when earbuds, headphones or a game controller connect, with their battery:
 ///   • Bluetooth: Windows' own battery reading for the device (the number in
@@ -136,6 +139,69 @@ internal sealed class DeviceBatteryWatch : IDisposable
             string name = string.IsNullOrWhiteSpace(controller.DisplayName) ? "Controller" : controller.DisplayName;
             ui.TryEnqueue(() => Connected?.Invoke(Controller, name, percent));
         });
+    }
+
+    /// <summary>
+    /// Everything connected right now with its battery: this PC (laptops), Bluetooth
+    /// devices, and game controllers. Takes a moment (device queries), so call it off
+    /// the UI thread's hot path.
+    /// </summary>
+    public static async Task<List<DeviceBattery>> ListAsync()
+    {
+        var list = new List<DeviceBattery>();
+
+        // This PC, when it has a battery.
+        try
+        {
+            var report = Windows.Devices.Power.Battery.AggregateBattery.GetReport();
+            if (report.RemainingCapacityInMilliwattHours is int left && report.FullChargeCapacityInMilliwattHours is int full && full > 0)
+            {
+                bool charging = report.Status == Windows.System.Power.BatteryStatus.Charging;
+                list.Add(new DeviceBattery("\uE7F8", "This PC", (int)Math.Round(left * 100.0 / full), charging));
+            }
+        }
+        catch { }
+
+        // Bluetooth (classic and LE), connected now.
+        var seen = new HashSet<string>();
+        foreach (var selector in new[]
+        {
+            BluetoothDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected),
+            BluetoothLEDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected),
+        })
+        {
+            try
+            {
+                foreach (var info in await DeviceInformation.FindAllAsync(selector, new[] { ContainerKey }, DeviceInformationKind.AssociationEndpoint))
+                {
+                    string name = string.IsNullOrWhiteSpace(info.Name) ? "Bluetooth device" : info.Name;
+                    if (!seen.Add(name)) continue; // one device can show up as classic and LE
+                    list.Add(new DeviceBattery(GlyphFor(name), name, await Battery(info)));
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"battery: list: {ex.Message}");
+            }
+        }
+
+        // Game controllers.
+        try
+        {
+            foreach (var c in RawGameController.RawGameControllers)
+            {
+                int? percent = null;
+                var r = c.TryGetBatteryReport();
+                if (r?.RemainingCapacityInMilliwattHours is int left && r.FullChargeCapacityInMilliwattHours is int full && full > 0)
+                {
+                    percent = (int)Math.Round(left * 100.0 / full);
+                }
+                string name = string.IsNullOrWhiteSpace(c.DisplayName) ? "Controller" : c.DisplayName;
+                if (seen.Add(name)) list.Add(new DeviceBattery(Controller, name, percent, r?.Status == Windows.System.Power.BatteryStatus.Charging));
+            }
+        }
+        catch { }
+        return list;
     }
 
     public void Dispose()
