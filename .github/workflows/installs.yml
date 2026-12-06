@@ -1,0 +1,40 @@
+# Keeps the README's "installs" badge honest. GitHub's own download count adds up every
+# release file, including the small list the app reads on every update check, so it
+# grows with checks rather than installs. This counts only the installer
+# (NotchWaveApp-win-Setup.exe) across all releases and writes docs/badges/installs.json,
+# which shields.io reads. Runs daily and on demand; commits only when the number changes.
+name: Installs badge
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Count installer downloads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          n=$(gh api repos/${{ github.repository }}/releases --paginate \
+            --jq '[.[].assets[] | select(.name=="NotchWaveApp-win-Setup.exe") | .download_count] | add // 0' \
+            | awk '{s+=$1} END {print s+0}')
+          mkdir -p docs/badges
+          printf '{"schemaVersion":1,"label":"installs","message":"%s","color":"C8FF3E","labelColor":"0A0A0A"}\n' "$n" > docs/badges/installs.json
+          echo "installs: $n"
+
+      - name: Commit if it changed
+        run: |
+          if git diff --quiet -- docs/badges/installs.json; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/badges/installs.json
+          git commit -m "Installs badge: $(jq -r .message docs/badges/installs.json)"
+          git push
