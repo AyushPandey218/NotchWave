@@ -30,6 +30,7 @@ internal abstract class LyricScene : Grid
         if (look.Pictures)
             line = line with { Text = Typo.Decorate(line.Text), Next = line.Next == null ? null : Typo.Decorate(line.Next), After = line.After?.Select(Typo.Decorate).ToList(), Previous = line.Previous == null ? null : Typo.Decorate(line.Previous) };
         Typo.UseFaceOf(look.Style);
+        Typo.FitWidth = area.Width * 0.84; // no single word or phrase wider than the stage (rows can be nudged sideways)
         try
         {
             return Build(line, area, look);
@@ -37,6 +38,7 @@ internal abstract class LyricScene : Grid
         finally
         {
             Typo.UseFaceOf(null);
+            Typo.FitWidth = 0;
         }
     }
 
@@ -322,6 +324,27 @@ internal static class Typo
         return n * (t -= 2.625 / d) * t + 0.984375;
     }
 
+    /// <summary>
+    /// While a scene is being built: the stage's width. A block wider than this (a long
+    /// word in a big style, a long line in Reveal) is set smaller so it fits instead of
+    /// running off the screen. 0 = no limit.
+    /// </summary>
+    [ThreadStatic] public static double FitWidth;
+
+    /// <summary>Sets <paramref name="b"/>'s text size to <paramref name="size"/>, or smaller so it's no wider than <paramref name="maxWidth"/>.</summary>
+    public static void Fit(TextBlock b, double size, double maxWidth)
+    {
+        b.FontSize = size;
+        b.LineHeight = size * 1.02;
+        b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double width = b.DesiredSize.Width;
+        if (maxWidth <= 0 || width <= maxWidth || width <= 0) return;
+        double smaller = Math.Max(4, size * maxWidth / width * 0.98);
+        b.FontSize = smaller;
+        b.LineHeight = smaller * 1.02;
+        b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+    }
+
     public static TextBlock Block(string text, double size, FontFamily font, Windows.UI.Text.FontWeight weight, Color color)
     {
         var b = new TextBlock
@@ -338,6 +361,7 @@ internal static class Typo
             IsColorFontEnabled = false, // pictures in the text's colour, like the letters
         };
         b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        if (FitWidth > 0 && b.DesiredSize.Width > FitWidth) Fit(b, size, FitWidth);
         return b;
     }
 
@@ -718,6 +742,7 @@ internal sealed class BigWordsScene : LyricScene
     private readonly WordTiming timing;
     private readonly TextBlock before, now, after;
     private readonly CompositeTransform pop = new();
+    private readonly double smallSize, bigSize, maxWidth;
     private int shown = -2;
 
     public BigWordsScene(LineInfo line, Size area, LyricsLook look) : base(line, area, look)
@@ -725,6 +750,9 @@ internal sealed class BigWordsScene : LyricScene
         tokens = Typo.Words(line.Text);
         timing = Typo.Timing(line, tokens);
         double h = area.Height;
+        smallSize = h * 0.06;
+        bigSize = h * 0.26;
+        maxWidth = area.Width * 0.94;
         before = Typo.Block("", h * 0.06, Typo.Display, FontWeights.SemiBold, Typo.WithAlpha(look.Ink, 200));
         now = Typo.Block("", h * 0.26, Typo.Display, FontWeights.Black, look.Colors[0]);
         after = Typo.Block("", h * 0.06, Typo.Serif, FontWeights.Bold, Typo.WithAlpha(look.Ink, 200));
@@ -735,8 +763,6 @@ internal sealed class BigWordsScene : LyricScene
         foreach (var t in new[] { before, now, after })
         {
             t.HorizontalAlignment = HorizontalAlignment.Center;
-            t.MaxWidth = area.Width * 0.95;
-            t.TextTrimming = TextTrimming.CharacterEllipsis;
             stack.Children.Add(t);
         }
         Children.Add(stack);
@@ -755,6 +781,10 @@ internal sealed class BigWordsScene : LyricScene
             before.Text = i > 0 ? tokens[i - 1] : "";
             now.Text = tokens[i];
             after.Text = i + 1 < tokens.Length ? tokens[i + 1] : "";
+            // A long word is set smaller rather than cut off.
+            Typo.Fit(before, smallSize, maxWidth);
+            Typo.Fit(now, bigSize, maxWidth);
+            Typo.Fit(after, smallSize, maxWidth);
         }
         // Each new word pops in.
         double sinceWord = into - timing.Start[i];

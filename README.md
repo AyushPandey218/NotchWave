@@ -54,11 +54,11 @@
   <tr>
     <td width="50%" valign="top">
       <h3>🏝️ The notch</h3>
-      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into a card with the cover, controls and lyrics. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; steps aside for full-screen apps.
+      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into three tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output) and a month <b>Calendar</b>. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; steps aside for full-screen apps.
     </td>
     <td width="50%" valign="top">
       <h3>⚡ Moments</h3>
-      Volume, brightness and charging changes slide in and out of the notch. So do your timer, your stopwatch, and calendar reminders like <i>"Lecture in 10 min"</i> from any Google or Outlook iCal link.
+      Volume, brightness and charging changes slide in and out of the notch. Green and orange dots show when an app uses your camera or mic, and earbuds or a controller show their battery as they connect. So do your timer, your stopwatch, and calendar reminders like <i>"Lecture in 10 min"</i> from any Google or Outlook iCal link.
     </td>
   </tr>
   <tr>

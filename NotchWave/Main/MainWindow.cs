@@ -1421,7 +1421,8 @@ public sealed class MainWindow : Window
     }
 
     /// <summary>A row of square style tiles; the chosen one fills with the accent.</summary>
-    private static Grid StyleTiles((string Glyph, string Name)[] items, int selected, Action<int> pick, int columns = 0)
+    /// <param name="heroes">Tiles to mark with a lime star (the showcase styles).</param>
+    private static Grid StyleTiles((string Glyph, string Name)[] items, int selected, Action<int> pick, int columns = 0, ISet<int>? heroes = null)
     {
         if (columns <= 0) columns = items.Length;
         var row = new Grid { ColumnSpacing = 8, RowSpacing = 8 };
@@ -1451,6 +1452,26 @@ public sealed class MainWindow : Window
             stack.Children.Add(icon);
             stack.Children.Add(label);
             var tile = new Border { Child = stack, Padding = new Thickness(4, 12, 4, 10), CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1) };
+            if (heroes?.Contains(i) == true)
+            {
+                // A hero style: a small lime star in the corner.
+                var face = new Grid();
+                tile.Child = null;
+                face.Children.Add(stack);
+                face.Children.Add(new Border
+                {
+                    Width = 18,
+                    Height = 18,
+                    CornerRadius = new CornerRadius(9),
+                    Background = new SolidColorBrush(Color.FromArgb(255, 0xC8, 0xFF, 0x3E)),
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Top,
+                    Margin = new Thickness(0, -6, 0, 0),
+                    Child = new FontIcon { Glyph = "\uE735", FontFamily = Icons, FontSize = 10, Foreground = new SolidColorBrush(Color.FromArgb(255, 10, 10, 10)) },
+                });
+                tile.Child = face;
+                ToolTipService.SetToolTip(tile, $"{items[i].Name} · a hero style");
+            }
             tile.Tapped += (_, _) =>
             {
                 Paint(index);
@@ -1533,8 +1554,10 @@ public sealed class MainWindow : Window
             settings.LyricStyle = styles[i].Style;
             settings.Save();
             preview?.Apply(settings);
-        }, columns: 6));
-        p.Children.Add(Note("The desktop and the lock screen both use this style. On the lock screen, a click or Space switches to the lyrics."));
+        }, columns: 6, heroes: Enumerable.Range(0, styles.Length)
+            .Where(i => styles[i].Style is LyricStyle.BigWords or LyricStyle.Lines or LyricStyle.Lens or LyricStyle.Fisheye or LyricStyle.Stars)
+            .ToHashSet()));
+        p.Children.Add(Note("★ Hero styles: Big Words, Lines, Lens, Fisheye and Stars. The desktop and the lock screen both use the style you pick; on the lock screen, a click or Space switches to the lyrics."));
 
         // ----- background -----
         p.Children.Add(Caps("Background"));

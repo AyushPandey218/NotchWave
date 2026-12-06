@@ -38,7 +38,12 @@ internal sealed class LyricsCanvas : Grid
     public double TextScale
     {
         get => stageScale.ScaleX;
-        set => stageScale.ScaleX = stageScale.ScaleY = value;
+        set
+        {
+            if (value == stageScale.ScaleX) return;
+            stageScale.ScaleX = stageScale.ScaleY = value;
+            Rebuild(); // lines are laid out for the room they'll really have (StageSize)
+        }
     }
 
     /// <summary>A share of the height kept free at the bottom (the lock screen's vinyl sits there).</summary>
@@ -394,7 +399,12 @@ internal sealed class LyricsCanvas : Grid
         stage.Children.Add(current);
     }
 
-    private Size StageSize() => new(Math.Max(100, ActualWidth * 0.93), Math.Max(100, ActualHeight * (1 - bottomRoom) - ActualWidth * 0.07));
+    // Larger text (TextScale > 1) gets a narrower layout width, so once enlarged the line
+    // still fits across the screen: the words grow and wrap onto more rows instead of
+    // running off the edges.
+    private Size StageSize() => new(
+        Math.Max(100, ActualWidth * 0.93 / Math.Max(1, TextScale)),
+        Math.Max(100, ActualHeight * (1 - bottomRoom) - ActualWidth * 0.07));
 
     private LyricsLook Look()
     {
