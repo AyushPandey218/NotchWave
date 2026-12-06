@@ -10,9 +10,6 @@ public enum LyricBackground { Black, White, Cover, Aura }
 /// <summary>What the desktop shows while music plays.</summary>
 public enum DesktopStyle { Turntable, Sleeve, Aura, Lyrics }
 
-/// <summary>Nine places on the screen, for the desktop clock and player.</summary>
-public enum Spot { TopLeft, Top, TopRight, Left, Center, Right, BottomLeft, Bottom, BottomRight }
-
 /// <summary>One lyric line and its timing.</summary>
 internal sealed record LineInfo(string Text, TimeSpan Start, TimeSpan End, string? Next, int Seed, bool RevealAll = false, IReadOnlyList<string>? After = null, string? Previous = null, IReadOnlyList<double>? WordTimes = null)
 {

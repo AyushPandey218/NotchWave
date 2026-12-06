@@ -38,6 +38,48 @@ internal static class ImageBlur
         }
     }
 
+    /// <summary>The picture in black and white, as PNG bytes (up to 800 px wide).</summary>
+    public static async Task<byte[]?> GrayBytesAsync(byte[]? data)
+    {
+        if (data == null || data.Length == 0) return null;
+        try
+        {
+            using var stream = new InMemoryRandomAccessStream();
+            using (var writer = new DataWriter(stream))
+            {
+                writer.WriteBytes(data);
+                await writer.StoreAsync();
+                writer.DetachStream();
+            }
+            stream.Seek(0);
+            var decoder = await BitmapDecoder.CreateAsync(stream);
+            uint width = Math.Min(decoder.PixelWidth, 800u);
+            uint height = (uint)Math.Max(1, Math.Round(width * (double)decoder.PixelHeight / Math.Max(1, decoder.PixelWidth)));
+            var t = new BitmapTransform { ScaledWidth = width, ScaledHeight = height, InterpolationMode = BitmapInterpolationMode.Fant };
+            var pixels = (await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, t,
+                ExifOrientationMode.RespectExifOrientation, ColorManagementMode.DoNotColorManage)).DetachPixelData();
+            for (int i = 0; i + 3 < pixels.Length; i += 4)
+            {
+                byte l = (byte)Math.Round(pixels[i] * 0.114 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.299);
+                pixels[i] = pixels[i + 1] = pixels[i + 2] = l;
+            }
+            using var output = new InMemoryRandomAccessStream();
+            var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, output);
+            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, width, height, 96, 96, pixels);
+            await encoder.FlushAsync();
+            var bytes = new byte[output.Size];
+            output.Seek(0);
+            using var reader = new DataReader(output);
+            await reader.LoadAsync((uint)output.Size);
+            reader.ReadBytes(bytes);
+            return bytes;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     /// <param name="gray">Black and white: the picture's colours taken out.</param>
     public static async Task<ImageSource?> FromBytesAsync(byte[]? data, double blur, bool gray = false)
     {

@@ -16,15 +16,15 @@ public sealed class AppSettings
     public bool Lyrics { get; set; } = true;
     public bool DesktopLyrics { get; set; } = true;          // the album (or lyrics) on the desktop, on/off
     public Desktop.DesktopStyle DesktopStyle { get; set; } = Desktop.DesktopStyle.Lyrics;
-    public bool DesktopClock { get; set; }
-    public Desktop.Spot DesktopClockSpot { get; set; } = Desktop.Spot.TopRight;
     public Desktop.LyricStyle LyricStyle { get; set; } = Desktop.LyricStyle.Poster;
     public Desktop.LyricBackground LyricBackground { get; set; } = Desktop.LyricBackground.Cover;
     public string LyricColor { get; set; } = "album"; // "album" or a hex colour like "FF6EC7"
     public double LyricScatter { get; set; } = DefaultScatter;
     public double LyricTilt { get; set; } = DefaultTilt;
     public bool LyricPictures { get; set; } = true;
+    public double LyricSize { get; set; } = 0.5;         // desktop lyrics: 0 small … 1 big (0.5 = normal)
     public double LockLyricSize { get; set; } = 0.5;     // lock-screen lyrics: 0 small … 1 big
+    public Lock.LockLyricBackground LockLyricBackground { get; set; } = Lock.LockLyricBackground.Lock; // behind the lock-screen lyrics
     public bool LockBlackWhite { get; set; } = true;     // the lock screen in black and white
     public bool LyricsOnLock { get; set; }
     public bool KeepScreenOn { get; set; }

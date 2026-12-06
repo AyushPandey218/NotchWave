@@ -1277,6 +1277,24 @@ public sealed class MainWindow : Window
         music.Children.Add(Divided(SliderRow("\uE740", "Vinyl size", settings.PlayerSize, "Smaller", "Larger", v => { settings.PlayerSize = v; Save(); })));
         music.Children.Add(Divided(IconRow("\uE8D6", "Open on the lyrics", "Start with the words instead of the clock",
             Switch(settings.LyricsOnLock, on => { settings.LyricsOnLock = on; Save(); }))));
+        string[] lyricBgHints =
+        {
+            "The lock screen's own picture", "Plain black", "Plain white, with dark text",
+            "The album, with water flowing over it", "The album blurred, with a glow of its colours",
+        };
+        var lyricBgHint = new TextBlock { FontSize = 12, Foreground = Faint, Text = lyricBgHints[(int)settings.LockLyricBackground] };
+        var lyricBgBox = new StackPanel { Padding = new Thickness(18, 0, 18, 14), Spacing = 6 };
+        lyricBgBox.Children.Add(Segmented(new[] { "Lock", "Black", "White", "Cover", "Aura" }, (int)settings.LockLyricBackground, i =>
+        {
+            settings.LockLyricBackground = (Lock.LockLyricBackground)i;
+            lyricBgHint.Text = lyricBgHints[i];
+            Save();
+        }));
+        lyricBgBox.Children.Add(lyricBgHint);
+        var lyricBg = new StackPanel();
+        lyricBg.Children.Add(IconRow("\uE771", "Lyrics background", null, null, padTop: 12));
+        lyricBg.Children.Add(lyricBgBox);
+        music.Children.Add(Divided(lyricBg));
         music.Children.Add(SliderRow("\uE8D2", "Lyrics size", settings.LockLyricSize, "Smaller", "Larger", v => { settings.LockLyricSize = v; Save(); }));
         p.Children.Add(Panel(music, 0, 16));
         p.Children.Add(Note("The lyrics use the style picked on the Lyrics page."));
@@ -1395,15 +1413,6 @@ public sealed class MainWindow : Window
             i => { settings.DesktopStyle = styles[i].Style; Save(); }));
         p.Children.Add(Note("Turntable, Sleeve and Aura sit on a soft wash of the cover, with the song and its progress. Lyrics uses the look from the Lyrics tab."));
 
-        // ----- clock -----
-        p.Children.Add(Caps("Clock"));
-        var clock = new StackPanel();
-        clock.Children.Add(Divided(IconRow("", "Clock on the desktop", "The day, the date and the time on your wallpaper",
-            Switch(settings.DesktopClock, on => { settings.DesktopClock = on; Save(); }))));
-        clock.Children.Add(IconRow("", "Position", "Where on the main screen", SpotPicker(settings.DesktopClockSpot, s => { settings.DesktopClockSpot = s; Save(); })));
-        p.Children.Add(Panel(clock, 0, 16));
-        p.Children.Add(Note("On your wallpaper, under the icons. The time is 12- or 24-hour, as Windows' region settings say."));
-
         return p;
     }
 
@@ -1452,45 +1461,6 @@ public sealed class MainWindow : Window
         return row;
     }
 
-    /// <summary>A tiny screen with nine spots; tap one to put something there.</summary>
-    private static Border SpotPicker(Spot value, Action<Spot> pick)
-    {
-        var grid = new Grid { Padding = new Thickness(6), RowSpacing = 4, ColumnSpacing = 4 };
-        for (int i = 0; i < 3; i++)
-        {
-            grid.RowDefinitions.Add(new RowDefinition());
-            grid.ColumnDefinitions.Add(new ColumnDefinition());
-        }
-        var dots = new List<Border>();
-        void Paint(int chosen)
-        {
-            for (int i = 0; i < dots.Count; i++) dots[i].Background = i == chosen ? Accent : new SolidColorBrush(Color.FromArgb(40, 255, 255, 255));
-        }
-        for (int i = 0; i < 9; i++)
-        {
-            int index = i;
-            var dot = new Border { Width = 22, Height = 12, CornerRadius = new CornerRadius(3) };
-            ToolTipService.SetToolTip(dot, ((Spot)i).ToString());
-            dot.Tapped += (_, _) =>
-            {
-                Paint(index);
-                pick((Spot)index);
-            };
-            Grid.SetRow(dot, i / 3);
-            Grid.SetColumn(dot, i % 3);
-            grid.Children.Add(dot);
-            dots.Add(dot);
-        }
-        Paint((int)value);
-        return new Border
-        {
-            Child = grid,
-            CornerRadius = new CornerRadius(8),
-            Background = new SolidColorBrush(Color.FromArgb(60, 0, 0, 0)),
-            BorderBrush = Edge,
-            BorderThickness = new Thickness(1),
-        };
-    }
 
     // =====================================================================
     //  Lyrics
@@ -1560,7 +1530,7 @@ public sealed class MainWindow : Window
             settings.Save();
             preview?.Apply(settings);
         }, columns: 6));
-        p.Children.Add(Note("Click the cover twice on the lock screen to open the lyrics there."));
+        p.Children.Add(Note("Click the vinyl twice on the lock screen to open the lyrics there."));
 
         // ----- background -----
         p.Children.Add(Caps("Background"));
@@ -1577,6 +1547,16 @@ public sealed class MainWindow : Window
             preview?.Apply(settings);
         }));
         p.Children.Add(bgHint);
+
+        // ----- size -----
+        p.Children.Add(Caps("Size"));
+        p.Children.Add(Panel(SliderRow("\uE8D2", "Lyrics size", settings.LyricSize, "Smaller", "Larger", v =>
+        {
+            settings.LyricSize = v;
+            settings.Save();
+            preview?.Apply(settings);
+        }), 0, 16));
+        p.Children.Add(Note("For the desktop. The lock screen has its own size on the Lock page."));
 
         // ----- text colour -----
         p.Children.Add(Caps("Text colour"));

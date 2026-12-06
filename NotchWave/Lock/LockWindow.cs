@@ -22,6 +22,9 @@ public enum LockBackground { Cover, Desktop, Picture }
 public enum ClockStyle { Rounded, Classic, Light, Serif, Mono, Tall, Weekday }
 public enum PlayerGlass { Liquid, Frosted, Dark }
 
+/// <summary>Behind the lock-screen lyrics: the lock screen's own picture, or a lyric background.</summary>
+public enum LockLyricBackground { Lock, Black, White, Cover, Aura }
+
 /// <summary>
 /// NotchWave Lock: a full-screen cover with a big clock, the song's vinyl spinning
 /// with a progress bar under it, and its synced lyrics — in black and white unless you
@@ -149,7 +152,7 @@ public sealed class LockWindow : Window
         vinyl.Children.Add(times);
 
         // ----- lyrics (above the vinyl) -----
-        words = new LyricsCanvas { Visibility = Visibility.Collapsed, RenderTransformOrigin = new Point(0.5, 0.45) };
+        words = new LyricsCanvas { Visibility = Visibility.Collapsed };
         ApplyLyricLook();
 
         // ----- root -----
@@ -157,8 +160,8 @@ public sealed class LockWindow : Window
         root.Children.Add(picture);
         root.Children.Add(shade);
         root.Children.Add(clockPanel);
+        root.Children.Add(words);   // under the vinyl, so a lyric background never hides it
         root.Children.Add(vinyl);
-        root.Children.Add(words);
         root.Tapped += (_, _) => Press();
         root.SizeChanged += (_, _) => Restyle();
 
@@ -242,13 +245,22 @@ public sealed class LockWindow : Window
     private void ApplyLyricLook()
     {
         // Black and white: every lyric colour becomes white (the faint words stay grey).
+        // "Lock" keeps the lock screen's own picture behind the words; the rest are the
+        // Lyrics tab's backgrounds, fed with the album below (FeedBackground).
+        var choice = settings.LockLyricBackground;
         words.Configure(
             settings.LyricStyle,
-            LyricBackground.Black,
+            choice switch
+            {
+                LockLyricBackground.White => LyricBackground.White,
+                LockLyricBackground.Cover => LyricBackground.Cover,
+                LockLyricBackground.Aura => LyricBackground.Aura,
+                _ => LyricBackground.Black,
+            },
             settings.LockBlackWhite ? "#FFFFFF" : settings.LyricColor,
             settings.LyricScatter,
             settings.LyricTilt,
-            clear: true,
+            clear: choice == LockLyricBackground.Lock,
             pictures: false);
     }
 
@@ -299,11 +311,10 @@ public sealed class LockWindow : Window
         record.Visibility = settings.PlayerRecord ? Visibility.Visible : Visibility.Collapsed;
 
         // ----- lyrics: size, and room for the vinyl below -----
-        double lyricScale = 0.55 + 0.9 * Math.Clamp(settings.LockLyricSize, 0, 1); // 0.55× … 1.45×
-        words.RenderTransform = new ScaleTransform { ScaleX = lyricScale, ScaleY = lyricScale };
-        words.Margin = new Thickness(0, 0, 0, settings.PlayerRecord ? h * 0.3 : 0);
+        words.TextScale = LyricsCanvas.SizeScale(settings.LockLyricSize);
+        words.BottomRoom = settings.PlayerRecord ? 0.3 : 0;
         ApplyLyricLook();
-        labelKey = "-";
+        labelKey = feedKey = "-";
         OnMedia();
 
         pictureKey = "";
@@ -340,6 +351,7 @@ public sealed class LockWindow : Window
         vinyl.Visibility = np == null ? Visibility.Collapsed : Visibility.Visible;
         if (np == null) return;
         _ = LabelRecord(np);
+        _ = FeedBackground(np);
         _ = TintWords(np.Art);
         _ = LoadBackground();
     }
@@ -355,6 +367,23 @@ public sealed class LockWindow : Window
         recordLabel.Fill = image != null
             ? new ImageBrush { ImageSource = image, Stretch = Stretch.UniformToFill }
             : new SolidColorBrush(Color.FromArgb(255, 60, 60, 64));
+    }
+
+    /// <summary>Cover and Aura behind the lyrics: the album (in black and white when the lock screen is).</summary>
+    private string feedKey = "-";
+    private async Task FeedBackground(NowPlaying np)
+    {
+        if (settings.LockLyricBackground is not (LockLyricBackground.Cover or LockLyricBackground.Aura)) return;
+        string key = $"{np.ArtKey}|{settings.LockBlackWhite}|{settings.LockBlur:0.00}|{settings.LockLyricBackground}";
+        if (key == feedKey) return;
+        feedKey = key;
+        byte[]? art = settings.LockBlackWhite ? await ImageBlur.GrayBytesAsync(np.Art) : np.Art;
+        var sharp = await ImageBlur.FromBytesAsync(art, 0);
+        var soft = await ImageBlur.FromBytesAsync(art, Math.Max(0.35, settings.LockBlur));
+        if (feedKey != key) return;
+        words.SetSoftBackdrop(sharp);
+        words.SetCoverArt(art);
+        words.SetAuraBackdrop(soft);
     }
 
     private string tintKey = "-";

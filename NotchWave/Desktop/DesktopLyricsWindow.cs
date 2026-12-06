@@ -18,10 +18,8 @@ namespace NotchWave.Desktop;
 
 /// <summary>
 /// The layer inside the wallpaper, behind the desktop icons. While music plays
-/// it shows the album (turntable, sleeve, aura, live colours) or the lyrics;
-/// the desktop clock can sit on top. With nothing to show it fades away and
-/// your normal wallpaper is back; with only the clock on, it draws your
-/// wallpaper itself so the clock has something to sit on.
+/// it shows the album (turntable, sleeve, aura) or the lyrics. With nothing to
+/// show it fades away and your normal wallpaper is back.
 /// </summary>
 public sealed class DesktopLyricsWindow : Window
 {
@@ -33,25 +31,19 @@ public sealed class DesktopLyricsWindow : Window
 
     private readonly nint hwnd;
     private readonly Grid root;
-    private readonly Image wallpaper;
     private readonly LyricsCanvas canvas;
     private readonly AlbumScene album;
-    private readonly StackPanel clockPanel;
-    private readonly TextBlock clockDay, clockDate, clockTime;
     private readonly Native.RenderLoop frameTimer = new(); // in step with the display
-    private readonly DispatcherQueueTimer secondTimer;
     private readonly Stopwatch clock = Stopwatch.StartNew();
     private readonly SubclassProc subclass;
 
     private NowPlaying? playing;
     private SyncedLyrics? lyrics;
     private string artKey = "-";
-    private string wallpaperPath = "";
     private int currentIndex = int.MinValue;
 
     private bool attached;
     private bool enabled = true;
-    private bool clockOn;
     private string screenName = "";
 
     // The screen the desktop layer is on (the main one unless picked in Displays).
@@ -69,26 +61,13 @@ public sealed class DesktopLyricsWindow : Window
         Title = "NotchWave desktop";
         hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
-        wallpaper = new Image { Stretch = Stretch.UniformToFill, Visibility = Visibility.Collapsed };
         canvas = new LyricsCanvas();
         canvas.SizeChanged += (_, _) => currentIndex = int.MinValue; // redraw the line at the new size
         album = new AlbumScene { Visibility = Visibility.Collapsed };
 
-        // The clock: weekday, date, then the time, big.
-        var white = new SolidColorBrush(Colors.White);
-        clockDay = new TextBlock { FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = white, CharacterSpacing = 200 };
-        clockDate = new TextBlock { FontSize = 16, Foreground = new SolidColorBrush(Color.FromArgb(210, 255, 255, 255)) };
-        clockTime = new TextBlock { FontSize = 96, FontWeight = FontWeights.SemiBold, Foreground = white, Margin = new Thickness(-4, -10, 0, 0), FontFamily = new FontFamily("Segoe UI Variable Display, Segoe UI") };
-        clockPanel = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(80) };
-        clockPanel.Children.Add(clockDay);
-        clockPanel.Children.Add(clockDate);
-        clockPanel.Children.Add(clockTime);
-
         root = new Grid { Opacity = 0 };
-        root.Children.Add(wallpaper);
         root.Children.Add(canvas);
         root.Children.Add(album);
-        root.Children.Add(clockPanel);
         Content = root;
 
         // Frameless, never in the taskbar or Alt+Tab.
@@ -100,27 +79,18 @@ public sealed class DesktopLyricsWindow : Window
         subclass = (h, msg, w, l, id, data) => msg == WM_NCCALCSIZE && w != 0 ? 0 : DefSubclassProc(h, msg, w, l);
         SetWindowSubclass(hwnd, subclass, 1, 0);
 
-        var queue = DispatcherQueue.GetForCurrentThread();
         frameTimer.Tick += Frame;
-        secondTimer = queue.CreateTimer();
-        secondTimer.Interval = TimeSpan.FromSeconds(1);
-        secondTimer.Tick += (_, _) => Second();
-        secondTimer.Start();
-        Closed += (_, _) =>
-        {
-            frameTimer.Stop();
-            secondTimer.Stop();
-        };
+        Closed += (_, _) => frameTimer.Stop();
     }
 
-    /// <summary>Takes on/off, the style, the clock and the lyric look.</summary>
+    /// <summary>Takes on/off, the style and the lyric look.</summary>
     public void Apply(AppSettings settings)
     {
         // Every saved setting arrives here, most of them not ours (a lock-screen picture,
         // a notch switch). Rebuilding for those cleared the line and redrew the scene,
         // which flashed on picture and cover backgrounds. Only act on our own settings.
-        string signature = string.Join("|", settings.DesktopLyrics, settings.DesktopStyle, settings.DesktopClock,
-            settings.DesktopClockSpot, settings.DesktopDisplayName, settings.LyricStyle, settings.LyricBackground,
+        string signature = string.Join("|", settings.DesktopLyrics, settings.DesktopStyle, settings.LyricSize,
+            settings.DesktopDisplayName, settings.LyricStyle, settings.LyricBackground,
             settings.LyricColor, settings.LyricScatter, settings.LyricTilt, settings.LyricPictures, settings.LockBlur);
         if (signature == appliedSignature) return;
         appliedSignature = signature;
@@ -132,7 +102,6 @@ public sealed class DesktopLyricsWindow : Window
 
         enabled = settings.DesktopLyrics;
         style = settings.DesktopStyle;
-        clockOn = settings.DesktopClock;
         screenName = settings.DesktopDisplayName;
         album.SetStyle(style);
 
@@ -148,7 +117,6 @@ public sealed class DesktopLyricsWindow : Window
             canvas.ShowLine(null, clock.Elapsed.TotalSeconds);
         }
 
-        PlaceClock(settings.DesktopClockSpot);
         currentIndex = int.MinValue;
         Refresh();
     }
@@ -192,16 +160,13 @@ public sealed class DesktopLyricsWindow : Window
     private bool AlbumShowing => enabled && playing != null &&
         (style != DesktopStyle.Lyrics || (playing.HasTimeline && lyrics != null));
 
-    private bool ShouldShow => AlbumShowing || clockOn;
+    private bool ShouldShow => AlbumShowing;
 
     private void Refresh()
     {
         bool albumOn = AlbumShowing;
         canvas.Visibility = albumOn ? Visibility.Visible : Visibility.Collapsed;
         album.Visibility = albumOn && style is DesktopStyle.Turntable or DesktopStyle.Sleeve or DesktopStyle.Aura ? Visibility.Visible : Visibility.Collapsed;
-        wallpaper.Visibility = albumOn ? Visibility.Collapsed : Visibility.Visible;
-        clockPanel.Visibility = clockOn ? Visibility.Visible : Visibility.Collapsed;
-        if (!albumOn && clockOn) _ = LoadWallpaper();
 
         if (ShouldShow && !attached) attached = Attach();
         if (ShouldShow && attached && !shown)
@@ -213,51 +178,10 @@ public sealed class DesktopLyricsWindow : Window
         frameTimer.Start();
     }
 
-    // The clock alone needs your wallpaper behind it, drawn by us.
-    private async Task LoadWallpaper()
-    {
-        string? path = ImageBlur.WallpaperPath();
-        if (path == null || path == wallpaperPath) return;
-        wallpaperPath = path;
-        wallpaper.Source = await ImageBlur.FromFileAsync(path, 0);
-    }
-
     private bool Attach()
     {
         var screen = Screen;
         return WallpaperHost.Attach(hwnd, screen.X, screen.Y, screen.Width, screen.Height) != WallpaperHost.Layout.None;
-    }
-
-    // ---------- clock ----------
-
-    private void PlaceClock(Spot spot)
-    {
-        int col = (int)spot % 3, row = (int)spot / 3;
-        var h = col switch { 0 => HorizontalAlignment.Left, 1 => HorizontalAlignment.Center, _ => HorizontalAlignment.Right };
-        clockPanel.HorizontalAlignment = h;
-        clockPanel.VerticalAlignment = row switch { 0 => VerticalAlignment.Top, 1 => VerticalAlignment.Center, _ => VerticalAlignment.Bottom };
-        // On the left, keep clear of the desktop icons.
-        clockPanel.Margin = new Thickness(col == 0 ? 200 : 80, 80, 80, row == 2 ? 120 : 80);
-        foreach (var t in new[] { clockDay, clockDate, clockTime })
-        {
-            t.HorizontalAlignment = h;
-            t.TextAlignment = col switch { 0 => TextAlignment.Left, 1 => TextAlignment.Center, _ => TextAlignment.Right };
-        }
-        Second();
-    }
-
-    private void Second()
-    {
-        if (!clockOn) return;
-        var now = DateTime.Now;
-        clockDay.Text = now.ToString("dddd").ToUpperInvariant();
-        clockDate.Text = now.ToString("d MMMM yyyy");
-        // 12- or 24-hour, as Windows' region settings say.
-        bool twentyFour = !CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('h');
-        clockTime.Text = now.ToString(twentyFour ? "HH:mm" : "h:mm", CultureInfo.InvariantCulture);
-
-        // A slideshow wallpaper changes now and then; follow it.
-        if (now.Second == 0 && wallpaper.Visibility == Visibility.Visible) _ = LoadWallpaper();
     }
 
     // ---------- every frame ----------
@@ -318,7 +242,7 @@ public sealed class DesktopLyricsWindow : Window
             }
         }
 
-        // Nothing moving: no need to keep drawing every frame (the clock has its own timer).
+        // Nothing moving: no need to keep drawing every frame.
         bool moving = AlbumShowing && (playing!.IsPlaying || !album.Settled(playing!.IsPlaying));
         if (!moving && fade == 1 && canvas.Settled) frameTimer.Stop();
     }

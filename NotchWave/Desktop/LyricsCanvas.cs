@@ -25,6 +25,37 @@ internal sealed class LyricsCanvas : Grid
     private readonly Grid aura;
     private readonly (Ellipse Blob, CompositeTransform Move, GradientStop Stop)[] blobs;
     private readonly Grid stage;
+    private readonly ScaleTransform stageScale = new();
+    private double bottomRoom;
+
+    /// <summary>The lyrics-size setting (0 … 1) as a scale: 0.55× … 1.45×, 1× in the middle.</summary>
+    public static double SizeScale(double setting) => 0.55 + 0.9 * Math.Clamp(setting, 0, 1);
+
+    /// <summary>How big the words are drawn (1 = normal). The background isn't scaled.</summary>
+    public double TextScale
+    {
+        get => stageScale.ScaleX;
+        set => stageScale.ScaleX = stageScale.ScaleY = value;
+    }
+
+    /// <summary>A share of the height kept free at the bottom (the lock screen's vinyl sits there).</summary>
+    public double BottomRoom
+    {
+        get => bottomRoom;
+        set
+        {
+            if (value == bottomRoom) return;
+            bottomRoom = value;
+            PlaceStage();
+            Rebuild();
+        }
+    }
+
+    private void PlaceStage()
+    {
+        double m = ActualWidth * 0.035;
+        stage.Margin = new Thickness(m, m, m, m + ActualHeight * bottomRoom);
+    }
 
     // The cinematic Cover look (lyrics on the desktop): the cover only softly blurred,
     // graded dark, a glow of the album's colour from the side, and faint light arcs
@@ -155,7 +186,7 @@ internal sealed class LyricsCanvas : Grid
             glints.Children.Add(arc);
         }
 
-        stage = new Grid();
+        stage = new Grid { RenderTransform = stageScale, RenderTransformOrigin = new Point(0.5, 0.5) };
         Children.Add(cover);
         Children.Add(grade);
         Children.Add(sideGlow);
@@ -168,7 +199,7 @@ internal sealed class LyricsCanvas : Grid
         Children.Add(stage);
         SizeChanged += (_, e) =>
         {
-            stage.Margin = new Thickness(e.NewSize.Width * 0.035);
+            PlaceStage();
             foreach (var (blob, _, _) in blobs) blob.Width = blob.Height = e.NewSize.Width * 0.75;
             foreach (var child in glints.Children)
             {
@@ -186,7 +217,11 @@ internal sealed class LyricsCanvas : Grid
     }
 
     /// <summary>Takes the user's lyric settings.</summary>
-    public void Apply(AppSettings s) => Configure(s.LyricStyle, s.LyricBackground, s.LyricColor, s.LyricScatter, s.LyricTilt, pictures: s.LyricPictures);
+    public void Apply(AppSettings s)
+    {
+        TextScale = SizeScale(s.LyricSize);
+        Configure(s.LyricStyle, s.LyricBackground, s.LyricColor, s.LyricScatter, s.LyricTilt, pictures: s.LyricPictures);
+    }
 
     /// <summary>Sets the look directly (the lock screen uses its own).</summary>
     public void Configure(LyricStyle newStyle, LyricBackground newBackground, string color, double newScatter, double newTilt, bool clear = false, bool pictures = false)
@@ -345,7 +380,7 @@ internal sealed class LyricsCanvas : Grid
         stage.Children.Add(current);
     }
 
-    private Size StageSize() => new(Math.Max(100, ActualWidth * 0.93), Math.Max(100, ActualHeight - ActualWidth * 0.07));
+    private Size StageSize() => new(Math.Max(100, ActualWidth * 0.93), Math.Max(100, ActualHeight * (1 - bottomRoom) - ActualWidth * 0.07));
 
     private LyricsLook Look()
     {
