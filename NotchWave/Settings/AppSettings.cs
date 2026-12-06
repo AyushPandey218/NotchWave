@@ -24,7 +24,6 @@ public sealed class AppSettings
     public bool LyricPictures { get; set; } = true;
     public double LyricSize { get; set; } = 0.5;         // desktop lyrics: 0 small … 1 big (0.5 = normal)
     public double LockLyricSize { get; set; } = 0.5;     // lock-screen lyrics: 0 small … 1 big
-    public Lock.LockLyricBackground LockLyricBackground { get; set; } = Lock.LockLyricBackground.Lock; // behind the lock-screen lyrics
     public bool LockBlackWhite { get; set; } = true;     // the lock screen in black and white
     public bool LyricsOnLock { get; set; }
     public bool KeepScreenOn { get; set; }
@@ -59,7 +58,7 @@ public sealed class AppSettings
     public int Effects { get; set; } = 1;               // 0 best, 1 balanced, 2 light
 
     // ----- NotchWave Lock (the full-screen lock screen) -----
-    public Lock.LockBackground LockBackground { get; set; } = Lock.LockBackground.Cover;
+    public Lock.LockBackground LockBackdrop { get; set; } = Lock.LockBackground.Aura; // the whole lock screen's background
     public double LockBlur { get; set; } = 1.0;           // 0 = sharp, 1 = soft
     public string LockPicture { get; set; } = "";
     public Lock.ClockStyle ClockStyle { get; set; } = Lock.ClockStyle.Rounded;
@@ -68,8 +67,6 @@ public sealed class AppSettings
     public bool LockSound { get; set; } = true;
     public bool UnlockSound { get; set; } = true;
     public bool PlayerRecord { get; set; } = true;
-    public Lock.PlayerGlass PlayerGlass { get; set; } = Lock.PlayerGlass.Liquid;
-    public double PlayerOpacity { get; set; } = 1.0;
     public double PlayerSize { get; set; } = 0.85;
     public bool LockHotkey { get; set; } = true;         // Ctrl+Alt+L
     public int LockIdleMinutes { get; set; }              // 0 = never
@@ -117,7 +114,7 @@ public sealed class AppSettings
     /// to load and reset every setting):
     ///  - the notch's old Big size becomes part of the size slider;
     ///  - lyric styles folded into a similar one switch to that one;
-    ///  - the desktop's removed Live style becomes Aura; the lock screen's Live, Cover.
+    ///  - the desktop's removed Live style becomes Aura; the lock screen's old Cover is Aura (LockBackdrop).
     /// Settings that no longer exist (the old window looks) are simply ignored.
     /// </summary>
     private static string Upgrade(string json)
@@ -141,7 +138,19 @@ public sealed class AppSettings
         };
         if (kept != null) o["LyricStyle"] = kept;
         if (o["DesktopStyle"]?.GetValue<string>() == "Live") o["DesktopStyle"] = "Aura";
-        if (o["LockBackground"]?.GetValue<string>() == "Live") o["LockBackground"] = "Cover";
+        // 0.1.5: one background for the whole lock screen (LockBackdrop). The old
+        // LockBackground's "Cover" (the album blurred) is now called Aura.
+        if (o["LockBackdrop"] == null)
+        {
+            o["LockBackdrop"] = o["LockBackground"]?.GetValue<string>() switch
+            {
+                "Desktop" => "Desktop",
+                "Picture" => "Picture",
+                _ => "Aura",
+            };
+        }
+        o.Remove("LockBackground");
+        o.Remove("LockLyricBackground");
         return o.ToJsonString();
     }
 

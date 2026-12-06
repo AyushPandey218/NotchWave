@@ -1128,15 +1128,6 @@ public sealed class MainWindow : Window
     }
 
     // Small drawings for the choice cards.
-    private static Border MiniPill(Brush fill, Brush edge) => new()
-    {
-        Width = 44,
-        Height = 14,
-        CornerRadius = new CornerRadius(7),
-        Background = fill,
-        BorderBrush = edge,
-        BorderThickness = new Thickness(1),
-    };
 
     private static Grid MiniScreen(bool floating)
     {
@@ -1177,7 +1168,7 @@ public sealed class MainWindow : Window
         // ----- background -----
         p.Children.Add(Caps("Background"));
         var bg = new StackPanel();
-        var choose = new Button { Content = "Choose picture…", CornerRadius = new CornerRadius(9), Margin = new Thickness(14, 0, 14, 12), Visibility = settings.LockBackground == Lock.LockBackground.Picture ? Visibility.Visible : Visibility.Collapsed };
+        var choose = new Button { Content = "Choose picture…", CornerRadius = new CornerRadius(9), Margin = new Thickness(14, 0, 14, 12), Visibility = settings.LockBackdrop == Lock.LockBackground.Picture ? Visibility.Visible : Visibility.Collapsed };
         choose.Click += async (_, _) =>
         {
             var picker = new Windows.Storage.Pickers.FileOpenPicker();
@@ -1188,23 +1179,38 @@ public sealed class MainWindow : Window
             settings.LockPicture = file.Path;
             Save();
         };
+        string[] bgHints =
+        {
+            "The album blurred, with a glow of its colours",
+            "The album, with water flowing over it",
+            "Plain black",
+            "Plain white, with dark text",
+            "Your desktop wallpaper",
+            "A picture of your own",
+        };
+        var bgHint = new TextBlock { FontSize = 12, Foreground = Faint, Margin = new Thickness(18, 8, 18, 0), Text = bgHints[(int)settings.LockBackdrop] };
         bg.Children.Add(Pad(ChoiceCards(new (string, UIElement)[]
         {
-            ("Cover", Glyph("")),
-            ("Desktop", Glyph("")),
-            ("Picture", Glyph("")),
-        }, (int)settings.LockBackground, i =>
+            ("Aura", Glyph("\uE706")),
+            ("Cover", Glyph("\uE81E")),
+            ("Black", Glyph("\uE91F")),
+            ("White", Glyph("\uEA3A")),
+            ("Desktop", Glyph("\uE7F4")),
+            ("Picture", Glyph("\uE91B")),
+        }, (int)settings.LockBackdrop, i =>
         {
-            settings.LockBackground = (Lock.LockBackground)i;
+            settings.LockBackdrop = (Lock.LockBackground)i;
             choose.Visibility = i == (int)Lock.LockBackground.Picture ? Visibility.Visible : Visibility.Collapsed;
+            bgHint.Text = bgHints[i];
             Save();
         }), top: 14));
+        bg.Children.Add(bgHint);
         bg.Children.Add(choose);
-        bg.Children.Add(Divided(IconRow("\uE790", "Black and white", "The picture, the vinyl and the lyrics without colour",
+        bg.Children.Add(Divided(IconRow("\uE790", "Black and white", "The background, the vinyl and the lyrics without colour",
             Switch(settings.LockBlackWhite, on => { settings.LockBlackWhite = on; Save(); }))));
         bg.Children.Add(SliderRow("", "Blur", settings.LockBlur, "Sharp", "Soft", v => { settings.LockBlur = v; Save(); }));
         p.Children.Add(Panel(bg, 0, 16));
-        p.Children.Add(Note("Behind the clock, the lyrics and the vinyl. With no music playing, Cover shows your wallpaper instead."));
+        p.Children.Add(Note("One background for the whole lock screen: behind the clock, the lyrics and the vinyl. Blur softens Aura, Desktop and Picture. With no music playing, Aura and Cover show your desktop."));
 
         // ----- clock -----
         p.Children.Add(Caps("Clock"));
@@ -1277,24 +1283,6 @@ public sealed class MainWindow : Window
         music.Children.Add(Divided(SliderRow("\uE740", "Vinyl size", settings.PlayerSize, "Smaller", "Larger", v => { settings.PlayerSize = v; Save(); })));
         music.Children.Add(Divided(IconRow("\uE8D6", "Open on the lyrics", "Start with the words instead of the clock",
             Switch(settings.LyricsOnLock, on => { settings.LyricsOnLock = on; Save(); }))));
-        string[] lyricBgHints =
-        {
-            "The lock screen's own picture", "Plain black", "Plain white, with dark text",
-            "The album, with water flowing over it", "The album blurred, with a glow of its colours",
-        };
-        var lyricBgHint = new TextBlock { FontSize = 12, Foreground = Faint, Text = lyricBgHints[(int)settings.LockLyricBackground] };
-        var lyricBgBox = new StackPanel { Padding = new Thickness(18, 0, 18, 14), Spacing = 6 };
-        lyricBgBox.Children.Add(Segmented(new[] { "Lock", "Black", "White", "Cover", "Aura" }, (int)settings.LockLyricBackground, i =>
-        {
-            settings.LockLyricBackground = (Lock.LockLyricBackground)i;
-            lyricBgHint.Text = lyricBgHints[i];
-            Save();
-        }));
-        lyricBgBox.Children.Add(lyricBgHint);
-        var lyricBg = new StackPanel();
-        lyricBg.Children.Add(IconRow("\uE771", "Lyrics background", null, null, padTop: 12));
-        lyricBg.Children.Add(lyricBgBox);
-        music.Children.Add(Divided(lyricBg));
         music.Children.Add(SliderRow("\uE8D2", "Lyrics size", settings.LockLyricSize, "Smaller", "Larger", v => { settings.LockLyricSize = v; Save(); }));
         p.Children.Add(Panel(music, 0, 16));
         p.Children.Add(Note("The lyrics use the style picked on the Lyrics page."));
@@ -1330,8 +1318,6 @@ public sealed class MainWindow : Window
         // ----- tips -----
         p.Children.Add(Caps("Tips"));
         var tips = new StackPanel();
-        tips.Children.Add(Divided(IconRow("", "Click the vinyl", "The album becomes the wallpaper", null)));
-        tips.Children.Add(Divided(IconRow("", "Click it again", "The lyrics, line by line", null)));
         tips.Children.Add(IconRow("", "Space or a click", "Switches between the clock and the lyrics; twice quickly, or Esc, unlocks", null));
         p.Children.Add(Panel(tips, 0, 16));
 
@@ -1530,7 +1516,7 @@ public sealed class MainWindow : Window
             settings.Save();
             preview?.Apply(settings);
         }, columns: 6));
-        p.Children.Add(Note("Click the vinyl twice on the lock screen to open the lyrics there."));
+        p.Children.Add(Note("The desktop and the lock screen both use this style. On the lock screen, a click or Space switches to the lyrics."));
 
         // ----- background -----
         p.Children.Add(Caps("Background"));
@@ -1626,8 +1612,6 @@ public sealed class MainWindow : Window
         // ----- where the lyrics show -----
         p.Children.Add(Caps("Where"));
         var where = new StackPanel();
-        where.Children.Add(Divided(IconRow("\uE72E", "Open when locked", "NotchWave Lock opens straight into the words",
-            Switch(settings.LyricsOnLock, on => { settings.LyricsOnLock = on; settings.Save(); }))));
         // On = the desktop shows lyrics (the Lyrics style on the Desktop tab).
         where.Children.Add(Divided(IconRow("\uE7F8", "On the desktop", "The words behind your icons while music plays",
             Switch(settings.DesktopLyrics && settings.DesktopStyle == DesktopStyle.Lyrics, on =>
@@ -2240,19 +2224,7 @@ public sealed class MainWindow : Window
             BorderThickness = new Thickness(1),
         };
 
-    /// <summary>A rim that's bright at the top-left and bottom-right, dim between: light catching glass edges.</summary>
-    internal static LinearGradientBrush LitEdge() => new()
-    {
-        StartPoint = new Point(0, 0),
-        EndPoint = new Point(1, 1),
-        GradientStops =
-        {
-            new GradientStop { Color = Color.FromArgb(120, 255, 255, 255), Offset = 0 },
-            new GradientStop { Color = Color.FromArgb(28, 255, 255, 255), Offset = 0.32 },
-            new GradientStop { Color = Color.FromArgb(12, 255, 255, 255), Offset = 0.66 },
-            new GradientStop { Color = Color.FromArgb(64, 255, 255, 255), Offset = 1 },
-        },
-    };
+
 
     /// <summary>A settings row: label on the left, control on the right.</summary>
     private static Grid Row(string label, FrameworkElement control, bool divider, double padding = 18)

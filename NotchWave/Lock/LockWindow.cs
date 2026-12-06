@@ -18,12 +18,13 @@ using NotchWave.Settings;
 
 namespace NotchWave.Lock;
 
-public enum LockBackground { Cover, Desktop, Picture }
+/// <summary>
+/// The whole lock screen's background, behind the clock, the lyrics and the vinyl.
+/// Aura and Cover are the Lyrics tab's album backgrounds; with no music they show the
+/// desktop instead.
+/// </summary>
+public enum LockBackground { Aura, Cover, Black, White, Desktop, Picture }
 public enum ClockStyle { Rounded, Classic, Light, Serif, Mono, Tall, Weekday }
-public enum PlayerGlass { Liquid, Frosted, Dark }
-
-/// <summary>Behind the lock-screen lyrics: the lock screen's own picture, or a lyric background.</summary>
-public enum LockLyricBackground { Lock, Black, White, Cover, Aura }
 
 /// <summary>
 /// NotchWave Lock: a full-screen cover with a big clock, the song's vinyl spinning
@@ -32,7 +33,8 @@ public enum LockLyricBackground { Lock, Black, White, Cover, Aura }
 /// you dismiss it.
 ///   • Space or a click: switch between the clock and the lyrics (the vinyl stays).
 ///   • Twice quickly, or Esc: dismiss.
-///   • Click the vinyl: the album becomes the wallpaper; again: the lyrics.
+/// One background (Settings → Lock → Background) covers the whole screen: the lyrics
+/// canvas draws it behind everything, the clock included.
 /// </summary>
 public sealed class LockWindow : Window
 {
@@ -46,6 +48,7 @@ public sealed class LockWindow : Window
     private readonly ContentControl focusHost;
     private readonly Grid root;
     private readonly Image picture;
+    private readonly Rectangle shade;
     private readonly LyricsCanvas words;
     private readonly StackPanel clockPanel;
     private readonly TextBlock dateText;
@@ -55,14 +58,16 @@ public sealed class LockWindow : Window
     private readonly RotateTransform spin = new();
     private readonly Ellipse recordLabel;
     private readonly ScaleTransform progressFill = new() { ScaleX = 0 };
+    private readonly Border barTrack, barFill;
     private readonly TextBlock elapsedText, leftText;
     private const double BarWidth = 260;
     private string labelKey = "-";
 
-    private enum View { Clock, CoverWallpaper, Lyrics }
+    private enum View { Clock, Lyrics }
     private View view = View.Clock;
     private DateTime lastPress = DateTime.MinValue;
     private string pictureKey = "";
+    private LockBackground? appliedMode;
     private int lyricIndex = int.MinValue;
     private double lastFrame;
     private bool leaving;
@@ -82,7 +87,7 @@ public sealed class LockWindow : Window
 
         // ----- background -----
         picture = new Image { Stretch = Stretch.UniformToFill };
-        var shade = new Rectangle
+        shade = new Rectangle
         {
             Fill = new LinearGradientBrush
             {
@@ -134,12 +139,13 @@ public sealed class LockWindow : Window
         });
         record.Children.Add(recordLabel);
         record.Children.Add(new Ellipse { Width = 8, Height = 8, Fill = new SolidColorBrush(Color.FromArgb(255, 12, 12, 14)) });
-        record.Tapped += OnCoverTapped;
 
         // ----- the progress bar under the vinyl, with the times -----
         var bar = new Grid { Width = BarWidth, Height = 4, Margin = new Thickness(0, 22, 0, 0) };
-        bar.Children.Add(new Border { CornerRadius = new CornerRadius(2), Background = new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)) });
-        bar.Children.Add(new Border { CornerRadius = new CornerRadius(2), Background = new SolidColorBrush(Colors.White), RenderTransform = progressFill });
+        barTrack = new Border { CornerRadius = new CornerRadius(2) };
+        barFill = new Border { CornerRadius = new CornerRadius(2), RenderTransform = progressFill };
+        bar.Children.Add(barTrack);
+        bar.Children.Add(barFill);
         elapsedText = new TextBlock { FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(170, 255, 255, 255)) };
         leftText = new TextBlock { FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(170, 255, 255, 255)), HorizontalAlignment = HorizontalAlignment.Right };
         var times = new Grid { Width = BarWidth, Margin = new Thickness(0, 6, 0, 0) };
@@ -151,16 +157,15 @@ public sealed class LockWindow : Window
         vinyl.Children.Add(bar);
         vinyl.Children.Add(times);
 
-        // ----- lyrics (above the vinyl) -----
-        words = new LyricsCanvas { Visibility = Visibility.Collapsed };
-        ApplyLyricLook();
+        // ----- the background and the lyrics: one full-screen canvas -----
+        words = new LyricsCanvas();
 
         // ----- root -----
         root = new Grid { Background = new SolidColorBrush(Colors.Black), Opacity = 0, RequestedTheme = ElementTheme.Dark };
-        root.Children.Add(picture);
+        root.Children.Add(picture);   // Desktop / Picture
         root.Children.Add(shade);
+        root.Children.Add(words);     // Aura / Cover / Black / White, and the lyrics
         root.Children.Add(clockPanel);
-        root.Children.Add(words);   // under the vinyl, so a lyric background never hides it
         root.Children.Add(vinyl);
         root.Tapped += (_, _) => Press();
         root.SizeChanged += (_, _) => Restyle();
@@ -212,23 +217,15 @@ public sealed class LockWindow : Window
         SetView(view == View.Lyrics ? View.Clock : View.Lyrics);
     }
 
-    private void OnCoverTapped(object sender, TappedRoutedEventArgs e)
-    {
-        e.Handled = true;
-        SetView(view switch { View.Clock => View.CoverWallpaper, View.CoverWallpaper => View.Lyrics, _ => View.Clock });
-    }
 
     private void SetView(View next)
     {
         view = next;
         lyricIndex = int.MinValue;
         bool lyricsView = view == View.Lyrics && island.Lyrics != null && island.Playing?.HasTimeline == true;
-        words.Visibility = lyricsView ? Visibility.Visible : Visibility.Collapsed;
         clockPanel.Visibility = lyricsView ? Visibility.Collapsed : Visibility.Visible;
-        vinyl.Visibility = island.Playing == null ? Visibility.Collapsed : Visibility.Visible; // stays under the lyrics too
-        if (!lyricsView) words.Clear();
-        pictureKey = "";
-        _ = LoadBackground();
+        vinyl.Visibility = island.Playing == null ? Visibility.Collapsed : Visibility.Visible; // under the lyrics too
+        if (!lyricsView) words.ShowLine(null, clock.Elapsed.TotalSeconds); // the background stays
     }
 
     public void Dismiss()
@@ -242,26 +239,59 @@ public sealed class LockWindow : Window
     //  Look
     // =====================================================================
 
-    private void ApplyLyricLook()
+    /// <summary>The background in use: Aura and Cover need a song's cover, else the desktop.</summary>
+    private LockBackground Mode()
     {
-        // Black and white: every lyric colour becomes white (the faint words stay grey).
-        // "Lock" keeps the lock screen's own picture behind the words; the rest are the
-        // Lyrics tab's backgrounds, fed with the album below (FeedBackground).
-        var choice = settings.LockLyricBackground;
+        var m = settings.LockBackdrop;
+        if (m is LockBackground.Aura or LockBackground.Cover && island.Playing?.Art == null) m = LockBackground.Desktop;
+        return m;
+    }
+
+    private bool LyricsView => view == View.Lyrics && island.Lyrics != null && island.Playing?.HasTimeline == true;
+
+    /// <summary>The background, and ink that reads on it (dark on White).</summary>
+    private void ApplyLook()
+    {
+        var m = Mode();
+        appliedMode = m;
+        bool photo = m is LockBackground.Desktop or LockBackground.Picture;
+        bool light = m == LockBackground.White;
+        string color = settings.LockBlackWhite ? (light ? "#1A1A1A" : "#FFFFFF") : settings.LyricColor;
         words.Configure(
             settings.LyricStyle,
-            choice switch
+            m switch
             {
-                LockLyricBackground.White => LyricBackground.White,
-                LockLyricBackground.Cover => LyricBackground.Cover,
-                LockLyricBackground.Aura => LyricBackground.Aura,
+                LockBackground.White => LyricBackground.White,
+                LockBackground.Cover => LyricBackground.Cover,
+                LockBackground.Aura => LyricBackground.Aura,
                 _ => LyricBackground.Black,
             },
-            settings.LockBlackWhite ? "#FFFFFF" : settings.LyricColor,
+            color,
             settings.LyricScatter,
             settings.LyricTilt,
-            clear: choice == LockLyricBackground.Lock,
+            clear: photo,                 // Desktop / Picture show through
             pictures: false);
+        picture.Visibility = shade.Visibility = photo ? Visibility.Visible : Visibility.Collapsed;
+        root.Background = new SolidColorBrush(light ? Colors.White : Colors.Black);
+
+        Color ink = light ? Color.FromArgb(255, 22, 20, 28) : Colors.White;
+        dateText.Foreground = new SolidColorBrush(Typo.WithAlpha(ink, 220));
+        barTrack.Background = new SolidColorBrush(Typo.WithAlpha(ink, 60));
+        barFill.Background = new SolidColorBrush(ink);
+        elapsedText.Foreground = leftText.Foreground = new SolidColorBrush(Typo.WithAlpha(ink, 170));
+        timeText.Foreground = settings.ClockGlass
+            ? new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0), EndPoint = new Point(0, 1),
+                GradientStops =
+                {
+                    new GradientStop { Color = Typo.WithAlpha(ink, 235), Offset = 0 },
+                    new GradientStop { Color = Typo.WithAlpha(ink, 70), Offset = 0.55 },
+                    new GradientStop { Color = Typo.WithAlpha(ink, 140), Offset = 1 },
+                },
+            }
+            : new SolidColorBrush(ink);
+        lyricIndex = int.MinValue; // redraw the line in the new look
     }
 
     public void Restyle()
@@ -291,18 +321,6 @@ public sealed class LockWindow : Window
             timeText.CharacterSpacing = 900;
         }
 
-        timeText.Foreground = settings.ClockGlass
-            ? new LinearGradientBrush
-            {
-                StartPoint = new Point(0, 0), EndPoint = new Point(0, 1),
-                GradientStops =
-                {
-                    new GradientStop { Color = Color.FromArgb(235, 255, 255, 255), Offset = 0 },
-                    new GradientStop { Color = Color.FromArgb(70, 255, 255, 255), Offset = 0.55 },
-                    new GradientStop { Color = Color.FromArgb(140, 255, 255, 255), Offset = 1 },
-                },
-            }
-            : new SolidColorBrush(Colors.White);
 
         // ----- vinyl size -----
         double k = 0.7 + 0.6 * settings.PlayerSize;
@@ -313,7 +331,7 @@ public sealed class LockWindow : Window
         // ----- lyrics: size, and room for the vinyl below -----
         words.TextScale = LyricsCanvas.SizeScale(settings.LockLyricSize);
         words.BottomRoom = settings.PlayerRecord ? 0.3 : 0;
-        ApplyLyricLook();
+        ApplyLook();
         labelKey = feedKey = "-";
         OnMedia();
 
@@ -325,22 +343,22 @@ public sealed class LockWindow : Window
     //  Background & media
     // =====================================================================
 
+    /// <summary>Desktop and Picture: the image behind everything (blurred, black and white if set).</summary>
     private async Task LoadBackground()
     {
-        var np = island.Playing;
-        var mode = view == View.CoverWallpaper ? LockBackground.Cover : settings.LockBackground;
-        double blur = view == View.CoverWallpaper ? 0 : settings.LockBlur;
-        if (mode == LockBackground.Cover && np?.Art == null) mode = LockBackground.Desktop;
-
-        string key = $"{mode}|{blur:0.00}|{np?.ArtKey}|{settings.LockPicture}|{settings.LockBlackWhite}";
+        var mode = Mode();
+        if (mode is not (LockBackground.Desktop or LockBackground.Picture))
+        {
+            pictureKey = "";
+            picture.Source = null;
+            return;
+        }
+        string key = $"{mode}|{settings.LockBlur:0.00}|{settings.LockPicture}|{settings.LockBlackWhite}";
         if (key == pictureKey) return;
         pictureKey = key;
-        ImageSource? image = mode switch
-        {
-            LockBackground.Cover => await ImageBlur.FromBytesAsync(np?.Art, blur, settings.LockBlackWhite),
-            LockBackground.Picture => await ImageBlur.FromFileAsync(settings.LockPicture, blur, settings.LockBlackWhite),
-            _ => await ImageBlur.FromFileAsync(ImageBlur.WallpaperPath(), blur, settings.LockBlackWhite),
-        };
+        ImageSource? image = mode == LockBackground.Picture
+            ? await ImageBlur.FromFileAsync(settings.LockPicture, settings.LockBlur, settings.LockBlackWhite)
+            : await ImageBlur.FromFileAsync(ImageBlur.WallpaperPath(), settings.LockBlur, settings.LockBlackWhite);
         if (pictureKey != key) return;
         picture.Source = image;
     }
@@ -349,11 +367,12 @@ public sealed class LockWindow : Window
     {
         var np = island.Playing;
         vinyl.Visibility = np == null ? Visibility.Collapsed : Visibility.Visible;
+        if (Mode() != appliedMode) ApplyLook(); // music started or stopped: Aura/Cover ⇄ desktop
+        _ = LoadBackground();
         if (np == null) return;
         _ = LabelRecord(np);
         _ = FeedBackground(np);
         _ = TintWords(np.Art);
-        _ = LoadBackground();
     }
 
     /// <summary>The record's label: the cover (black and white when the lock screen is).</summary>
@@ -369,12 +388,12 @@ public sealed class LockWindow : Window
             : new SolidColorBrush(Color.FromArgb(255, 60, 60, 64));
     }
 
-    /// <summary>Cover and Aura behind the lyrics: the album (in black and white when the lock screen is).</summary>
+    /// <summary>Cover and Aura behind everything: the album (in black and white when the lock screen is).</summary>
     private string feedKey = "-";
     private async Task FeedBackground(NowPlaying np)
     {
-        if (settings.LockLyricBackground is not (LockLyricBackground.Cover or LockLyricBackground.Aura)) return;
-        string key = $"{np.ArtKey}|{settings.LockBlackWhite}|{settings.LockBlur:0.00}|{settings.LockLyricBackground}";
+        if (Mode() is not (LockBackground.Cover or LockBackground.Aura)) return;
+        string key = $"{np.ArtKey}|{settings.LockBlackWhite}|{settings.LockBlur:0.00}|{Mode()}";
         if (key == feedKey) return;
         feedKey = key;
         byte[]? art = settings.LockBlackWhite ? await ImageBlur.GrayBytesAsync(np.Art) : np.Art;
@@ -443,9 +462,9 @@ public sealed class LockWindow : Window
             }
         }
 
-        if (words.Visibility == Visibility.Visible && np != null && island.Lyrics is { } lyrics)
+        words.Tick(now); // the background moves in both views
+        if (LyricsView && np != null && island.Lyrics is { } lyrics)
         {
-            words.Tick(now);
             var pos = np.EstimatedPosition + TimeSpan.FromMilliseconds(150);
             int i = lyrics.IndexAt(pos);
             if (i != lyricIndex)

@@ -74,7 +74,7 @@
   <tr>
     <td valign="top">
       <h3>🔒 NotchWave Lock</h3>
-      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white. Pick the lyrics' size and background. Lock and unlock clicks, like a phone; every other screen matches.
+      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white. One background for the whole screen: Aura, Cover, Black, White, your desktop or a picture. Lock and unlock clicks, like a phone; every other screen matches.
     </td>
     <td valign="top">
       <h3>🔊 Sound & weather</h3>

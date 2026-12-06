@@ -18,7 +18,7 @@ namespace NotchWave.Lock;
 
 /// <summary>
 /// Covers one of your other screens while NotchWave Lock is up, with the same background
-/// as the main lock screen (blurred cover, desktop or your picture) and
+/// as the main lock screen (Aura, Cover, Black, White, desktop or your picture) and
 /// nothing on top of it.
 ///
 /// Placement is done the Win32 way, not with the full-screen presenter: a frameless popup,
@@ -31,6 +31,8 @@ internal sealed class LockCover : Window
     private readonly IslandWindow island;
     private readonly DisplayInfo screen;
     private readonly Image picture = new() { Stretch = Stretch.UniformToFill };
+    private readonly Rectangle shade;
+    private readonly Grid root;
     private readonly SubclassProc subclass; // kept alive: Windows calls it
     private string pictureKey = "-";
     private bool placed;
@@ -45,7 +47,7 @@ internal sealed class LockCover : Window
         Title = "NotchWave Lock";
 
         // Same layers as the main lock screen: the picture, then the same shade.
-        var shade = new Rectangle
+        shade = new Rectangle
         {
             Fill = new LinearGradientBrush
             {
@@ -59,7 +61,7 @@ internal sealed class LockCover : Window
                 },
             },
         };
-        var root = new Grid { Background = new SolidColorBrush(Colors.Black), RequestedTheme = ElementTheme.Dark };
+        root = new Grid { Background = new SolidColorBrush(Colors.Black), RequestedTheme = ElementTheme.Dark };
         root.Children.Add(picture);
         root.Children.Add(shade);
         Content = root;
@@ -106,22 +108,27 @@ internal sealed class LockCover : Window
 
     private void OnMedia() => _ = LoadBackground();
 
-    /// <summary>The main lock screen's background choice, minus the views on top.</summary>
+    /// <summary>The main lock screen's background, minus everything on top of it.</summary>
     private async Task LoadBackground()
     {
         var np = island.Playing;
-        var mode = settings.LockBackground;
+        var mode = settings.LockBackdrop;
         double blur = settings.LockBlur;
-        if (mode == LockBackground.Cover && np?.Art == null) mode = LockBackground.Desktop;
+        bool gray = settings.LockBlackWhite;
+        if (mode is LockBackground.Aura or LockBackground.Cover && np?.Art == null) mode = LockBackground.Desktop;
 
-        string key = $"{mode}|{blur:0.00}|{np?.ArtKey}|{settings.LockPicture}|{settings.LockBlackWhite}";
+        string key = $"{mode}|{blur:0.00}|{np?.ArtKey}|{settings.LockPicture}|{gray}";
         if (key == pictureKey) return;
         pictureKey = key;
+        root.Background = new SolidColorBrush(mode == LockBackground.White ? Colors.White : Colors.Black);
+        shade.Visibility = mode is LockBackground.Black or LockBackground.White ? Visibility.Collapsed : Visibility.Visible;
         ImageSource? image = mode switch
         {
-            LockBackground.Cover => await ImageBlur.FromBytesAsync(np?.Art, blur, settings.LockBlackWhite),
-            LockBackground.Picture => await ImageBlur.FromFileAsync(settings.LockPicture, blur, settings.LockBlackWhite),
-            _ => await ImageBlur.FromFileAsync(ImageBlur.WallpaperPath(), blur, settings.LockBlackWhite),
+            LockBackground.Aura => await ImageBlur.FromBytesAsync(np?.Art, Math.Max(0.35, blur), gray),
+            LockBackground.Cover => await ImageBlur.FromBytesAsync(np?.Art, 0, gray),   // the album, as under the water
+            LockBackground.Picture => await ImageBlur.FromFileAsync(settings.LockPicture, blur, gray),
+            LockBackground.Desktop => await ImageBlur.FromFileAsync(ImageBlur.WallpaperPath(), blur, gray),
+            _ => null,                                                                    // Black / White
         };
         if (pictureKey != key) return;
         picture.Source = image;
