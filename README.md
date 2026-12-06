@@ -133,7 +133,7 @@ On a **Black**, **White**, **Cover** (water flowing over the album) or **Aura** 
 Needs Windows 10 (1809) or Windows 11, x64.
 
 <details>
-<summary><b>Shortcuts, uninstalling and the portable build</b></summary>
+<summary><b>Shortcuts and uninstalling</b></summary>
 
 **Shortcuts.** Start-menu and desktop shortcuts are created after the app launches, by a separate helper with a 10-second timeout, so a stalled Windows shell can't hold the installer open. Existing shortcuts are preserved. If Windows can't create them, launch `%LOCALAPPDATA%\NotchWaveApp\NotchWave.exe` yourself; shortcut creation retries on the next launch.
 
@@ -143,8 +143,6 @@ Needs Windows 10 (1809) or Windows 11, x64.
 - **General → Uninstall NotchWave** inside the app
 
 All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your settings and lyric cache are kept. Installed builds repair a missing Control Panel entry on startup.
-
-**Portable.** `NotchWaveApp-win-Portable.zip` runs without installing and doesn't register an uninstaller.
 </details>
 
 ## ⌨️ Quick keys

@@ -4,8 +4,13 @@
 #   - GitHub → Actions → Release → Run workflow, and type the version (e.g. 0.2.0);
 #   - or push a version tag:  git tag v0.2.0  then  git push origin v0.2.0
 #
-# The release gets NotchWaveApp-win-Setup.exe (the installer, with NotchWave's own
-# splash screen) plus the packages the app's updater downloads.
+# The release keeps only what matters:
+#   NotchWaveApp-win-Setup.exe        the installer (NotchWave's splash, lime progress bar)
+#   NotchWaveApp-x.y.z-full.nupkg     the full update package (also the base for the next delta)
+#   NotchWaveApp-x.y.z-delta.nupkg    the small update from the previous version
+#   releases.win.json                 the list the in-app updater reads
+# Velopack's portable zip and legacy RELEASES file are removed after upload.
+# Release notes come from docs/releases/vX.Y.Z.md when that file exists.
 name: Release
 
 on:
@@ -63,3 +68,17 @@ jobs:
           vpk upload github --repoUrl https://github.com/${{ github.repository }}
           --publish --releaseName "NotchWave ${{ env.VERSION }}" --tag v${{ env.VERSION }}
           --token ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Notes, and keep only the files that matter
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "v${{ env.VERSION }}"
+          $notes = "docs/releases/$tag.md"
+          if (Test-Path $notes) { gh release edit $tag --repo ${{ github.repository }} --notes-file $notes }
+          foreach ($asset in @('NotchWaveApp-win-Portable.zip', 'RELEASES')) {
+            gh release delete-asset $tag $asset --repo ${{ github.repository }} --yes
+            if ($LASTEXITCODE -ne 0) { Write-Host "($asset was not there)"; $global:LASTEXITCODE = 0 }
+          }
+          exit 0
