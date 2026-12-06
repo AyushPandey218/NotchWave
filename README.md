@@ -18,6 +18,8 @@
 <p align="center">
   <a href="https://github.com/AyushPandey218/NotchWave/releases/latest"><b>⬇ Download for Windows</b></a>
   &nbsp;·&nbsp;
+  <a href="https://ayushpandey218.github.io/NotchWave/">Website</a>
+  &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
   <a href="#-lyrics-20-ways">Lyric styles</a>
