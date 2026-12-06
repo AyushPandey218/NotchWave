@@ -22,8 +22,8 @@ internal sealed class LyricsCanvas : Grid
     private readonly CompositeTransform coverMove = new();
     private readonly Rectangle shade;
     private readonly Rectangle vignette;
-    private readonly Grid aura;
-    private readonly (Ellipse Blob, CompositeTransform Move, GradientStop Stop)[] blobs;
+    private readonly Canvas aura;   // a Canvas: it never clips the glows (a Grid cut them into rectangles)
+    private readonly (Ellipse Blob, CompositeTransform Move, GradientStop Stop, GradientStop Edge)[] blobs;
     private readonly Grid stage;
     private readonly ScaleTransform stageScale = new();
     private double bottomRoom;
@@ -108,23 +108,24 @@ internal sealed class LyricsCanvas : Grid
         coverMove.ScaleX = coverMove.ScaleY = 1.35;
 
         // Three soft blobs of colour that wander slowly (the Aura background).
-        aura = new Grid();
-        blobs = new (Ellipse, CompositeTransform, GradientStop)[3];
+        aura = new Canvas();
+        blobs = new (Ellipse, CompositeTransform, GradientStop, GradientStop)[3];
         for (int i = 0; i < blobs.Length; i++)
         {
             var stop = new GradientStop { Offset = 0 };
+            var edge = new GradientStop { Color = Color.FromArgb(0, 0, 0, 0), Offset = 1 }; // its own colour, see-through
             var blob = new Ellipse
             {
                 Fill = new RadialGradientBrush
                 {
-                    GradientStops = { stop, new GradientStop { Color = Color.FromArgb(0, 0, 0, 0), Offset = 1 } },
+                    GradientStops = { stop, new GradientStop { Offset = 0.55 }, edge },
                 },
                 RenderTransformOrigin = new Point(0.5, 0.5),
             };
             var move = new CompositeTransform();
             blob.RenderTransform = move;
             aura.Children.Add(blob);
-            blobs[i] = (blob, move, stop);
+            blobs[i] = (blob, move, stop, edge);
         }
 
         shade = new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(110, 0, 0, 0)) };
@@ -205,7 +206,13 @@ internal sealed class LyricsCanvas : Grid
         SizeChanged += (_, e) =>
         {
             PlaceStage();
-            foreach (var (blob, _, _) in blobs) blob.Width = blob.Height = e.NewSize.Width * 0.75;
+            foreach (var (blob, _, _, _) in blobs)
+            {
+                double d = e.NewSize.Width * 0.75;
+                blob.Width = blob.Height = d;
+                Canvas.SetLeft(blob, (e.NewSize.Width - d) / 2);   // centred; it drifts from here
+                Canvas.SetTop(blob, (e.NewSize.Height - d) / 2);
+            }
             foreach (var child in glints.Children)
             {
                 var arc = (Ellipse)child;
@@ -340,7 +347,7 @@ internal sealed class LyricsCanvas : Grid
         {
             for (int i = 0; i < blobs.Length; i++)
             {
-                var (blob, move, _) = blobs[i];
+                var (blob, move, _, _) = blobs[i];
                 double phase = i * 2.1;
                 move.TranslateX = Math.Sin(now * (0.11 + i * 0.03) + phase) * ActualWidth * 0.3 + (i - 1) * ActualWidth * 0.18;
                 move.TranslateY = Math.Cos(now * (0.08 + i * 0.025) + phase) * ActualHeight * 0.25;
@@ -435,7 +442,12 @@ internal sealed class LyricsCanvas : Grid
         var palette = colorChoice == "album" ? albumColors : FromHex(colorChoice);
         for (int i = 0; i < blobs.Length; i++)
         {
-            blobs[i].Stop.Color = Typo.WithAlpha(palette[i % palette.Count], background == LyricBackground.Aura ? (byte)60 : (byte)150);
+            var c = palette[i % palette.Count];
+            byte a = background == LyricBackground.Aura ? (byte)60 : (byte)150;
+            blobs[i].Stop.Color = Typo.WithAlpha(c, a);
+            // A smooth falloff that fades to the same colour, not to black: no dark rim.
+            ((RadialGradientBrush)blobs[i].Blob.Fill).GradientStops[1].Color = Typo.WithAlpha(c, (byte)(a * 0.35));
+            blobs[i].Edge.Color = Typo.WithAlpha(c, 0);
         }
         sideGlowStop.Color = Typo.WithAlpha(palette[0], 70);
 
