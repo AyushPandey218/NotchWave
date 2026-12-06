@@ -1,8 +1,8 @@
 # Builds NotchWave on Windows and publishes the installer and update packages as a
-# GitHub release. Run it by pushing a version tag:
+# GitHub release. Two ways to run it:
 #
-#   git tag v0.2.0
-#   git push origin v0.2.0
+#   - GitHub → Actions → Release → Run workflow, and type the version (e.g. 0.2.0);
+#   - or push a version tag:  git tag v0.2.0  then  git push origin v0.2.0
 #
 # The release gets NotchWaveApp-win-Setup.exe (the installer, with NotchWave's own
 # splash screen) plus the packages the app's updater downloads.
@@ -11,6 +11,11 @@ name: Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, e.g. 0.2.0'
+        required: true
 
 permissions:
   contents: write
@@ -28,7 +33,9 @@ jobs:
       - name: Version from the tag
         shell: pwsh
         run: |
-          $v = "${{ github.ref_name }}".TrimStart('v')
+          $v = "${{ github.event.inputs.version }}"
+          if (-not $v) { $v = "${{ github.ref_name }}" }
+          $v = $v.TrimStart('v')
           "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Build
@@ -53,5 +60,5 @@ jobs:
       - name: Publish the release
         run: >
           vpk upload github --repoUrl https://github.com/${{ github.repository }}
-          --publish --releaseName "NotchWave ${{ env.VERSION }}" --tag ${{ github.ref_name }}
+          --publish --releaseName "NotchWave ${{ env.VERSION }}" --tag v${{ env.VERSION }}
           --token ${{ secrets.GITHUB_TOKEN }}

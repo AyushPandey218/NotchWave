@@ -64,12 +64,10 @@ main window; right-click for Lock, hide notch, Quit.
 
 ## Releasing a version
 
-Bump nothing by hand — the tag is the version:
+Bump nothing by hand — the version you release is the version. Either:
 
-```
-git tag v0.2.0
-git push origin v0.2.0
-```
+- **GitHub → Actions → Release → Run workflow**, type the version (e.g. `0.2.0`), Run; or
+- push a tag: `git tag v0.2.0` then `git push origin v0.2.0`.
 
 GitHub Actions builds NotchWave on Windows, wraps it with Velopack (custom splash, no
 wizard) and publishes a release with the installer and the update packages. Installed
