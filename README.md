@@ -7,7 +7,7 @@
   <a href="https://github.com/AyushPandey218/NotchWave/releases"><img alt="Installs" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAyushPandey218%2FNotchWave%2Fmain%2Fdocs%2Fbadges%2Finstalls.json&style=for-the-badge"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-C8FF3E?style=for-the-badge&logo=windows&logoColor=white&labelColor=0A0A0A">
   <img alt=".NET 8 · WinUI 3" src="https://img.shields.io/badge/.NET%208-WinUI%203-F4F4F2?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=0A0A0A">
-  
+  <a href="https://github.com/AyushPandey218/NotchWave/actions/workflows/release.yml"><img alt="Release build" src="https://img.shields.io/github/actions/workflow/status/AyushPandey218/NotchWave/release.yml?style=for-the-badge&label=build&labelColor=0A0A0A"></a>
 </p>
 
 <p align="center">
