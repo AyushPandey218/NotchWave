@@ -66,7 +66,7 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>20 styles</b>, from 3D chrome to a spinning globe, each with its own typeface. Hindi included. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. Wrong lyrics? Pick another version, or paste your own in the <b>lyrics studio</b> and sync them by tapping, by listening, or with optional on-device <b>AI auto sync</b>. They fit portrait screens too.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>20 styles</b>, from 3D chrome to a spinning globe, each with its own typeface. Hindi included. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -156,7 +156,6 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | Right-click the tray icon | Lock · timer · stopwatch · hide the notch · check for updates · quit |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> | NotchWave Lock |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> | This song's lyrics 0.1 s earlier / later (remembered) |
-| In the lyrics studio: <kbd>Space</kbd> | Tap sync: mark the line being sung |
 | On the lock screen: <kbd>Space</kbd> or a click | Switch between the clock and the lyrics |
 | On the lock screen: press twice, or <kbd>Esc</kbd> | Dismiss |
 
@@ -168,8 +167,7 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | Now playing | Windows media session controls (`GlobalSystemMediaTransportControls`) |
 | Motion | Composition animations, masks and 3D projection, on a frame loop in step with the display |
 | 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome style, the silk Cover and the Aura glow, drawn into XAML |
-| Auto sync (optional) | [whisper.cpp](https://github.com/ggml-org/whisper.cpp), downloaded only if you ask, running on your PC |
-| Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing, a local cache, and your own lyrics first |
+| Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing, and a local cache |
 | Weather | [Open-Meteo](https://open-meteo.com), with MET Norway as a backup |
 | Installer & updates | [Velopack](https://velopack.io), with a custom splash and GitHub Releases |
 | Release | GitHub Actions builds, packs and publishes on every version tag |
@@ -192,11 +190,11 @@ Needs the .NET 8 SDK on Windows 10 1809+ or Windows 11.
 |---|---|
 | `App.cs`, `Program.cs` | Start-up, single instance, tray, hotkeys, timers, lock |
 | `IslandWindow.cs`, `Views/` | The notch: shape, compact and expanded views, its tabs and the notch pet |
-| `Main/MainWindow.cs`, `Main/LyricsStudio.cs` | The main window: dock, home page and every settings page; the lyrics studio |
+| `Main/MainWindow.cs` | The main window: dock, home page and every settings page |
 | `Desktop/` | Desktop layer (`DesktopLyricsWindow`, `WallpaperHost`), album scenes, the lyric canvas, every lyric style (one `…Scene` file each; `Chrome3D` is the 3D renderer), and the backgrounds (`SilkLayer`, `AuraLayer`, `WaterLayer`) |
 | `Lock/` | NotchWave Lock, other-screen covers, sounds |
 | `Media/` | Now playing, the lyric clock (`LyricClock`), cover colours, blur and black and white |
-| `Lyrics/` | LRC parsing, lrclib lookup and cache, your own lyrics (`MyLyrics`), AI auto sync (`AutoSync`) |
+| `Lyrics/` | LRC parsing, lrclib lookup and cache |
 | `Audio/`, `Moments/` | Volume and devices; volume, brightness and charging moments |
 | `Weather/` | Open-Meteo (MET Norway as backup), location finding |
 | `Tools/`, `Calendar/` | Timer and stopwatch; calendar link reading and reminders |

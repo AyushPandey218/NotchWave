@@ -513,8 +513,6 @@ public sealed class IslandWindow : Window
         MediaUpdated?.Invoke();
     }
 
-    /// <summary>Looks the song's lyrics up again (after you've given it your own).</summary>
-    public void ReloadLyrics() => _ = LoadLyrics(playing);
 
     /// <summary>Plays from <paramref name="at"/> (for listening to a song from its start).</summary>
     public Task SeekTo(TimeSpan at) => playing == null ? Task.CompletedTask : media.Seek(at - playing.EstimatedPosition);

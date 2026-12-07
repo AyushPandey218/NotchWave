@@ -33,10 +33,6 @@ public static partial class LyricsService
         (artist, title) = Clean(artist, title, IsBrowser(appId));
         if (title.Length == 0) return null;
 
-        // Your own lyrics for this song always win.
-        string? mine = Mine(artist, title);
-        if (mine != null) return Lrc.Parse(mine);
-
         string cacheFile = Path.Combine(CacheDir, Key(artist, title) + ".lrc");
         if (File.Exists(cacheFile))
         {

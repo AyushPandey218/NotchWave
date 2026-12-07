@@ -497,58 +497,6 @@ public sealed partial class MainWindow : Window
     private readonly List<(Audio.AppSound? App, ScaleTransform Bar, TextBlock Percent)> mixRows = new();
     private int playerTicks;
 
-    /// <summary>
-    /// "Lyrics for this song": where they come from, and ways to give the song your own —
-    /// pick another version from lrclib, or paste your own and sync it.
-    /// </summary>
-    private FrameworkElement MyLyricsCard()
-    {
-        var status = new TextBlock { FontSize = 12, Foreground = Faint, TextWrapping = TextWrapping.Wrap };
-        var removeMine = new Button { Content = "Use lrclib's instead" };
-        void Refresh()
-        {
-            var np = island.Playing;
-            bool mine = np != null && Lyrics.LyricsService.HasMine(np.Artist, np.Title, np.AppId);
-            status.Text = np == null ? "Play a song to change its lyrics."
-                : mine ? "Using your own lyrics for this song."
-                : island.Lyrics != null ? "Synced lyrics from lrclib. Wrong or out of time? Pick another version, or add your own."
-                : "No synced lyrics found for this song. Add your own — paste them from anywhere.";
-            removeMine.Visibility = mine ? Visibility.Visible : Visibility.Collapsed;
-        }
-        var wrong = new Button { Content = "Wrong lyrics?" };
-        var own = new Button { Content = "Add my own" };
-        if (Application.Current.Resources.TryGetValue("AccentButtonStyle", out var accentStyle) && accentStyle is Style accent) own.Style = accent;
-        var folder = new HyperlinkButton { Content = "Open my lyrics folder" };
-        wrong.Click += (_, _) => OpenStudio(versions: true, Refresh);
-        own.Click += (_, _) => OpenStudio(versions: false, Refresh);
-        removeMine.Click += (_, _) =>
-        {
-            if (island.Playing is { } np) Lyrics.LyricsService.RemoveMine(np.Artist, np.Title, np.AppId);
-            island.ReloadLyrics();
-            Refresh();
-        };
-        folder.Click += (_, _) =>
-        {
-            Directory.CreateDirectory(Lyrics.LyricsService.MyFolder);
-            Process.Start(new ProcessStartInfo { FileName = Lyrics.LyricsService.MyFolder, UseShellExecute = true });
-        };
-        island.MediaUpdated += Refresh;
-        Refresh();
-
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 10, 0, 0) };
-        buttons.Children.Add(own);
-        buttons.Children.Add(wrong);
-        buttons.Children.Add(removeMine);
-        buttons.Children.Add(folder);
-        var inside = new StackPanel();
-        inside.Children.Add(IconRow("\uE8D6", "Lyrics for this song", null, null, padTop: 0));
-        inside.Children.Add(status);
-        inside.Children.Add(buttons);
-        var card = Panel(inside, 18, 22);
-        card.Unloaded += (_, _) => island.MediaUpdated -= Refresh; // the page is rebuilt each visit
-        return card;
-    }
-
     private UIElement NowPlayingPage()
     {
         var root = new StackPanel { Spacing = 18 };
@@ -732,7 +680,6 @@ public sealed partial class MainWindow : Window
         Grid.SetColumn(soundTile, 1);
         lower.Children.Add(soundTile);
         root.Children.Add(lower);
-        root.Children.Add(MyLyricsCard());
 
         progressTimer.Interval = TimeSpan.FromMilliseconds(120);
         progressTimer.Start(); // wave, progress, lyric and mixer
