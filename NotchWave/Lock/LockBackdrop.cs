@@ -66,7 +66,7 @@ internal sealed class LockBackdrop
     public LockBackground Mode()
     {
         var m = settings.LockBackdrop;
-        if (m is LockBackground.Aura or LockBackground.Cover && island.Playing?.Art == null) m = LockBackground.Desktop;
+        if (m is LockBackground.Aura or LockBackground.Cover && island.Shown?.Art == null) m = LockBackground.Desktop;
         return m;
     }
 
@@ -109,7 +109,7 @@ internal sealed class LockBackdrop
         bool changed = Mode() != Applied;
         if (changed) ApplyLook();
         _ = LoadPicture();
-        if (island.Playing is { } np)
+        if (island.Shown is { } np)
         {
             _ = Feed(np);
             _ = Tint(np);

@@ -24,7 +24,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\NotchWave.ico</ApplicationIcon>
-    <Version>0.1.0</Version>
+    <Version>0.1.12</Version>
     <Product>NotchWave</Product>
     <Company>Ayush Pandey</Company>
   </PropertyGroup>
@@ -36,6 +36,10 @@
     <PackageReference Include="System.Management" Version="8.0.0" />
     <PackageReference Include="System.Drawing.Common" Version="8.0.*" />
     <PackageReference Include="Velopack" Version="1.2.161" />
+    <!-- Direct3D for the 3D Chrome lyric style -->
+    <PackageReference Include="Vortice.Direct3D11" Version="3.*" />
+    <PackageReference Include="Vortice.DXGI" Version="3.*" />
+    <PackageReference Include="Vortice.D3DCompiler" Version="3.*" />
   </ItemGroup>
 
   <ItemGroup>

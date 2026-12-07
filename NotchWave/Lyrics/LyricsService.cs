@@ -24,7 +24,7 @@ public static partial class LyricsService
     {
         var client = new HttpClient { BaseAddress = new Uri("https://lrclib.net/"), Timeout = TimeSpan.FromSeconds(10) };
         // lrclib asks apps to identify themselves.
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("NotchWave/0.1 (personal desktop app)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(AppVersion.UserAgent);
         return client;
     }
 
@@ -32,6 +32,10 @@ public static partial class LyricsService
     {
         (artist, title) = Clean(artist, title, IsBrowser(appId));
         if (title.Length == 0) return null;
+
+        // Your own lyrics for this song always win.
+        string? mine = Mine(artist, title);
+        if (mine != null) return Lrc.Parse(mine);
 
         string cacheFile = Path.Combine(CacheDir, Key(artist, title) + ".lrc");
         if (File.Exists(cacheFile))

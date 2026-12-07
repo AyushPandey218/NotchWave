@@ -50,6 +50,12 @@ internal sealed class WaterLayer : Grid
     /// <summary>The album picture the water reveals.</summary>
     public async void SetArt(byte[]? art)
     {
+        try { await SetArtAsync(art); }
+        catch (Exception ex) { CrashLog.Write("water: new album art", ex); }
+    }
+
+    private async Task SetArtAsync(byte[]? art)
+    {
         if (coverBrush == null)
         {
             pendingArt = art;

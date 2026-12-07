@@ -200,7 +200,7 @@ public sealed class LockWindow : Window
     {
         view = next;
         lyricIndex = int.MinValue;
-        bool lyricsView = view == View.Lyrics && island.Lyrics != null && island.Playing?.HasTimeline == true;
+        bool lyricsView = view == View.Lyrics && island.Lyrics != null && island.Shown?.HasTimeline == true;
         clockPanel.Visibility = lyricsView ? Visibility.Collapsed : Visibility.Visible;
         vinyl.Visibility = VinylShown ? Visibility.Visible : Visibility.Collapsed; // under the lyrics too
         if (!lyricsView) words.ShowLine(null, clock.Elapsed.TotalSeconds); // the background stays
@@ -218,9 +218,9 @@ public sealed class LockWindow : Window
     // =====================================================================
 
     /// <summary>The vinyl and its progress bar: on in settings, and something playing.</summary>
-    private bool VinylShown => settings.PlayerRecord && island.Playing != null;
+    private bool VinylShown => settings.PlayerRecord && island.Shown != null;
 
-    private bool LyricsView => view == View.Lyrics && island.Lyrics != null && island.Playing?.HasTimeline == true;
+    private bool LyricsView => view == View.Lyrics && island.Lyrics != null && island.Shown?.HasTimeline == true;
 
     /// <summary>The background, and ink that reads on it (dark on White).</summary>
     private void ApplyLook()
@@ -302,7 +302,7 @@ public sealed class LockWindow : Window
 
     private void OnMedia()
     {
-        var np = island.Playing;
+        var np = island.Shown;
         vinyl.Visibility = VinylShown ? Visibility.Visible : Visibility.Collapsed;
         if (backdrop.Refresh()) ApplyInk(); // music started or stopped: Aura/Cover ⇄ desktop
         if (np == null) return;
@@ -357,7 +357,7 @@ public sealed class LockWindow : Window
             dateText.Text = t.ToString("dddd, d MMMM");
         }
 
-        var np = island.Playing;
+        var np = island.Shown;
         if (np != null)
         {
             if (np.IsPlaying) spin.Angle = (spin.Angle + dt * 33.3 / 60 * 360 * 0.25) % 360;
@@ -375,7 +375,7 @@ public sealed class LockWindow : Window
         backdrop.Tick(now); // the background moves in both views
         if (LyricsView && np != null && island.Lyrics is { } lyrics)
         {
-            var pos = np.EstimatedPosition + TimeSpan.FromMilliseconds(150);
+            var pos = Media.LyricClock.Now(np);
             int i = lyrics.IndexAt(pos);
             if (i != lyricIndex)
             {

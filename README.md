@@ -56,7 +56,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>🏝️ The notch</h3>
-      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into five tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Privacy</b> (which apps use your camera and mic) and <b>Devices</b> (the battery of everything connected). <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus. The optional full-screen hiding setting is still available.
+      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into six tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Privacy</b> (which apps use your camera and mic), <b>Devices</b> (the battery of everything connected) and <b>System</b> (CPU, GPU, memory and network, with a minute of history). A <b>notch pet</b> lives in the middle: it hops to the beat, follows your mouse and naps when the music stops. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus.
     </td>
     <td width="50%" valign="top">
       <h3>⚡ Moments</h3>
@@ -66,11 +66,11 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>20 styles</b>, each with its own typeface. Hindi included.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>20 styles</b>, from 3D chrome to a spinning globe, each with its own typeface. Hindi included. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. Wrong lyrics? Pick another version, or paste your own in the <b>lyrics studio</b> and sync them by tapping, by listening, or with optional on-device <b>AI auto sync</b>. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
-      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. Every other monitor shows the album art and the song's progress on the same background.
+      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. Every other monitor shows the album art and the song's progress on the same background. Pause for a few seconds and your normal wallpaper comes back.
     </td>
   </tr>
   <tr>
@@ -90,7 +90,7 @@
     </td>
     <td valign="top">
       <h3>🔄 Updates itself</h3>
-      Checks NotchWave's GitHub releases with an eight-second metadata-request timeout and briefly reuses successful checks, downloads a new version quietly and lets you restart into it, from the tray or from <b>General → Updates</b>.
+      Checks NotchWave's GitHub releases every few hours (never stuck: a check gives up cleanly), downloads a new version quietly and lets you restart into it, from the tray or from <b>General → Updates</b>.
     </td>
   </tr>
 </table>
@@ -98,18 +98,18 @@
 ## 🎤 Lyrics, 20 ways
 
 <p align="center">
-  <img src="docs/assets/styles.png" alt="Six of the lyric styles: Lines, Big Words, Lens, Typewriter, Cover with water, and Stars" width="100%">
+  <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
 </p>
 
 | Family | Styles |
 |---|---|
-| **Read along** | Lines · Typewriter · Reveal · Slide · Poster |
-| **Big & bold** | Big Words · Glow · Breath · Converge |
-| **In motion** | Wave · Slot · Bounce · Flip · Swing · Orbit · Elastic · Ripple |
-| **Through glass** | Lens · Fisheye (3D) |
+| **Read along** | Lines · Typewriter · Tiles (a slot-machine reel per word) · Metro (a train route through the song) |
+| **Big & bold** | Big Words · Glow · Chrome (real 3D liquid metal) · Collage · Block |
+| **In motion** | Slot · Bounce · Flip · Rush (words fly out of the screen) · String · Origami |
+| **In 3D** | Lens · Fisheye · Swirl (a ring per word) · Globe (a spinning glass globe) |
 | **In the sky** | Stars — words join up into constellations |
 
-On a **Black**, **White**, **Cover** (water flowing over the album) or **Aura** (the album's own colours) background, in the album's palette or a colour you pick.
+On a **Black**, **White**, **Cover** (the album as flowing silk, with frosted edges) or **Aura** (a glow made of the album's own colours) background, in the album's palette or a colour you pick.
 
 ## 🖼️ Desktop & lock screen
 
@@ -155,6 +155,8 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | Left-click the tray icon | Open NotchWave |
 | Right-click the tray icon | Lock · timer · stopwatch · hide the notch · check for updates · quit |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> | NotchWave Lock |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> | This song's lyrics 0.1 s earlier / later (remembered) |
+| In the lyrics studio: <kbd>Space</kbd> | Tap sync: mark the line being sung |
 | On the lock screen: <kbd>Space</kbd> or a click | Switch between the clock and the lyrics |
 | On the lock screen: press twice, or <kbd>Esc</kbd> | Dismiss |
 
@@ -165,7 +167,9 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | App | C# · **WinUI 3** · .NET 8 · Windows App SDK 1.8 (unpackaged), built entirely in code without XAML |
 | Now playing | Windows media session controls (`GlobalSystemMediaTransportControls`) |
 | Motion | Composition animations, masks and 3D projection, on a frame loop in step with the display |
-| Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing and a local cache |
+| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome style, the silk Cover and the Aura glow, drawn into XAML |
+| Auto sync (optional) | [whisper.cpp](https://github.com/ggml-org/whisper.cpp), downloaded only if you ask, running on your PC |
+| Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing, a local cache, and your own lyrics first |
 | Weather | [Open-Meteo](https://open-meteo.com), with MET Norway as a backup |
 | Installer & updates | [Velopack](https://velopack.io), with a custom splash and GitHub Releases |
 | Release | GitHub Actions builds, packs and publishes on every version tag |
@@ -187,18 +191,18 @@ Needs the .NET 8 SDK on Windows 10 1809+ or Windows 11.
 | Folder | What's in it |
 |---|---|
 | `App.cs`, `Program.cs` | Start-up, single instance, tray, hotkeys, timers, lock |
-| `IslandWindow.cs`, `Views/` | The notch: shape, compact and expanded views |
-| `Main/MainWindow.cs` | The main window: dock, home page and every settings page |
-| `Desktop/` | Desktop layer (`DesktopLyricsWindow`, `WallpaperHost`), album scenes, the lyric canvas and every lyric style (`Scenes`, `MotionWordsScene`, `LensScene`, `FisheyeScene`, `StarsScene`), the water (`WaterLayer`) |
+| `IslandWindow.cs`, `Views/` | The notch: shape, compact and expanded views, its tabs and the notch pet |
+| `Main/MainWindow.cs`, `Main/LyricsStudio.cs` | The main window: dock, home page and every settings page; the lyrics studio |
+| `Desktop/` | Desktop layer (`DesktopLyricsWindow`, `WallpaperHost`), album scenes, the lyric canvas, every lyric style (one `…Scene` file each; `Chrome3D` is the 3D renderer), and the backgrounds (`SilkLayer`, `AuraLayer`, `WaterLayer`) |
 | `Lock/` | NotchWave Lock, other-screen covers, sounds |
-| `Media/` | Now playing, cover colours, blur and black and white |
-| `Lyrics/` | LRC parsing, lrclib lookup and cache |
+| `Media/` | Now playing, the lyric clock (`LyricClock`), cover colours, blur and black and white |
+| `Lyrics/` | LRC parsing, lrclib lookup and cache, your own lyrics (`MyLyrics`), AI auto sync (`AutoSync`) |
 | `Audio/`, `Moments/` | Volume and devices; volume, brightness and charging moments |
 | `Weather/` | Open-Meteo (MET Norway as backup), location finding |
 | `Tools/`, `Calendar/` | Timer and stopwatch; calendar link reading and reminders |
 | `Updates/` | In-app updates, shortcuts and uninstall registration (Velopack) |
 | `installer/`, `.github/workflows/release.yml` | Installer icon and splash; the release build |
-| `Native/` | Win32 calls, displays, full-screen and idle detection, keep-awake, `RenderLoop`, `Motion` (the Effects setting) |
+| `Native/` | Win32 calls, displays, full-screen and idle detection, keep-awake, system stats, `RenderLoop`, `Motion` (the Effects setting) |
 | `Settings/` | Settings, saved in `%LOCALAPPDATA%\NotchWave\settings.json` (older files are upgraded as they load) |
 </details>
 
@@ -219,7 +223,7 @@ NotchWave is licensed under the [MIT License](LICENSE). Copyright © 2026 Ayush 
 
 ## 🙏 Credits
 
-Inspired by  Apple's Dynamic Island.
+Inspired by Apple's Dynamic Island.
 Lyrics by [lrclib.net](https://lrclib.net) · weather by [Open-Meteo](https://open-meteo.com) and [MET Norway](https://api.met.no) · installer and updates by [Velopack](https://velopack.io).
 
 <p align="center">

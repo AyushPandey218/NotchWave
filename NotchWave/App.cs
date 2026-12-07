@@ -34,7 +34,7 @@ public sealed class App : Application, IXamlMetadataProvider
     private LockWindow? lockWindow;
     private readonly List<LockCover> lockCovers = new();
     private DispatcherQueueTimer? idleTimer;
-    private const int LockHotkeyId = 1;
+    private const int LockHotkeyId = 1, EarlierHotkeyId = 2, LaterHotkeyId = 3;
 
     /// <summary>Updates from GitHub releases.</summary>
     public Updates.Updater Updater { get; } = new();
@@ -45,6 +45,21 @@ public sealed class App : Application, IXamlMetadataProvider
     private DispatcherQueueTimer? weatherTimer;
     private CancellationTokenSource? weatherCancel;
     private string weatherFor = "";
+
+    public App()
+    {
+        // A mistake somewhere on screen is written to crash.log and NotchWave keeps
+        // running, rather than the notch silently disappearing.
+        UnhandledException += (_, e) =>
+        {
+            // Once running, a mistake is written down and NotchWave carries on. While it's
+            // still starting up (no notch yet) it closes instead: carrying on would leave it
+            // running with nothing on screen, and stop the next start (only one may run).
+            bool started = island != null && tray != null;
+            CrashLog.Write(started ? "app" : "start-up", e.Exception, fatal: !started);
+            e.Handled = started;
+        };
+    }
 
     public IXamlType GetXamlType(Type type) => controls.GetXamlType(type);
     public IXamlType GetXamlType(string fullName) => controls.GetXamlType(fullName);
@@ -57,6 +72,7 @@ public sealed class App : Application, IXamlMetadataProvider
         Resources.MergedDictionaries.Add(new XamlControlsResources());
 
         Motion.Set(settings.Effects); // before anything starts drawing
+        ApplySync();
         Calendar = new global::NotchWave.Calendar.CalendarService(DispatcherQueue.GetForCurrentThread());
         island = new IslandWindow();
         island.Apply(settings);
@@ -84,7 +100,12 @@ public sealed class App : Application, IXamlMetadataProvider
         tray.Hotkey += id =>
         {
             if (id == LockHotkeyId) Lock();
+            else if (id == EarlierHotkeyId) NudgeLyrics(-0.1);
+            else if (id == LaterHotkeyId) NudgeLyrics(+0.1);
         };
+        // Ctrl+Alt+[ and Ctrl+Alt+]: this song's lyrics a little earlier or later.
+        tray.SetHotkey(EarlierHotkeyId, TrayIcon.MOD_CONTROL | TrayIcon.MOD_ALT, 0xDB, true); // [
+        tray.SetHotkey(LaterHotkeyId, TrayIcon.MOD_CONTROL | TrayIcon.MOD_ALT, 0xDD, true);   // ]
         tray.Menu.Add(("Show / hide notch", ToggleIsland));
         var clockTool = Tools.ClockTool.Shared;
         tray.Menu.Add(("Timer: 5 minutes", () => clockTool.StartTimer(TimeSpan.FromMinutes(5))));
@@ -126,6 +147,7 @@ public sealed class App : Application, IXamlMetadataProvider
         settings.Changed += () =>
         {
             Motion.Set(settings.Effects);
+            ApplySync();
             Calendar.Configure(settings.CalendarLink, settings.CalendarRemind);
             island?.Apply(settings);
             ApplyLock();
@@ -200,6 +222,30 @@ public sealed class App : Application, IXamlMetadataProvider
         await DetectLocation(true);
     }
 
+    // ---------- lyric sync ----------
+
+    private void ApplySync()
+    {
+        Media.LyricClock.Offset = settings.LyricOffset;
+        Media.LyricClock.SongOffsets = settings.SongLyricOffsets;
+    }
+
+    /// <summary>The playing song's lyrics a little earlier (−) or later (+), remembered for that song.</summary>
+    private void NudgeLyrics(double by)
+    {
+        var np = island?.Playing;
+        if (np == null) return;
+        string key = Media.LyricClock.Key(np);
+        double now = Math.Round((Media.LyricClock.SongOffset(np) + by) * 10) / 10;
+        if (Math.Abs(now) < 0.05) settings.SongLyricOffsets.Remove(key);
+        else settings.SongLyricOffsets[key] = now;
+        settings.SaveQuietly(); // nothing else needs redrawing
+        ApplySync();
+        island?.ShowNote("\uE916", Math.Abs(now) < 0.05
+            ? "Lyrics back to normal for this song"
+            : $"Lyrics {Math.Abs(now):0.0} s {(now > 0 ? "later" : "earlier")} for this song", TimeSpan.FromSeconds(2.5));
+    }
+
     // ---------- NotchWave Lock ----------
 
     private void ApplyLock()
@@ -235,7 +281,7 @@ public sealed class App : Application, IXamlMetadataProvider
         {
             var other = new DesktopLyricsWindow(name);
             other.Apply(settings);
-            other.Update(island.Playing, island.Lyrics);
+            other.Update(island.Shown, island.Lyrics);
             desktopOthers[name] = other;
         }
     }
@@ -292,7 +338,10 @@ public sealed class App : Application, IXamlMetadataProvider
     {
         weatherTimer?.Stop();
         idleTimer?.Stop();
+        updateTimer?.Stop();
         lockWindow?.Close();
+        foreach (var cover in lockCovers) cover.Close();
+        lockCovers.Clear();
         weatherCancel?.Cancel();
         tray?.Dispose();
         tray = null;

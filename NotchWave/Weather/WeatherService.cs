@@ -22,7 +22,7 @@ public static class WeatherService
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         // MET Norway refuses requests without a descriptive User-Agent.
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("NotchWave/0.1 (personal desktop app)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(AppVersion.UserAgent);
         return client;
     }
 

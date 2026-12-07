@@ -8,7 +8,7 @@ using Windows.UI;
 namespace NotchWave.Desktop;
 
 /// <summary>
-/// The motion styles (Slide, Bounce, Flip, Swing, Orbit, Elastic, Ripple, Converge). Every frame is computed from the playback position
+/// The motion styles (Bounce, Flip). Every frame is computed from the playback position
 /// alone, so seeking backwards gives the same picture.
 ///
 /// What they share:
@@ -55,7 +55,7 @@ internal sealed class MotionWordsScene : LyricScene
             if (hero < 0 || Typo.Clean(tokens[i]).Length > Typo.Clean(tokens[hero]).Length) hero = i;
         }
         double Scale(int i) => i == hero && tokens.Length > 2 ? 1.35 : Typo.IsSmall(tokens[i]) ? 0.72 : 1.0;
-        FontFamily font = look.Style is LyricStyle.Flip or LyricStyle.Converge ? Typo.Condensed : Typo.Display;
+        FontFamily font = look.Style is LyricStyle.Flip ? Typo.Condensed : Typo.Display;
 
         // Shrink until the line fits in four rows and about two thirds of the height.
         size = area.Height * 0.105;
@@ -144,14 +144,6 @@ internal sealed class MotionWordsScene : LyricScene
 
             switch (Look.Style)
             {
-                case LyricStyle.Slide:
-                    // Words glide in from the side they sit on, then drift a little.
-                    double side = w.Column >= 0 ? 1 : -1;
-                    move.TranslateX = side * distance * 1.2 * rest + Math.Sin(after * 0.9 + w.Random * 6) * size * 0.03;
-                    move.SkewX = -side * 14 * rest;
-                    move.ScaleX = move.ScaleY = 1 + pop;
-                    break;
-
                 case LyricStyle.Bounce:
                     // Drop in, bounce, and keep a tiny bounce on the beat of the word.
                     double b = Typo.EaseOutBounce(p);
@@ -171,52 +163,6 @@ internal sealed class MotionWordsScene : LyricScene
                     opacity = p > 0 ? Math.Min(1, 0.4 + p) : 0;
                     break;
 
-                case LyricStyle.Swing:
-                    // Hang from the top and swing to rest, then sway gently.
-                    double swing = Math.Sin(p * Math.PI * 2.5) * 28 * Math.Pow(1 - p, 1.5);
-                    move.Rotation = swing + Math.Sin(after * 1.4 + w.Random * 6) * 1.6;
-                    move.TranslateY = -size * 0.5 * rest;
-                    move.ScaleX = move.ScaleY = 1 + pop;
-                    break;
-
-                case LyricStyle.Orbit:
-                    // Spiral in from a wide circle, then float in a small loop.
-                    double angle = (1 - ease) * Math.PI * 1.5 + w.Random * Math.PI * 2;
-                    double radius = distance * 1.4 * rest;
-                    move.TranslateX = Math.Cos(angle) * radius + Math.Cos(after * 0.8 + w.Random * 6) * size * 0.04;
-                    move.TranslateY = Math.Sin(angle) * radius + Math.Sin(after * 0.8 + w.Random * 6) * size * 0.04;
-                    move.ScaleX = move.ScaleY = 0.6 + 0.4 * ease + pop;
-                    break;
-
-                case LyricStyle.Elastic:
-                    // Snap open like a rubber band.
-                    double spring = p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.Pow(2, -9 * p) * Math.Cos(p * Math.PI * 5);
-                    move.ScaleX = 0.2 + 0.8 * spring + pop;
-                    move.ScaleY = 0.2 + 0.8 * (p <= 0 ? 0 : 1 - Math.Pow(2, -9 * p) * Math.Cos(p * Math.PI * 5 + 0.6)) + pop;
-                    break;
-
-                case LyricStyle.Ripple:
-                    // Each landing sends a ripple through the words already there.
-                    move.ScaleX = move.ScaleY = 0.85 + 0.15 * ease + pop;
-                    move.TranslateY = size * 0.4 * rest;
-                    for (int j = i + 1; j < count; j++)
-                    {
-                        double since = time - words[j].Start;
-                        if (since < 0 || since > 0.8 || Line.RevealAll) continue;
-                        double d = Math.Abs(j - i);
-                        double wave = Math.Sin(Math.Clamp(since * 6 - d * 0.9, 0, Math.PI)) * Math.Exp(-d * 0.6) * (1 - since / 0.8);
-                        move.TranslateY -= wave * size * 0.18;
-                    }
-                    break;
-
-                case LyricStyle.Converge:
-                    // Words fly together from the edges of the screen.
-                    double from = (w.Column == 0 ? (w.Random - 0.5) : w.Column) * Area.Width * 0.45;
-                    move.TranslateX = from * rest;
-                    move.TranslateY = (w.Random - 0.5) * Area.Height * 0.3 * rest;
-                    move.ScaleX = move.ScaleY = 1.6 - 0.6 * ease + pop;
-                    opacity = Math.Min(1, p * 2.5);
-                    break;
             }
             w.Text.Opacity = opacity;
         }
@@ -233,19 +179,8 @@ internal sealed class MotionWordsScene : LyricScene
             case LyricStyle.Bounce:
                 exit.TranslateY = -Area.Height * 0.12 * e;
                 break;
-            case LyricStyle.Slide:
-                exit.TranslateX = -Area.Width * 0.12 * e;
-                break;
-            case LyricStyle.Swing:
-                exit.TranslateY = Area.Height * 0.15 * e;
-                exit.Rotation = 4 * e;
-                break;
             case LyricStyle.Flip:
                 exit.ScaleY = 1 - 0.9 * e;
-                break;
-            case LyricStyle.Converge:
-            case LyricStyle.Orbit:
-                exit.ScaleX = exit.ScaleY = 1 + 0.5 * e;
                 break;
             default:
                 exit.ScaleX = exit.ScaleY = 1 - 0.08 * e;

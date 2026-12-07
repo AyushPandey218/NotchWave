@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NotchWave · A Dynamic Island for Windows</title>
-<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced word-by-word lyrics on your desktop and lock screen, quick controls, a calendar, camera and mic dots and device batteries. Free.">
+<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced word-by-word lyrics in 20 styles on your desktop and lock screen, quick controls, a calendar, system stats, camera and mic dots, device batteries and a little notch pet. Free.">
 <meta property="og:title" content="NotchWave · Windows, in tune.">
 <meta property="og:description" content="A Dynamic Island for Windows, with your lyrics on the notch, the desktop and the lock screen. Free.">
 <meta property="og:image" content="https://ayushpandey218.github.io/NotchWave/assets/social-preview.png">
@@ -190,6 +190,7 @@ footer a:hover{color:var(--ink)}
   <symbol id="sliders" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
   <symbol id="cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 11h18"/></symbol>
   <symbol id="cam" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M23 7l-7 5 7 5V7zM3 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 12h4l2.5-6 4 12 3-9 1.5 3H22"/></symbol>
   <symbol id="batt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 7h15a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM23 11v2M5 10v4M9 10v4"/></symbol>
   <symbol id="screens" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 4h13v10H2zM9 18h12V8h-3M5 21h7"/></symbol>
   <symbol id="lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
@@ -234,6 +235,7 @@ footer a:hover{color:var(--ink)}
             <div class="tab" data-t="2"><svg><use href="#cal"/></svg></div>
             <div class="tab" data-t="3"><svg><use href="#cam"/></svg></div>
             <div class="tab" data-t="4"><svg><use href="#batt"/></svg></div>
+            <div class="tab" data-t="5"><svg><use href="#pulse"/></svg></div>
             <div class="pill" id="pill"><i></i>Zoom</div>
           </div>
           <div class="card">
@@ -262,7 +264,7 @@ footer a:hover{color:var(--ink)}
       <p>Hover to open it, scroll to flip through its tabs. It gets out of the way the second you don't need it.</p>
     </div>
     <div class="bento">
-      <div class="tile img s6 rv"><div class="txt"><div class="ico"><svg><use href="#music"/></svg></div><h3>Five tabs in one notch</h3><p>Music, Controls, Calendar, Privacy and Devices. Volume, brightness, Wi-Fi and Bluetooth, your month, your mic and your earbuds, all hanging from the top of the screen.</p></div><img src="assets/notch.jpg" alt="The notch, closed and open" loading="lazy"></div>
+      <div class="tile img s6 rv"><div class="txt"><div class="ico"><svg><use href="#music"/></svg></div><h3>Six tabs in one notch</h3><p>Music, Controls, Calendar, Privacy, Devices and System. Volume, brightness, Wi-Fi and Bluetooth, your month, your mic, your earbuds and how hard your PC is working, all hanging from the top of the screen.</p></div><img src="assets/notch.jpg" alt="The notch, closed and open" loading="lazy"></div>
 
       <div class="tile s3 rv">
         <div class="ico"><svg><use href="#cam"/></svg></div>
@@ -291,6 +293,10 @@ footer a:hover{color:var(--ink)}
       <div class="tile s2 rv"><div class="ico"><svg><use href="#cal"/></svg></div><h3>Your day, in the notch</h3><p>Link your Google or Outlook calendar: "Lecture in 10 min", and a month view a scroll away.</p></div>
       <div class="tile s2 rv"><div class="ico"><svg><use href="#sliders"/></svg></div><h3>Made for your PC</h3><p>Best, Balanced or Light effects. Every animation in step with your screen, light on your battery.</p></div>
       <div class="tile s2 rv"><div class="ico"><svg><use href="#refresh"/></svg></div><h3>Updates itself</h3><p>New versions arrive quietly in the background, usually a few hundred kilobytes. Restart and you're on the latest.</p></div>
+
+      <div class="tile s2 rv"><div class="ico"><svg><use href="#music"/></svg></div><h3>Your lyrics, your way</h3><p>Wrong lyrics? Pick another version, or paste your own and sync them by tapping, by listening, or with optional on-device AI.</p></div>
+      <div class="tile s2 rv"><div class="ico"><svg><use href="#pulse"/></svg></div><h3>Your PC, at a glance</h3><p>CPU, GPU, memory and network in the notch, each with a minute of history.</p></div>
+      <div class="tile s2 rv"><div class="ico"><svg><use href="#screens"/></svg></div><h3>A friend in the notch</h3><p>A little pet in the album's colour that hops to the beat, follows your mouse and naps when the music stops.</p></div>
     </div>
   </div>
 </section>
@@ -300,10 +306,10 @@ footer a:hover{color:var(--ink)}
     <div class="head rv">
       <div class="caps">Lyrics, 20 ways</div>
       <h2>Every word,<br>right on time.</h2>
-      <p>Synced lyrics, lit up word by word, in twenty styles, each with its own typeface. ★ marks the hero styles.</p>
+      <p>Synced lyrics, lit up word by word, in twenty styles, from 3D liquid chrome to a spinning glass globe. On silk, an aura of the album's colours, black or white. ★ marks the hero styles.</p>
     </div>
     <div class="tile img s6 rv" style="display:block">
-      <img src="assets/styles.jpg" alt="Lyric styles: Lines, Big Words, Lens, Typewriter, Cover, Stars" loading="lazy">
+      <img src="assets/styles.jpg" alt="Lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" loading="lazy">
     </div>
     <div class="chips rv" id="chips"></div>
   </div>
@@ -387,7 +393,7 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('.rv').forEach(e => io.observe(e));
 
 // ----- the lyric styles marquee and chips -----
-const styles = ['Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Poster', 'Typewriter', 'Glow', 'Wave', 'Slot', 'Breath', 'Reveal', 'Slide', 'Bounce', 'Flip', 'Swing', 'Orbit', 'Elastic', 'Ripple', 'Converge'];
+const styles = ['Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Metro', 'Tiles', 'Swirl', 'Rush', 'String', 'Collage', 'Block', 'Origami', 'Typewriter', 'Glow', 'Slot', 'Bounce', 'Flip'];
 const heroes = new Set(['Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars']);
 const row = document.getElementById('styles');
 row.innerHTML = [...styles, ...styles].map(s => `<span class="${heroes.has(s) ? 'hero' : ''}">${s}</span>`).join('');

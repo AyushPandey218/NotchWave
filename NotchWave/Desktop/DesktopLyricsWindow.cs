@@ -28,7 +28,6 @@ namespace NotchWave.Desktop;
 /// </summary>
 public sealed class DesktopLyricsWindow : Window
 {
-    private static readonly TimeSpan Lead = TimeSpan.FromMilliseconds(150);
     private const double FadeSeconds = 0.6;
 
     [DllImport("user32.dll")] private static extern bool ShowWindow(nint hwnd, int cmd);
@@ -147,6 +146,12 @@ public sealed class DesktopLyricsWindow : Window
 
     /// <summary>Called whenever the song, its state or its lyrics change.</summary>
     public async void Update(NowPlaying? np, SyncedLyrics? found)
+    {
+        try { await UpdateAsync(np, found); }
+        catch (Exception ex) { CrashLog.Write("desktop: new song", ex); }
+    }
+
+    private async Task UpdateAsync(NowPlaying? np, SyncedLyrics? found)
     {
         if (!ReferenceEquals(found, lyrics)) currentIndex = int.MinValue;
         playing = np;
@@ -268,12 +273,12 @@ public sealed class DesktopLyricsWindow : Window
             else album.Tick(dt, playing);
             if (!Companion && style == DesktopStyle.Lyrics && lyrics != null && canvas.ActualWidth > 0)
             {
-                var pos = playing!.EstimatedPosition + Lead;
+                var pos = Media.LyricClock.Now(playing!);
                 int i = lyrics.IndexAt(pos);
                 if (i != currentIndex)
                 {
                     currentIndex = i;
-                    canvas.ShowLine(LineFor(playing, lyrics, i), now);
+                    canvas.ShowLine(LineFor(playing!, lyrics, i), now);
                 }
                 canvas.UpdateLine(pos);
             }

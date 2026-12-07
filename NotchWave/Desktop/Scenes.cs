@@ -27,13 +27,20 @@ internal abstract class LyricScene : Grid
 
     public static LyricScene Create(LineInfo line, Size area, LyricsLook look)
     {
-        if (look.Pictures)
+        if (look.Pictures && look.Style is not (LyricStyle.Metro or LyricStyle.String or LyricStyle.Rush or LyricStyle.Globe)) // continuous styles stay plain
             line = line with { Text = Typo.Decorate(line.Text), Next = line.Next == null ? null : Typo.Decorate(line.Next), After = line.After?.Select(Typo.Decorate).ToList(), Previous = line.Previous == null ? null : Typo.Decorate(line.Previous) };
         Typo.UseFaceOf(look.Style);
         Typo.FitWidth = area.Width * 0.84; // no single word or phrase wider than the stage (rows can be nudged sideways)
         try
         {
-            return Build(line, area, look);
+            // Exactly the stage's size, in the middle of the screen (on a portrait screen
+            // the stage is a band across the middle, not the whole height).
+            var scene = Build(line, area, look);
+            scene.Width = area.Width;
+            scene.Height = area.Height;
+            scene.HorizontalAlignment = HorizontalAlignment.Center;
+            scene.VerticalAlignment = VerticalAlignment.Center;
+            return scene;
         }
         finally
         {
@@ -48,16 +55,22 @@ internal abstract class LyricScene : Grid
         {
         LyricStyle.Lines => new LinesScene(line, area, look),
         LyricStyle.Typewriter => new TypewriterScene(line, area, look),
-        LyricStyle.Wave => new WordsScene(line, area, look, WordsScene.Mode.Wave),
         LyricStyle.Slot => new WordsScene(line, area, look, WordsScene.Mode.Slot),
         LyricStyle.BigWords => new BigWordsScene(line, area, look),
         LyricStyle.Glow => new GlowScene(line, area, look),
-        LyricStyle.Breath => new BreathScene(line, area, look),
-        LyricStyle.Reveal => new RevealScene(line, area, look),
-        LyricStyle.Poster => new WordsScene(line, area, look, WordsScene.Mode.Poster),
         LyricStyle.Lens => new LensScene(line, area, look),
         LyricStyle.Fisheye => new FisheyeScene(line, area, look),
         LyricStyle.Stars => new StarsScene(line, area, look),
+        LyricStyle.Collage => new CollageScene(line, area, look),
+        LyricStyle.Block => new BlockScene(line, area, look),
+        LyricStyle.Tiles => new TilesScene(line, area, look),
+        LyricStyle.Swirl => new SwirlScene(line, area, look),
+        LyricStyle.Metro => new MetroScene(line, area, look),
+        LyricStyle.String => new StringScene(line, area, look),
+        LyricStyle.Rush => new RushScene(line, area, look),
+        LyricStyle.Globe => new GlobeScene(line, area, look),
+        LyricStyle.Origami => new OrigamiScene(line, area, look),
+        LyricStyle.Chrome => Chrome3D.Ready && !Chrome3D.Failed ? new Chrome3DScene(line, area, look) : new ChromeScene(line, area, look), // real 3D, or flat if the graphics card can't
         _ => new MotionWordsScene(line, area, look),
         };
     }
@@ -87,7 +100,7 @@ internal static class Typo
     private static readonly FontFamily BaseDisplay = new("Segoe UI Variable Display, Segoe UI");
 
     // The face each style is set in, standing in for Display while that style's scene is
-    // built (Poster keeps its own mix; Typewriter its typewriter face).
+    // built (Typewriter keeps its typewriter face).
     [ThreadStatic] private static FontFamily? styleFace;
 
     /// <summary>The main lyric typeface: the current style's own, or Segoe UI Variable.</summary>
@@ -97,16 +110,8 @@ internal static class Typo
     {
         [LyricStyle.BigWords] = new("Impact, Arial Black, Segoe UI"),                         // poster-loud
         [LyricStyle.Glow] = new("Bahnschrift SemiLight, Bahnschrift, Segoe UI"),             // thin, like neon tube
-        [LyricStyle.Wave] = new("Candara, Segoe UI"),                                        // soft curves
         [LyricStyle.Slot] = new("Consolas, Cascadia Mono"),                                  // reels of fixed-width
-        [LyricStyle.Breath] = new("Georgia, Cambria"),                                       // calm serif
-        [LyricStyle.Reveal] = new("Constantia, Georgia"),
-        [LyricStyle.Slide] = new("Bahnschrift SemiCondensed, Bahnschrift, Segoe UI"),
         [LyricStyle.Bounce] = new("Segoe Print, Segoe UI"),                                  // playful
-        [LyricStyle.Swing] = new("Segoe Script, Segoe UI"),                                  // hanging script
-        [LyricStyle.Orbit] = new("Bahnschrift Light, Bahnschrift, Segoe UI"),                // airy, spacey
-        [LyricStyle.Elastic] = new("Arial Black, Segoe UI"),                                 // chunky rubber
-        [LyricStyle.Ripple] = new("Corbel, Segoe UI"),
         [LyricStyle.Stars] = new("Bahnschrift SemiLight, Bahnschrift, Segoe UI"),            // night-sky light
         [LyricStyle.Lens] = new("Arial Black, Segoe UI"),                                    // heavy, like the reference
         [LyricStyle.Fisheye] = new("Arial Black, Segoe UI"),
@@ -255,19 +260,20 @@ internal static class Typo
         ["नाच"] = "💃", ["naach"] = "💃", ["पैसा"] = "💸", ["paisa"] = "💸", ["पैसे"] = "💸", ["paise"] = "💸",
         ["राजा"] = "👑", ["raja"] = "👑", ["रानी"] = "👑", ["rani"] = "👑", ["ताज"] = "👑", ["taaj"] = "👑",
         ["चाय"] = "🍵", ["chai"] = "🍵", ["जादू"] = "🪄", ["jaadu"] = "🪄", ["jadoo"] = "🪄",
-        // Directions are literal word matches ("right" can also mean "correct").
-        ["up"] = "⬆️", ["upward"] = "⬆️", ["upwards"] = "⬆️", ["above"] = "⬆️",
-        ["down"] = "⬇️", ["downward"] = "⬇️", ["downwards"] = "⬇️", ["below"] = "⬇️",
-        ["left"] = "⬅️", ["right"] = "➡️", ["forward"] = "➡️", ["forwards"] = "➡️",
-        ["back"] = "⬅️", ["backward"] = "⬅️", ["backwards"] = "⬅️", ["ahead"] = "➡️",
-        ["north"] = "⬆️", ["south"] = "⬇️", ["east"] = "➡️", ["west"] = "⬅️",
-        ["around"] = "🔄", ["round"] = "🔄",
-        ["ऊपर"] = "⬆️", ["upar"] = "⬆️", ["ooper"] = "⬆️",
-        ["नीचे"] = "⬇️", ["neeche"] = "⬇️", ["niche"] = "⬇️",
-        ["बाएँ"] = "⬅️", ["बायें"] = "⬅️", ["बाएं"] = "⬅️", ["baayein"] = "⬅️", ["bayein"] = "⬅️",
-        ["दाएँ"] = "➡️", ["दायें"] = "➡️", ["दाएं"] = "➡️", ["daayein"] = "➡️", ["dayein"] = "➡️",
-        ["आगे"] = "➡️", ["aage"] = "➡️", ["पीछे"] = "⬅️", ["peeche"] = "⬅️", ["piche"] = "⬅️",
-        ["उत्तर"] = "⬆️", ["दक्षिण"] = "⬇️", ["पूरब"] = "➡️", ["पूर्व"] = "➡️", ["पश्चिम"] = "⬅️",
+        // Directions are literal word matches ("right" can also mean "correct"). Plain arrows,
+        // not the emoji ones, which are drawn inside a square.
+        ["up"] = "↑", ["upward"] = "↑", ["upwards"] = "↑", ["above"] = "↑",
+        ["down"] = "↓", ["downward"] = "↓", ["downwards"] = "↓", ["below"] = "↓",
+        ["left"] = "←", ["right"] = "→", ["forward"] = "→", ["forwards"] = "→",
+        ["back"] = "←", ["backward"] = "←", ["backwards"] = "←", ["ahead"] = "→",
+        ["north"] = "↑", ["south"] = "↓", ["east"] = "→", ["west"] = "←",
+        ["around"] = "↻", ["round"] = "↻",
+        ["ऊपर"] = "↑", ["upar"] = "↑", ["ooper"] = "↑",
+        ["नीचे"] = "↓", ["neeche"] = "↓", ["niche"] = "↓",
+        ["बाएँ"] = "←", ["बायें"] = "←", ["बाएं"] = "←", ["baayein"] = "←", ["bayein"] = "←",
+        ["दाएँ"] = "→", ["दायें"] = "→", ["दाएं"] = "→", ["daayein"] = "→", ["dayein"] = "→",
+        ["आगे"] = "→", ["aage"] = "→", ["पीछे"] = "←", ["peeche"] = "←", ["piche"] = "←",
+        ["उत्तर"] = "↑", ["दक्षिण"] = "↓", ["पूरब"] = "→", ["पूर्व"] = "→", ["पश्चिम"] = "←",
     };
 
     // The pictures are drawn like type: one colour (the word's own), no colour-emoji
@@ -335,13 +341,11 @@ internal static class Typo
     public static void Fit(TextBlock b, double size, double maxWidth)
     {
         b.FontSize = size;
-        b.LineHeight = size * 1.02;
         b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         double width = b.DesiredSize.Width;
         if (maxWidth <= 0 || width <= maxWidth || width <= 0) return;
         double smaller = Math.Max(4, size * maxWidth / width * 0.98);
         b.FontSize = smaller;
-        b.LineHeight = smaller * 1.02;
         b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
     }
 
@@ -356,8 +360,9 @@ internal static class Typo
             Foreground = new SolidColorBrush(color),
             TextWrapping = TextWrapping.NoWrap,
             VerticalAlignment = VerticalAlignment.Bottom,
-            LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
-            LineHeight = size * 1.02,
+            // The font's own full line height: a squeezed one clipped the tops of capitals and
+            // accents, the tails of g/j/p/y and Hindi vowel marks (worst in the heavy faces).
+            LineStackingStrategy = LineStackingStrategy.MaxHeight,
             IsColorFontEnabled = false, // pictures in the text's colour, like the letters
         };
         b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -391,7 +396,7 @@ internal static class Typo
 /// </summary>
 internal sealed class WordsScene : LyricScene
 {
-    public enum Mode { Poster, Wave, Slot }
+    public enum Mode { Slot }
 
     private readonly Mode mode;
     private readonly List<(FrameworkElement Word, CompositeTransform Move, double At, double Spin)> words = new();
@@ -404,23 +409,14 @@ internal sealed class WordsScene : LyricScene
         var timing = Typo.Timing(line, tokens);
         if (tokens.Length == 0) return;
 
-        int hero = -1;
-        if (mode == Mode.Poster)
-        {
-            for (int i = 0; i < tokens.Length; i++)
-            {
-                if (!Typo.IsSmall(tokens[i]) && (hero < 0 || Typo.Clean(tokens[i]).Length > Typo.Clean(tokens[hero]).Length)) hero = i;
-            }
-        }
-
         // Shrink until it fits: at most 4 rows, 80% of the width.
-        double baseSize = area.Height * (mode == Mode.Poster ? 0.15 : 0.12);
+        double baseSize = area.Height * 0.12;
         List<List<TextBlock>> rows;
         while (true)
         {
             var styleRandom = new Random(line.Seed);
             var blocks = new List<TextBlock>();
-            for (int i = 0; i < tokens.Length; i++) blocks.Add(Word(tokens[i], i == hero, baseSize, styleRandom));
+            for (int i = 0; i < tokens.Length; i++) blocks.Add(Word(tokens[i], baseSize, styleRandom));
             rows = Typo.Pack(blocks, area.Width * 0.8, baseSize * 0.22);
             double height = rows.Sum(r => r.Max(b => b.DesiredSize.Height));
             if ((rows.Count <= 4 && height <= area.Height * 0.8) || baseSize < 24) break;
@@ -480,28 +476,16 @@ internal sealed class WordsScene : LyricScene
         Update(line.Start);
     }
 
-    private TextBlock Word(string token, bool isHero, double baseSize, Random random)
+    private TextBlock Word(string token, double baseSize, Random random)
     {
         var c = Look.Colors;
-        if (isHero) return Typo.Block(token, baseSize * 1.35, Typo.Display, FontWeights.Black, c[0]);
         if (Typo.IsSmall(token))
         {
-            return Typo.Block(token, baseSize * (mode == Mode.Poster ? 0.5 : 0.62), Typo.Display, FontWeights.SemiBold, Look.Ink);
+            return Typo.Block(token, baseSize * 0.62, Typo.Display, FontWeights.SemiBold, Look.Ink);
         }
 
         double size = baseSize * (0.8 + random.NextDouble() * 0.2);
         Color color = random.NextDouble() < 0.4 ? Look.Ink : c[1 + random.Next(c.Count - 1)];
-        if (mode != Mode.Poster) return Typo.Block(token, size, Typo.Display, FontWeights.ExtraBold, color);
-
-        double pick = random.NextDouble();
-        if (pick < 0.22)
-        {
-            var b = Typo.Block(token, size, Typo.Serif, FontWeights.Bold, color);
-            b.FontStyle = Windows.UI.Text.FontStyle.Italic;
-            b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            return b;
-        }
-        if (pick < 0.4) return Typo.Block(token, size * 1.08, Typo.Condensed, FontWeights.Bold, color);
         return Typo.Block(token, size, Typo.Display, FontWeights.ExtraBold, color);
     }
 
@@ -516,14 +500,6 @@ internal sealed class WordsScene : LyricScene
             double p = at < 0 ? 1 : Math.Clamp((into - at * Line.Length) / landing, 0, 1);
             switch (mode)
             {
-                case Mode.Wave:
-                    // Lands, then keeps bobbing gently, each word a little behind the last.
-                    word.Opacity = p;
-                    move.ScaleX = move.ScaleY = 0.8 + 0.2 * Typo.EaseOutBack(p);
-                    move.TranslateY = (1 - p) * rise + Math.Sin(into * 2.6 - n * 0.7) * rise * 0.22 * p;
-                    move.Rotation = Math.Sin(into * 2.6 - n * 0.7) * 3 * Look.Tilt;
-                    break;
-
                 case Mode.Slot:
                     word.Opacity = p > 0 ? 1 : 0;
                     move.ScaleX = move.ScaleY = 1;
@@ -570,7 +546,7 @@ internal sealed class LinesScene : LyricScene
             size *= 0.92;
         }
         double gap = size * 0.55;
-        double lineH = size * 1.14;
+        double lineH = size * 1.32; // the font's full height: tighter clipped tails and accents
         step = rows.Count * lineH + gap;
 
         var list = new StackPanel
@@ -850,79 +826,5 @@ internal sealed class GlowScene : LyricScene
             word.Opacity = p;
             foreach (var h in halo) h.Opacity = pulse * p;
         }
-    }
-}
-
-/// <summary>A calm serif line whose letters slowly spread apart, like a long breath out.</summary>
-internal sealed class BreathScene : LyricScene
-{
-    private readonly TextBlock text;
-
-    public BreathScene(LineInfo line, Size area, LyricsLook look) : base(line, area, look)
-    {
-        text = new TextBlock
-        {
-            IsColorFontEnabled = false,
-            Text = line.Text,
-            FontFamily = Typo.Serif,
-            FontSize = area.Height * 0.075,
-            FontWeight = FontWeights.Normal,
-            FontStyle = Windows.UI.Text.FontStyle.Italic,
-            Foreground = Brush(look.Ink),
-            TextWrapping = TextWrapping.Wrap,
-            TextAlignment = TextAlignment.Center,
-            MaxWidth = area.Width * 0.8,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        Children.Add(text);
-        Update(line.Start);
-    }
-
-    public override void Update(TimeSpan position)
-    {
-        double t = Math.Clamp(Into(position) / Line.Length, 0, 1);
-        text.CharacterSpacing = (int)(40 + 220 * Typo.EaseOutCubic(t));
-        text.Opacity = Math.Clamp(Into(position) / 0.6, 0, 1);
-    }
-}
-
-/// <summary>Karaoke wipe: the line fills with colour from left to right as it's sung.</summary>
-internal sealed class RevealScene : LyricScene
-{
-    private readonly WordTiming timing;
-    private readonly GradientStop sungEdge, waitingEdge;
-
-    public RevealScene(LineInfo line, Size area, LyricsLook look) : base(line, area, look)
-    {
-        timing = Typo.Timing(line, Typo.Words(line.Text));
-        // One line only, shrunk until it fits, so the wipe runs straight across.
-        double size = area.Height * 0.09;
-        TextBlock block;
-        while (true)
-        {
-            block = Typo.Block(line.Text, size, Typo.Display, FontWeights.ExtraBold, look.Ink);
-            if (block.DesiredSize.Width <= area.Width * 0.9 || size < 20) break;
-            size *= 0.92;
-        }
-        sungEdge = new GradientStop { Color = look.Colors[0], Offset = 0 };
-        waitingEdge = new GradientStop { Color = look.Soft, Offset = 0 };
-        block.Foreground = new LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0),
-            EndPoint = new Point(1, 0),
-            GradientStops = { new GradientStop { Color = look.Colors[0], Offset = 0 }, sungEdge, waitingEdge, new GradientStop { Color = look.Soft, Offset = 1 } },
-        };
-        block.HorizontalAlignment = HorizontalAlignment.Center;
-        block.VerticalAlignment = VerticalAlignment.Center;
-        Children.Add(block);
-        Update(line.Start);
-    }
-
-    public override void Update(TimeSpan position)
-    {
-        double p = Line.RevealAll ? 1 : Typo.Sung(timing, Into(position));
-        sungEdge.Offset = p;
-        waitingEdge.Offset = Math.Min(1, p + 0.03);
     }
 }

@@ -2,7 +2,7 @@ using Windows.UI;
 
 namespace NotchWave.Desktop;
 
-public enum LyricStyle { Poster, Lines, Typewriter, BigWords, Glow, Wave, Slot, Breath, Reveal, Slide, Bounce, Flip, Swing, Orbit, Elastic, Ripple, Converge, Lens, Fisheye, Stars }
+public enum LyricStyle { Lines, Typewriter, BigWords, Glow, Slot, Bounce, Flip, Lens, Fisheye, Stars, Collage, Block, Tiles, Swirl, Metro, Chrome, String, Rush, Globe, Origami }
 
 /// <summary>Black, White, Cover (water flowing over the album), Aura (the album blurred like the lock screen).</summary>
 public enum LyricBackground { Black, White, Cover, Aura }

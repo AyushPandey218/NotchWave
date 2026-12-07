@@ -83,7 +83,45 @@ public sealed class MediaWatcher : IDisposable
     /// <summary>Raised on the UI thread. Null means nothing is playing.</summary>
     public event Action<NowPlaying?>? Changed;
 
-    public MediaWatcher(DispatcherQueue ui) => this.ui = ui;
+    public MediaWatcher(DispatcherQueue ui)
+    {
+        this.ui = ui;
+        // Players only report their position now and then (play, pause, seek…), so the
+        // lyrics run on an estimate in between. Every two seconds while something plays,
+        // compare with the player's own position and pass on a correction if it has drifted.
+        checkTimer = ui.CreateTimer();
+        checkTimer.Interval = TimeSpan.FromSeconds(2);
+        checkTimer.Tick += (_, _) => CheckDrift();
+        checkTimer.Start();
+    }
+
+    private readonly DispatcherQueueTimer checkTimer;
+    private NowPlaying? last;
+
+    private void CheckDrift()
+    {
+        var s = session;
+        var np = last;
+        if (s == null || np == null || !np.IsPlaying || disposed) return;
+        try
+        {
+            var timeline = s.GetTimelineProperties();
+            var at = When(timeline.LastUpdatedTime);
+            var reported = timeline.Position - timeline.StartTime + (DateTimeOffset.Now - at) * np.Rate;
+            if (Math.Abs((reported - np.EstimatedPosition).TotalSeconds) > 0.25) _ = Refresh();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"media: drift check failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>When the player says its position was taken; "now" if it gives no time or one from the future.</summary>
+    private static DateTimeOffset When(DateTimeOffset reported)
+    {
+        var now = DateTimeOffset.Now;
+        return reported == default || reported > now + TimeSpan.FromSeconds(1) || reported < now - TimeSpan.FromDays(1) ? now : reported;
+    }
 
     public async Task StartAsync()
     {
@@ -188,7 +226,7 @@ public sealed class MediaWatcher : IDisposable
                 IsPlaying: playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing,
                 Position: timeline.Position - timeline.StartTime,
                 Duration: timeline.EndTime - timeline.StartTime,
-                PositionAt: timeline.LastUpdatedTime,
+                PositionAt: When(timeline.LastUpdatedTime),
                 Rate: playback?.PlaybackRate is double r && r > 0 ? r : 1,
                 Art: art,
                 ArtKey: art == null ? "" : key);
@@ -236,6 +274,7 @@ public sealed class MediaWatcher : IDisposable
 
     private void Publish(NowPlaying? np) => ui.TryEnqueue(() =>
     {
+        last = np;
         if (np != null)
         {
             nothingTimer?.Stop();
@@ -265,6 +304,7 @@ public sealed class MediaWatcher : IDisposable
     public void Dispose()
     {
         disposed = true;
+        checkTimer.Stop();
         Follow(null);
     }
 }

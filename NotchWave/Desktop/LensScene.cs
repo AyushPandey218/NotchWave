@@ -64,7 +64,7 @@ internal sealed class LensScene : LyricScene
                 IsColorFontEnabled = false,
                 TextWrapping = TextWrapping.NoWrap,
                 LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
-                LineHeight = size * 1.0,
+                LineHeight = size * 1.3, // room for the heavy face's capitals and tails, so nothing is clipped
             };
             text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             double textWidth = text.DesiredSize.Width;

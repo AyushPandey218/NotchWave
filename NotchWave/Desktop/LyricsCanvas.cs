@@ -93,8 +93,10 @@ internal sealed class LyricsCanvas : Grid
     };
     private bool albumWash;
     private readonly WaterLayer water = new();
+    private readonly SilkLayer silk = new(); // Cover's silk folds (the water above is the fallback)
+    private readonly AuraLayer auraLayer = new(); // Aura: the album's colours as a flowing glow
 
-    private LyricStyle style = LyricStyle.Poster;
+    private LyricStyle style = LyricStyle.Lines;
     private LyricBackground background = LyricBackground.Cover;
     private string colorChoice = "album";
     private double scatter = 0.35, tilt = 0.2;
@@ -202,6 +204,10 @@ internal sealed class LyricsCanvas : Grid
         Children.Add(grade);
         Children.Add(sideGlow);
         Children.Add(water); // in front of the cover, behind the words
+        Children.Add(silk);  // Cover: the album as flowing silk (when the graphics card can)
+        silk.Broke += ApplyBackground; // the graphics card gave up: back to the water
+        Children.Add(auraLayer);
+        auraLayer.Broke += ApplyBackground; // …and to the simpler glows
         Children.Add(glints); // light arcs on top of the water
         Children.Add(aura);
         Children.Add(lockShade);
@@ -273,7 +279,11 @@ internal sealed class LyricsCanvas : Grid
 
     /// <summary>A lightly blurred cover for the cinematic Cover look.</summary>
     /// <summary>The album picture for the water to reveal (Cover background).</summary>
-    public void SetCoverArt(byte[]? art) => water.SetArt(art);
+    public void SetCoverArt(byte[]? art)
+    {
+        water.SetArt(art);
+        silk.SetArt(art);
+    }
 
     public void SetSoftBackdrop(ImageSource? image)
     {
@@ -317,6 +327,12 @@ internal sealed class LyricsCanvas : Grid
     /// <summary>Shows a new line (the old one drifts away), or nothing when null.</summary>
     public void ShowLine(LineInfo? line, double now)
     {
+        // Metro and String are one picture for the whole song: the next line joins it instead of replacing it.
+        if (line != null && current is IContinuousScene continuous && continuous.Continue(line))
+        {
+            currentLine = line;
+            return;
+        }
         if (current != null)
         {
             leaving.Add((current, now));
@@ -402,9 +418,17 @@ internal sealed class LyricsCanvas : Grid
     // Larger text (TextScale > 1) gets a narrower layout width, so once enlarged the line
     // still fits across the screen: the words grow and wrap onto more rows instead of
     // running off the edges.
-    private Size StageSize() => new(
-        Math.Max(100, ActualWidth * 0.93 / Math.Max(1, TextScale)),
-        Math.Max(100, ActualHeight * (1 - bottomRoom) - ActualWidth * 0.07));
+    //
+    // On a tall screen (a monitor turned to portrait, a narrow window) the stage is never
+    // taller than 4:3 of its width, and sits in the middle: the styles size their words from
+    // the stage's height, so this keeps the words sized for the width they actually have
+    // instead of running off the sides. Landscape and ultrawide screens are unchanged.
+    private Size StageSize()
+    {
+        double w = Math.Max(100, ActualWidth * 0.93 / Math.Max(1, TextScale));
+        double h = Math.Max(100, ActualHeight * (1 - bottomRoom) - ActualWidth * 0.07);
+        return new Size(w, Math.Max(100, Math.Min(h, w * 0.75)));
+    }
 
     private LyricsLook Look()
     {
@@ -427,15 +451,21 @@ internal sealed class LyricsCanvas : Grid
             Background = null;
             return;
         }
-        cover.Visibility = Wash || Cinematic || LockLook ? Visibility.Visible : Visibility.Collapsed;
+        // Aura is only the album's colours, never its picture (it used to be the album blurred,
+        // which with little blur was just the album).
+        cover.Visibility = Wash || Cinematic ? Visibility.Visible : Visibility.Collapsed;
         lockShade.Visibility = LockLook ? Visibility.Visible : Visibility.Collapsed;
-        // Aura: the blurred album with a faint glow of its colours drifting over it.
-        aura.Visibility = background == LyricBackground.Aura ? Visibility.Visible : Visibility.Collapsed;
+        bool auraGlow = background == LyricBackground.Aura && auraLayer.Working;
+        auraLayer.Visibility = auraGlow ? Visibility.Visible : Visibility.Collapsed;
+        // Without the graphics card: the album's colours as soft glows drifting over a gradient of them.
+        aura.Visibility = background == LyricBackground.Aura && !auraGlow ? Visibility.Visible : Visibility.Collapsed;
         shade.Visibility = Wash || Cinematic ? Visibility.Visible : Visibility.Collapsed;
         ((SolidColorBrush)shade.Fill).Color = Color.FromArgb(Cinematic ? (byte)70 : (byte)110, 0, 0, 0); // a lighter touch on Cover
-        water.Visibility = Cinematic ? Visibility.Visible : Visibility.Collapsed;
+        bool silky = Cinematic && silk.Working;
+        silk.Visibility = silky ? Visibility.Visible : Visibility.Collapsed;
+        water.Visibility = Cinematic && !silky ? Visibility.Visible : Visibility.Collapsed;
         grade.Visibility = sideGlow.Visibility = Visibility.Collapsed;
-        glints.Visibility = Cinematic ? Visibility.Visible : Visibility.Collapsed; // faint light arcs, as on wet glass
+        glints.Visibility = Cinematic && !silky ? Visibility.Visible : Visibility.Collapsed; // faint light arcs, as on wet glass (water only)
         vignette.Visibility = Wash ? Visibility.Visible : Visibility.Collapsed;
         // Still and nearly full-frame under the water; larger while it drifts.
         coverMove.ScaleX = coverMove.ScaleY = Cinematic || LockLook ? 1.04 : 1.35;
@@ -448,12 +478,15 @@ internal sealed class LyricsCanvas : Grid
             _ => Color.FromArgb(255, 12, 8, 18),
         });
 
-        // Aura blobs take the album's colours (or the chosen text colour).
+        // Aura takes the album's own colours (the deep ones, not the paler text colours),
+        // made rich and glowing; or the chosen text colour.
         var palette = colorChoice == "album" ? albumColors : FromHex(colorChoice);
+        var auraColours = colorChoice == "album" ? albumDeep : palette;
+        auraLayer.SetColours(auraColours);
         for (int i = 0; i < blobs.Length; i++)
         {
-            var c = palette[i % palette.Count];
-            byte a = background == LyricBackground.Aura ? (byte)60 : (byte)150;
+            var c = background == LyricBackground.Aura ? AuraLayer.Enrich(auraColours[i % auraColours.Count], i) : palette[i % palette.Count];
+            byte a = background == LyricBackground.Aura ? (byte)170 : (byte)150;
             blobs[i].Stop.Color = Typo.WithAlpha(c, a);
             // A smooth falloff that fades to the same colour, not to black: no dark rim.
             ((RadialGradientBrush)blobs[i].Blob.Fill).GradientStops[1].Color = Typo.WithAlpha(c, (byte)(a * 0.35));

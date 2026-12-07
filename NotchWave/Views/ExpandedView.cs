@@ -14,20 +14,22 @@ namespace NotchWave.Views;
 ///   • Controls: volume, brightness, Wi-Fi, Bluetooth, microphone, output;
 ///   • Calendar: a month view with your events;
 ///   • Privacy: which apps use the camera and microphone, now and lately;
-///   • Devices: the battery of everything connected.
+///   • Devices: the battery of everything connected;
+///   • System: CPU, GPU, memory and network, with a minute of history.
 /// While the camera or mic is in use, a small pill at the right of the tab strip
 /// names the app; clicking it opens Privacy.
 /// </summary>
 internal sealed class ExpandedView : Grid
 {
     public const double TabBarH = 30;
-    public enum Tab { Music, Controls, Calendar, Privacy, Devices }
+    public enum Tab { Music, Controls, Calendar, Privacy, Devices, System }
 
     private readonly (Border Pill, FontIcon Icon)[] tabs;
     private readonly ControlsView controls;
     private readonly CalendarView calendar;
     private readonly PrivacyView privacyView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
     private readonly DevicesView devicesView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    private readonly SystemView systemView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
     private readonly Border inUsePill;
     private readonly Microsoft.UI.Xaml.Shapes.Ellipse inUseDot;
     private readonly TextBlock inUseText;
@@ -229,10 +231,11 @@ internal sealed class ExpandedView : Grid
         Children.Add(calendar);
         Children.Add(privacyView);
         Children.Add(devicesView);
+        Children.Add(systemView);
 
         // ----- the tab strip (in the top padding) -----
         var strip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        tabs = new[] { ("\uE8D6", Tab.Music), ("\uE9E9", Tab.Controls), ("\uE787", Tab.Calendar), ("\uE714", Tab.Privacy), ("\uE83F", Tab.Devices) }
+        tabs = new[] { ("\uE8D6", Tab.Music), ("\uE9E9", Tab.Controls), ("\uE787", Tab.Calendar), ("\uE714", Tab.Privacy), ("\uE83F", Tab.Devices), ("\uE9D9", Tab.System) }
             .Select(t => TabPill(t.Item1, t.Item2))
             .ToArray();
         foreach (var t in tabs) strip.Children.Add(t.Pill);
@@ -290,6 +293,7 @@ internal sealed class ExpandedView : Grid
         calendar.Visibility = tab == Tab.Calendar ? Visibility.Visible : Visibility.Collapsed;
         privacyView.Visibility = tab == Tab.Privacy ? Visibility.Visible : Visibility.Collapsed;
         devicesView.Visibility = tab == Tab.Devices ? Visibility.Visible : Visibility.Collapsed;
+        systemView.Visibility = tab == Tab.System ? Visibility.Visible : Visibility.Collapsed;
         RefreshTab();
         PaintTabs();
         TabChanged?.Invoke(tab);
@@ -306,6 +310,7 @@ internal sealed class ExpandedView : Grid
             case Tab.Calendar: calendar.Refresh(); break;
             case Tab.Privacy: privacyView.Refresh(); break;
             case Tab.Devices: devicesView.Refresh(); break;
+            case Tab.System: systemView.Refresh(); break;
         }
     }
 

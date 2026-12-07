@@ -26,7 +26,7 @@ namespace NotchWave.Main;
 /// NotchWave's control centre: black, with flat dark cards, lime accents and a
 /// floating dock at the bottom for the pages. Changes save at once.
 /// </summary>
-public sealed class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
     // ----- palette (from the design mockup) -----
     private static readonly Color AccentColor = Color.FromArgb(255, 200, 255, 62); // electric lime
@@ -497,6 +497,58 @@ public sealed class MainWindow : Window
     private readonly List<(Audio.AppSound? App, ScaleTransform Bar, TextBlock Percent)> mixRows = new();
     private int playerTicks;
 
+    /// <summary>
+    /// "Lyrics for this song": where they come from, and ways to give the song your own —
+    /// pick another version from lrclib, or paste your own and sync it.
+    /// </summary>
+    private FrameworkElement MyLyricsCard()
+    {
+        var status = new TextBlock { FontSize = 12, Foreground = Faint, TextWrapping = TextWrapping.Wrap };
+        var removeMine = new Button { Content = "Use lrclib's instead" };
+        void Refresh()
+        {
+            var np = island.Playing;
+            bool mine = np != null && Lyrics.LyricsService.HasMine(np.Artist, np.Title, np.AppId);
+            status.Text = np == null ? "Play a song to change its lyrics."
+                : mine ? "Using your own lyrics for this song."
+                : island.Lyrics != null ? "Synced lyrics from lrclib. Wrong or out of time? Pick another version, or add your own."
+                : "No synced lyrics found for this song. Add your own — paste them from anywhere.";
+            removeMine.Visibility = mine ? Visibility.Visible : Visibility.Collapsed;
+        }
+        var wrong = new Button { Content = "Wrong lyrics?" };
+        var own = new Button { Content = "Add my own" };
+        if (Application.Current.Resources.TryGetValue("AccentButtonStyle", out var accentStyle) && accentStyle is Style accent) own.Style = accent;
+        var folder = new HyperlinkButton { Content = "Open my lyrics folder" };
+        wrong.Click += (_, _) => OpenStudio(versions: true, Refresh);
+        own.Click += (_, _) => OpenStudio(versions: false, Refresh);
+        removeMine.Click += (_, _) =>
+        {
+            if (island.Playing is { } np) Lyrics.LyricsService.RemoveMine(np.Artist, np.Title, np.AppId);
+            island.ReloadLyrics();
+            Refresh();
+        };
+        folder.Click += (_, _) =>
+        {
+            Directory.CreateDirectory(Lyrics.LyricsService.MyFolder);
+            Process.Start(new ProcessStartInfo { FileName = Lyrics.LyricsService.MyFolder, UseShellExecute = true });
+        };
+        island.MediaUpdated += Refresh;
+        Refresh();
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 10, 0, 0) };
+        buttons.Children.Add(own);
+        buttons.Children.Add(wrong);
+        buttons.Children.Add(removeMine);
+        buttons.Children.Add(folder);
+        var inside = new StackPanel();
+        inside.Children.Add(IconRow("\uE8D6", "Lyrics for this song", null, null, padTop: 0));
+        inside.Children.Add(status);
+        inside.Children.Add(buttons);
+        var card = Panel(inside, 18, 22);
+        card.Unloaded += (_, _) => island.MediaUpdated -= Refresh; // the page is rebuilt each visit
+        return card;
+    }
+
     private UIElement NowPlayingPage()
     {
         var root = new StackPanel { Spacing = 18 };
@@ -680,6 +732,7 @@ public sealed class MainWindow : Window
         Grid.SetColumn(soundTile, 1);
         lower.Children.Add(soundTile);
         root.Children.Add(lower);
+        root.Children.Add(MyLyricsCard());
 
         progressTimer.Interval = TimeSpan.FromMilliseconds(120);
         progressTimer.Start(); // wave, progress, lyric and mixer
@@ -765,6 +818,12 @@ public sealed class MainWindow : Window
     }
 
     private async void OnMedia()
+    {
+        try { await OnMediaAsync(); }
+        catch (Exception ex) { CrashLog.Write("Now Playing page: new song", ex); }
+    }
+
+    private async Task OnMediaAsync()
     {
         if (playerCover == null) return;
         var np = island.Playing;
@@ -999,8 +1058,10 @@ public sealed class MainWindow : Window
             Switch(settings.ChargingMoments, on => { settings.ChargingMoments = on; Save(); }))));
         momentRows.Children.Add(Divided(IconRow("\uE714", "Camera & microphone", "A green or orange dot while an app uses them, and who it is",
             Switch(settings.PrivacyDots, on => { settings.PrivacyDots = on; Save(); }))));
-        momentRows.Children.Add(IconRow("\uE7F6", "Earbuds & controllers", "Their battery when they connect",
-            Switch(settings.DeviceBattery, on => { settings.DeviceBattery = on; Save(); })));
+        momentRows.Children.Add(Divided(IconRow("\uE7F6", "Earbuds & controllers", "Their battery when they connect",
+            Switch(settings.DeviceBattery, on => { settings.DeviceBattery = on; Save(); }))));
+        momentRows.Children.Add(IconRow("\uE76E", "Notch pet", "A little friend in the notch who dances to your music, and naps when it stops",
+            Switch(settings.NotchPet, on => { settings.NotchPet = on; Save(); })));
         p.Children.Add(Panel(momentRows, 0, 16));
         p.Children.Add(Note("The notch shows these for a moment, then gets out of the way. Open the notch for the Music, Controls and Calendar tabs (scroll over it to switch)."));
 
@@ -1336,13 +1397,14 @@ public sealed class MainWindow : Window
     }
 
     /// <summary>A slider row with an icon, a percentage and captions at both ends.</summary>
-    private Grid SliderRow(string glyph, string title, double value, string low, string high, Action<double> set)
+    private Grid SliderRow(string glyph, string title, double value, string low, string high, Action<double> set, Func<double, string>? label = null)
     {
-        var percent = new TextBlock { FontWeight = FontWeights.SemiBold, Foreground = Dim, Text = $"{value * 100:0}%" };
+        label ??= v => $"{v * 100:0}%"; // what the number on the right says (0…1 in)
+        var percent = new TextBlock { FontWeight = FontWeights.SemiBold, Foreground = Dim, Text = label(value) };
         var slider = new Slider { Minimum = 0, Maximum = 100, StepFrequency = 1, Value = value * 100 };
         slider.ValueChanged += (_, e) =>
         {
-            percent.Text = $"{e.NewValue:0}%";
+            percent.Text = label(e.NewValue / 100);
             set(e.NewValue / 100);
         };
         var ends = new Grid();
@@ -1530,21 +1592,21 @@ public sealed class MainWindow : Window
         {
             (LyricStyle.Lines, "\uE8FD", "Lines"),
             (LyricStyle.BigWords, "\uE8D2", "Big Words"),
-            (LyricStyle.Poster, "\uE8A5", "Poster"),
+            (LyricStyle.Collage, "\uE8B9", "Collage"),
+            (LyricStyle.Block, "\uE71A", "Block"),
+            (LyricStyle.Tiles, "\uE80A", "Tiles"),
+            (LyricStyle.Swirl, "\uE72C", "Swirl"),
+            (LyricStyle.Metro, "\uE7C0", "Metro"),
+            (LyricStyle.Chrome, "\uE794", "Chrome"),
+            (LyricStyle.String, "\uE76F", "String"),
+            (LyricStyle.Rush, "\uEB9D", "Rush"),
+            (LyricStyle.Globe, "\uE909", "Globe"),
+            (LyricStyle.Origami, "\uE8F9", "Origami"),
             (LyricStyle.Typewriter, "\uE765", "Typewriter"),
             (LyricStyle.Glow, "\uE706", "Glow"),
-            (LyricStyle.Wave, "\uE9E9", "Wave"),
             (LyricStyle.Slot, "\uE8CB", "Slot"),
-            (LyricStyle.Breath, "\uE945", "Breath"),
-            (LyricStyle.Reveal, "\uE7B3", "Reveal"),
-            (LyricStyle.Slide, "\uE72A", "Slide"),
             (LyricStyle.Bounce, "\uE8B1", "Bounce"),
             (LyricStyle.Flip, "\uE8AB", "Flip"),
-            (LyricStyle.Swing, "\uE8EE", "Swing"),
-            (LyricStyle.Orbit, "\uE7AD", "Orbit"),
-            (LyricStyle.Elastic, "\uE740", "Elastic"),
-            (LyricStyle.Ripple, "\uE895", "Ripple"),
-            (LyricStyle.Converge, "\uE73F", "Converge"),
             (LyricStyle.Lens, "\uE722", "Lens"),
             (LyricStyle.Fisheye, "\uE8A3", "Fisheye"),
             (LyricStyle.Stars, "\uE735", "Stars"),
@@ -1593,6 +1655,20 @@ public sealed class MainWindow : Window
             preview?.Apply(settings);
         }), 0, 16));
         p.Children.Add(Note("For the desktop. The lock screen has its own size on the Lock page."));
+
+        // ----- sync -----
+        p.Children.Add(Caps("Sync"));
+        // The slider's middle is "on time"; its ends are a second earlier or later.
+        p.Children.Add(Panel(SliderRow("\uE916", "Lyrics sync", settings.LyricOffset / 2 + 0.5, "Earlier", "Later", v =>
+        {
+            settings.LyricOffset = Math.Round((v - 0.5) * 2, 2);
+            settings.Save();
+        }, v =>
+        {
+            double s = Math.Round((v - 0.5) * 2, 2);
+            return Math.Abs(s) < 0.005 ? "On time" : $"{Math.Abs(s):0.00} s {(s > 0 ? "later" : "earlier")}";
+        }), 0, 16));
+        p.Children.Add(Note("Lyrics a little early? Bluetooth headphones delay the sound — slide towards Later. For one song that's out, press Ctrl + Alt + [ (earlier) or Ctrl + Alt + ] (later) while it plays; it's remembered for that song."));
 
         // ----- text colour -----
         p.Children.Add(Caps("Text colour"));
@@ -1722,6 +1798,12 @@ public sealed class MainWindow : Window
 
     private async void PreviewFrame()
     {
+        try { await PreviewFrameAsync(); }
+        catch (Exception ex) { CrashLog.Write("Lyrics page: preview", ex); }
+    }
+
+    private async Task PreviewFrameAsync()
+    {
         var canvas = preview;
         if (canvas == null) return;
         double now = clock.Elapsed.TotalSeconds;
@@ -1749,12 +1831,12 @@ public sealed class MainWindow : Window
         canvas.Tick(now);
         if (real)
         {
-            var pos = np!.EstimatedPosition + TimeSpan.FromMilliseconds(150);
+            var pos = Media.LyricClock.Now(np!);
             int i = lyrics!.IndexAt(pos);
             if (i != previewIndex)
             {
                 previewIndex = i;
-                canvas.ShowLine(DesktopLyricsWindow.LineFor(np, lyrics, i), now);
+                canvas.ShowLine(DesktopLyricsWindow.LineFor(np!, lyrics, i), now);
             }
             canvas.UpdateLine(pos);
         }

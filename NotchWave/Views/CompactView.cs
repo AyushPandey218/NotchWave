@@ -39,6 +39,9 @@ internal sealed class CompactView : Grid
 
     public WaveBars Wave => wave;
 
+    /// <summary>The little friend in the middle (when no lyric line is there).</summary>
+    public NotchPet Pet { get; } = new();
+
     public CompactView(double width, double height)
     {
         Width = width;
@@ -111,6 +114,8 @@ internal sealed class CompactView : Grid
         SetColumn(right, 2);
         normalView.Children.Add(left);
         normalView.Children.Add(lyric);
+        SetColumn(Pet, 1);
+        normalView.Children.Add(Pet);
         normalView.Children.Add(right);
         Children.Add(normalView);
 
@@ -239,8 +244,10 @@ internal sealed class CompactView : Grid
         if (text == null)
         {
             lyric.Visibility = Visibility.Collapsed;
+            Pet.Opacity = 1; // the middle is free again
             return;
         }
+        Pet.Opacity = 0; // a lyric line takes the middle
         string shown = text.Length == 0 ? "♪" : text;
         if (lyric.Visibility == Visibility.Visible && lyric.Text == shown) return;
         lyric.Text = shown;

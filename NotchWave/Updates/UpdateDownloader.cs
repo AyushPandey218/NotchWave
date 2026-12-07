@@ -20,7 +20,7 @@ internal sealed class UpdateDownloader : IFileDownloader
     public async Task<byte[]> DownloadBytes(string url, IDictionary<string, string>? headers = null, double timeout = 30)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
-        request.Headers.UserAgent.ParseAdd("NotchWave-Updater/1.0");
+        request.Headers.UserAgent.ParseAdd(AppVersion.UserAgent);
         if (headers != null)
             foreach (var header in headers) request.Headers.TryAddWithoutValidation(header.Key, header.Value);
         using var response = await Metadata.SendAsync(request);

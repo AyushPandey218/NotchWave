@@ -109,6 +109,12 @@ public sealed class NowPlayingCard : Grid
     /// <summary>The song (and its art, in black and white when <paramref name="gray"/>).</summary>
     public async void SetSong(NowPlaying? np, bool gray = false)
     {
+        try { await SetSongAsync(np, gray); }
+        catch (Exception ex) { CrashLog.Write("album card: new song", ex); }
+    }
+
+    private async Task SetSongAsync(NowPlaying? np, bool gray)
+    {
         Visibility = np == null ? Visibility.Collapsed : Visibility.Visible;
         if (np == null) return;
         title.Text = np.Title;

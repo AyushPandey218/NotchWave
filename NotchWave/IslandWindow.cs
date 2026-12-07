@@ -31,7 +31,6 @@ public sealed class IslandWindow : Window
     private const double MaxExpandedH = 300; // the tallest tab: the window is sized for it
     private const double CompactLyricsW = 360;  // the notch widens to fit a lyric line
     private const double ExpandedLyricsH = 266; // the card grows to fit three lyric lines
-    private static readonly TimeSpan LyricLead = TimeSpan.FromMilliseconds(150); // show a line just before it's sung
     private const double Shoulder = 10; // the inward curves where the notch meets the top edge
     private const double AnimSeconds = 0.32;
     private const double Overshoot = 1.12; // room for the springy overshoot
@@ -117,6 +116,48 @@ public sealed class IslandWindow : Window
     private double wantCompact = CompactW, wantExpanded = ExpandedH;
 
     public NowPlaying? Playing => playing;
+
+    /// <summary>
+    /// What the desktop, the lock screen and the closed notch show: the song — unless it has
+    /// been paused for a while (<see cref="PauseRest"/>), when everything goes back to normal
+    /// (wallpaper, clock) until it plays again. <see cref="Playing"/> keeps the paused song,
+    /// so the open notch and the main window can still play it.
+    /// </summary>
+    public NowPlaying? Shown => pausedLong ? null : playing;
+
+    private static readonly TimeSpan PauseRest = TimeSpan.FromSeconds(7);
+    private DispatcherQueueTimer? pauseTimer;
+    private bool pausedLong;
+
+    /// <summary>Starts or stops the "paused for a while" countdown for the latest song state.</summary>
+    private void WatchPause(NowPlaying? np)
+    {
+        bool paused = np != null && !np.IsPlaying;
+        if (!paused)
+        {
+            pauseTimer?.Stop();
+            pausedLong = false;
+            return;
+        }
+        if (pausedLong) return;
+        if (pauseTimer == null)
+        {
+            pauseTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
+            pauseTimer.IsRepeating = false;
+            pauseTimer.Interval = PauseRest;
+            pauseTimer.Tick += (_, _) =>
+            {
+                if (playing == null || playing.IsPlaying) return;
+                pausedLong = true; // paused long enough: back to normal everywhere
+                compactView.SetMedia(Shown, cover);
+                compactView.Pet.SetMusic(Shown);
+                ShowLyricLine(force: true);
+                SongChanged?.Invoke(Shown, lyrics);
+                MediaUpdated?.Invoke();
+            };
+        }
+        if (!pauseTimer.IsRunning) pauseTimer.Start();
+    }
     public ImageSource? Cover => cover;
     public SyncedLyrics? Lyrics => lyrics;
     public WeatherNow? Weather { get; private set; }
@@ -375,6 +416,7 @@ public sealed class IslandWindow : Window
         followMouse = settings.NotchFollowsMouse;
         privacyDots = settings.PrivacyDots;
         deviceBattery = settings.DeviceBattery;
+        compactView.Pet.Enabled = settings.NotchPet;
         ShowPrivacy();
         hideInFullScreen = settings.HideInFullScreen;
         chosenDisplay = settings.NotchDisplayName;
@@ -424,6 +466,7 @@ public sealed class IslandWindow : Window
     private async void OnMedia(NowPlaying? np)
     {
         playing = np;
+        WatchPause(np);
 
         // Load the cover only when it actually changes.
         if (np == null || np.Art == null)
@@ -435,14 +478,24 @@ public sealed class IslandWindow : Window
         else if (np.ArtKey != coverKey)
         {
             coverKey = np.ArtKey;
-            var (image, accent) = await ArtLoader.LoadAsync(np.Art);
+            ImageSource? image = null;
+            Windows.UI.Color? accent = null;
+            try
+            {
+                (image, accent) = await ArtLoader.LoadAsync(np.Art);
+            }
+            catch (Exception ex)
+            {
+                CrashLog.Write("notch: album art", ex); // shown without a cover instead
+            }
             if (coverKey != np.ArtKey) return; // a newer song arrived while loading
             cover = image;
             Theme.Accent.Color = accent ?? Theme.AccentColor;
         }
 
-        compactView.SetMedia(playing, cover);
-        expandedView.SetMedia(playing, cover);
+        compactView.SetMedia(Shown, cover);
+        compactView.Pet.SetMusic(Shown);
+        expandedView.SetMedia(playing, cover); // the open notch keeps the paused song, to play it again
 
         string songKey = np == null ? "" : $"{np.Artist}\n{np.Title}";
         if (songKey != lyricsFor)
@@ -453,12 +506,18 @@ public sealed class IslandWindow : Window
             _ = LoadLyrics(np);
         }
         ShowLyricLine(force: true); // a seek or pause can move the line too
-        SongChanged?.Invoke(playing, lyrics);
+        SongChanged?.Invoke(Shown, lyrics);
 
         if (playing?.IsPlaying == true) frameTimer.Start();
         Awake.Keep(keepScreenOn && playing?.IsPlaying == true); // "Keep screen on" while music plays
         MediaUpdated?.Invoke();
     }
+
+    /// <summary>Looks the song's lyrics up again (after you've given it your own).</summary>
+    public void ReloadLyrics() => _ = LoadLyrics(playing);
+
+    /// <summary>Plays from <paramref name="at"/> (for listening to a song from its start).</summary>
+    public Task SeekTo(TimeSpan at) => playing == null ? Task.CompletedTask : media.Seek(at - playing.EstimatedPosition);
 
     private async Task LoadLyrics(NowPlaying? np)
     {
@@ -475,7 +534,7 @@ public sealed class IslandWindow : Window
             if (cancel.IsCancellationRequested || key != lyricsFor) return;
             lyrics = found;
             ShowLyricLine(force: true);
-            SongChanged?.Invoke(playing, lyrics);
+            SongChanged?.Invoke(Shown, lyrics);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -487,7 +546,7 @@ public sealed class IslandWindow : Window
     /// <summary>Puts the right lyric line on screen, and sizes the notch for it.</summary>
     private void ShowLyricLine(bool force = false)
     {
-        var np = playing;
+        var np = Shown; // no lyrics once paused for a while
         bool show = lyricsEnabled && lyrics != null && np != null && np.HasTimeline;
         if (!show)
         {
@@ -498,7 +557,7 @@ public sealed class IslandWindow : Window
             return;
         }
 
-        int i = lyrics!.IndexAt(np!.EstimatedPosition + LyricLead);
+        int i = lyrics!.IndexAt(LyricClock.Now(np!));
         if (i == lyricIndex && !force) return;
         lyricIndex = i;
         compactView.SetLyric(lyrics.LineAt(i));
@@ -521,7 +580,7 @@ public sealed class IslandWindow : Window
         {
             ExpandedView.Tab.Controls => ControlsH,
             ExpandedView.Tab.Calendar => CalendarH,
-            ExpandedView.Tab.Privacy or ExpandedView.Tab.Devices => ListTabH,
+            ExpandedView.Tab.Privacy or ExpandedView.Tab.Devices or ExpandedView.Tab.System => ListTabH,
             _ => wantExpanded,
         };
         if (compact == compactWTarget && expanded == expandedHTarget) return;
@@ -613,6 +672,8 @@ public sealed class IslandWindow : Window
         {
             app.MoveAndResize(rect);
             placed = rect;
+            compactView.Pet.ScreenCenterX = rect.X + rect.Width / 2.0; // so its eyes can follow the mouse
+            compactView.Pet.ScreenTop = rect.Y;
         }
 
         // 2. Cut the notch shape out of it.

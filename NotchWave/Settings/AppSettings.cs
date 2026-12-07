@@ -16,7 +16,7 @@ public sealed class AppSettings
     public bool Lyrics { get; set; } = true;
     public bool DesktopLyrics { get; set; } = true;          // the album (or lyrics) on the desktop, on/off
     public Desktop.DesktopStyle DesktopStyle { get; set; } = Desktop.DesktopStyle.Lyrics;
-    public Desktop.LyricStyle LyricStyle { get; set; } = Desktop.LyricStyle.Poster;
+    public Desktop.LyricStyle LyricStyle { get; set; } = Desktop.LyricStyle.Lines;
     public Desktop.LyricBackground LyricBackground { get; set; } = Desktop.LyricBackground.Cover;
     public string LyricColor { get; set; } = "album"; // "album" or a hex colour like "FF6EC7"
     public double LyricScatter { get; set; } = DefaultScatter;
@@ -27,6 +27,8 @@ public sealed class AppSettings
     public double LockLyricSize { get; set; } = 0.5;     // lock-screen lyrics: 0 small … 1 big
     public bool LockBlackWhite { get; set; } = true;     // the lock screen in black and white
     public bool LyricsOnLock { get; set; }
+    public double LyricOffset { get; set; }             // Lyrics sync: seconds later (+) or earlier (−), every song
+    public Dictionary<string, double> SongLyricOffsets { get; set; } = new(); // per-song fixes (Ctrl+Alt+[ / ])
     public bool KeepScreenOn { get; set; }
 
     public const double DefaultScatter = 0.35, DefaultTilt = 0.2;
@@ -56,6 +58,7 @@ public sealed class AppSettings
     public string DesktopDisplayName { get; set; } = "";
     public bool PrivacyDots { get; set; } = true;          // camera / mic in use: dots in the notch
     public bool DeviceBattery { get; set; } = true;        // earbuds / controller battery when they connect
+    public bool NotchPet { get; set; } = true;             // the little friend in the closed notch
     public bool DesktopOtherScreens { get; set; } = true;    // other monitors: the album and the song's progress
     public double DesktopCardSize { get; set; } = 0.5;       // …how big, on the desktop (0 small … 1 big)
     public double LockCardSize { get; set; } = 0.5;          // …and under NotchWave Lock
@@ -135,11 +138,11 @@ public sealed class AppSettings
         string? style = o["LyricStyle"]?.GetValue<string>();
         string? kept = style switch
         {
-            "FlyIn" or "Cascade" => "Slide",
             "Drop" => "Bounce",
-            "Zoom" => "Elastic",
-            "Spotlight" => "Lines",
-            "Rise" => "Breath",
+            // Removed styles (0.1.12 dropped Poster, Wave, Breath, Reveal, Slide, Swing, Orbit,
+            // Elastic, Ripple and Converge; older ones before that) move to Lines.
+            "FlyIn" or "Cascade" or "Zoom" or "Spotlight" or "Rise" or "Poster" or "Wave" or "Breath" or "Reveal"
+                or "Slide" or "Swing" or "Orbit" or "Elastic" or "Ripple" or "Converge" or "Shatter" or "Melt" or "Ink" => "Lines",
             _ => null,
         };
         if (kept != null) o["LyricStyle"] = kept;
@@ -158,6 +161,20 @@ public sealed class AppSettings
         o.Remove("LockBackground");
         o.Remove("LockLyricBackground");
         return o.ToJsonString();
+    }
+
+    /// <summary>Writes the file without the Changed event (nothing on screen needs redoing).</summary>
+    public void SaveQuietly()
+    {
+        try
+        {
+            Directory.CreateDirectory(Folder);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json));
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"settings: couldn't save: {ex.Message}");
+        }
     }
 
     public void Save()

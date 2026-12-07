@@ -32,6 +32,15 @@ public static class Program
             return 0;
         }
 
+        // Whatever still gets through is written down before NotchWave closes.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            CrashLog.Write("background", e.ExceptionObject as Exception, fatal: e.IsTerminating);
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            CrashLog.Write("background task", e.Exception);
+            e.SetObserved();
+        };
+
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(p =>
         {

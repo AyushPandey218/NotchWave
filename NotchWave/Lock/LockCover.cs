@@ -86,7 +86,7 @@ internal sealed class LockCover : Window
         frame.Tick += () =>
         {
             backdrop.Tick(clock.Elapsed.TotalSeconds);
-            card.Tick(island.Playing);
+            card.Tick(island.Shown);
         };
         Closed += (_, _) =>
         {
@@ -115,6 +115,6 @@ internal sealed class LockCover : Window
         backdrop.Refresh();
         card.Size = settings.LockCardSize;
         card.SetInk(backdrop.Light);
-        card.SetSong(island.Playing, settings.LockBlackWhite);
+        card.SetSong(island.Shown, settings.LockBlackWhite);
     }
 }
