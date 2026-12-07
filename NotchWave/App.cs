@@ -74,6 +74,7 @@ public sealed class App : Application, IXamlMetadataProvider
         Motion.Set(settings.Effects); // before anything starts drawing
         ApplySync();
         Calendar = new global::NotchWave.Calendar.CalendarService(DispatcherQueue.GetForCurrentThread());
+        Tools.AlarmTool.Shared.Attach(settings); // saved alarms start counting down
         island = new IslandWindow();
         island.Apply(settings);
 
@@ -113,6 +114,7 @@ public sealed class App : Application, IXamlMetadataProvider
         tray.Menu.Add(("Stopwatch", clockTool.StartStopwatch));
         tray.Menu.Add(("Pause / resume timer", clockTool.PauseResume));
         tray.Menu.Add(("Stop timer", clockTool.Stop));
+        tray.Menu.Add(("Alarms…", () => OpenMain("Notch")));
         tray.Menu.Add(("Check for updates", () => OpenMain("General")));
         tray.Menu.Add(("Quit NotchWave", Quit));
 
@@ -312,6 +314,9 @@ public sealed class App : Application, IXamlMetadataProvider
     }
 
     private void OpenMain() => OpenMain(null);
+
+    /// <summary>Opens the main window (the notch's "open NotchWave" button).</summary>
+    public void ShowMain(string? page) => OpenMain(page);
 
     /// <summary>Opens the main window, optionally on a page ("Sound", say).</summary>
     private void OpenMain(string? page)

@@ -28,9 +28,9 @@ public static partial class LyricsService
         return client;
     }
 
-    public static async Task<SyncedLyrics?> FindAsync(string artist, string title, TimeSpan duration, string appId, CancellationToken cancel)
+    public static async Task<SyncedLyrics?> FindAsync(string artist, string title, TimeSpan duration, bool video, CancellationToken cancel)
     {
-        (artist, title) = Clean(artist, title, IsBrowser(appId));
+        (artist, title) = Clean(artist, title, video);
         if (title.Length == 0) return null;
 
         string cacheFile = Path.Combine(CacheDir, Key(artist, title) + ".lrc");
@@ -122,6 +122,14 @@ public static partial class LyricsService
     [GeneratedRegex(@"\s*[|｜].*$")]
     private static partial Regex AfterBar();
 
+    // Squared-off extras some channels add: 【MV】, 「Official」.
+    [GeneratedRegex(@"\s*[【「『][^】」』]*[】」』]")]
+    private static partial Regex Brackets();
+
+    // "Song - Remastered 2011", "Song - Live at Wembley", "Song - Radio Edit" (music sites and apps).
+    [GeneratedRegex(@"\s+[-–—]\s+(\d{4}\s+)?(remaster(ed)?|live|radio edit|single version|album version|mono|stereo|acoustic|edit|version|from\s).*$", RegexOptions.IgnoreCase)]
+    private static partial Regex VersionTail();
+
     [GeneratedRegex(@"\s*\b(ft\.?|feat\.?)\s.*$", RegexOptions.IgnoreCase)]
     private static partial Regex Featuring();
 
@@ -133,7 +141,16 @@ public static partial class LyricsService
     {
         artist = artist.Trim();
         title = Noise().Replace(title, "");
+        title = Brackets().Replace(title, "");
         title = AfterBar().Replace(title, "").Trim();
+        // YouTube Music and others sometimes send "Artist • Album" or "Artist · 2019" as the artist.
+        foreach (string sep in new[] { " • ", " · " })
+        {
+            int cut = artist.IndexOf(sep, StringComparison.Ordinal);
+            if (cut > 0) artist = artist[..cut];
+        }
+        // Videos also use – and — between the artist and the song.
+        if (fromBrowser) title = title.Replace(" – ", " - ").Replace(" — ", " - ");
 
         if (artist.EndsWith(" - Topic", StringComparison.OrdinalIgnoreCase)) artist = artist[..^8];
         if (artist.EndsWith("VEVO", StringComparison.OrdinalIgnoreCase)) artist = artist[..^4];
@@ -147,16 +164,16 @@ public static partial class LyricsService
         }
         else if (dash > 0)
         {
-            // Music apps use " - " for versions: "Song - Remastered 2011", "Song - Live".
-            title = title[..dash].Trim();
+            // Music apps and sites use " - " for versions: "Song - Remastered 2011", "Song - Live".
+            // Only a known version word is cut, so a song really called "Love - Me" survives.
+            string trimmed = VersionTail().Replace(title, "").Trim();
+            title = trimmed.Length > 0 ? trimmed : title[..dash].Trim();
         }
 
         title = Featuring().Replace(title, "").Trim().Trim('"', '\'', '“', '”');
         artist = Featuring().Replace(artist, "").Trim();
         return (artist, title);
     }
-
-    private static bool IsBrowser(string appId) => Media.MediaWatcher.IsBrowser(appId);
 
     private static string Key(string artist, string title)
     {

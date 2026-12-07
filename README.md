@@ -35,7 +35,7 @@
   <tr>
     <td width="33%" valign="top" align="center">
       <h3>🎧 Hear it</h3>
-      Spotify, any media app, or a video in your browser — the notch knows what's on.
+      Spotify, any media app, or music and videos in your browser — Spotify Web, YouTube Music, YouTube — the notch knows what's on.
     </td>
     <td width="33%" valign="top" align="center">
       <h3>🎤 Read it</h3>
@@ -56,17 +56,17 @@
   <tr>
     <td width="50%" valign="top">
       <h3>🏝️ The notch</h3>
-      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into six tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Privacy</b> (which apps use your camera and mic), <b>Devices</b> (the battery of everything connected) and <b>System</b> (CPU, GPU, memory and network, with a minute of history). A <b>notch pet</b> lives in the middle: it hops to the beat, follows your mouse and naps when the music stops. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus.
+      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into nine tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Clock</b> (timers, the stopwatch and alarms), <b>Apps</b> (your pinned apps, folders and websites), <b>Pet</b>, <b>Privacy</b> (which apps use your camera and mic), <b>Devices</b> (the battery of everything connected) and <b>System</b> (CPU, GPU, memory and network, with a minute of history), plus a button that opens NotchWave. During a full-screen game, <b>game mode</b> shrinks it to GPU, CPU and memory use and the time, or hides it. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus.
     </td>
     <td width="50%" valign="top">
       <h3>⚡ Moments</h3>
-      Volume, brightness and charging changes slide in and out of the notch. Green and orange dots report camera and microphone activity. Microphone activity comes from live Windows capture sessions; camera activity uses Windows usage records checked against running apps, so stale records from exited apps are ignored. Some protected apps and drivers may not expose activity. Earbuds or a controller show their battery as they connect. So do your timer, your stopwatch, and calendar reminders like <i>"Lecture in 10 min"</i> from any Google or Outlook iCal link.
+      Volume, brightness and charging changes slide in and out of the notch. Green and orange dots report camera and microphone activity. Microphone activity comes from live Windows capture sessions; camera activity uses Windows usage records checked against running apps, so stale records from exited apps are ignored. Some protected apps and drivers may not expose activity. Earbuds or a controller show their battery as they connect. So do your timer, your stopwatch, your alarms, and calendar reminders like <i>"Lecture in 10 min"</i> from any Google or Outlook iCal link.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>20 styles</b>, from 3D chrome to a spinning globe, each with its own typeface. Hindi included. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>20 styles</b>, from 3D chrome to a spinning globe, each with its own typeface. Hindi included. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -81,6 +81,16 @@
     <td valign="top">
       <h3>🔊 Sound & weather</h3>
       Switch output devices and set master and per-app volume with live meters. The weather finds your city on its own, through Windows location or your connection.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <h3>🐾 A pet that's yours</h3>
+      A little 3D friend in the notch, in the album's colour or one you pick, with a name and something to wear: headphones, sunglasses, a party hat, a crown or a bow. It hops to the beat, follows your mouse, nods along when you type, celebrates when a timer ends, wakes up for alarms, asks you to take a break after 50 minutes, and naps when it's quiet. In its own <b>Pet</b> tab you can pat it, feed it, dance and put it to bed.
+    </td>
+    <td valign="top">
+      <h3>⏱️ Clock & quick launch</h3>
+      Start a timer or the stopwatch and set <b>alarms</b> right from the notch; an alarm rings once with a chime and survives a restart. Pin up to eight apps, folders and websites (each with its own icon) in the <b>Apps</b> tab and open them with a click.
     </td>
   </tr>
   <tr>
@@ -153,7 +163,8 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 |---|---|
 | Hover the notch | Open it |
 | Left-click the tray icon | Open NotchWave |
-| Right-click the tray icon | Lock · timer · stopwatch · hide the notch · check for updates · quit |
+| Right-click the tray icon | Lock · timer · stopwatch · alarms · hide the notch · check for updates · quit |
+| Scroll over the open notch | Next or previous tab |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> | NotchWave Lock |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> | This song's lyrics 0.1 s earlier / later (remembered) |
 | On the lock screen: <kbd>Space</kbd> or a click | Switch between the clock and the lyrics |
@@ -168,6 +179,8 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | Motion | Composition animations, masks and 3D projection, on a frame loop in step with the display |
 | 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome style, the silk Cover and the Aura glow, drawn into XAML |
 | Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing, and a local cache |
+| Album art | The player's own, or Apple's public iTunes search when a browser sends none (artist and song only); website icons from the site itself |
+| Game mode | Windows' full-screen state and the per-app "GPU Engine" counters Task Manager uses |
 | Weather | [Open-Meteo](https://open-meteo.com), with MET Norway as a backup |
 | Installer & updates | [Velopack](https://velopack.io), with a custom splash and GitHub Releases |
 | Release | GitHub Actions builds, packs and publishes on every version tag |
@@ -189,18 +202,18 @@ Needs the .NET 8 SDK on Windows 10 1809+ or Windows 11.
 | Folder | What's in it |
 |---|---|
 | `App.cs`, `Program.cs` | Start-up, single instance, tray, hotkeys, timers, lock |
-| `IslandWindow.cs`, `Views/` | The notch: shape, compact and expanded views, its tabs and the notch pet |
+| `IslandWindow.cs`, `Views/` | The notch: shape, compact and expanded views, its tabs (`ClockView`, `LauncherView`, `PetView`, `SystemView`…) and the notch pet (`NotchPet`) |
 | `Main/MainWindow.cs` | The main window: dock, home page and every settings page |
 | `Desktop/` | Desktop layer (`DesktopLyricsWindow`, `WallpaperHost`), album scenes, the lyric canvas, every lyric style (one `…Scene` file each; `Chrome3D` is the 3D renderer), and the backgrounds (`SilkLayer`, `AuraLayer`, `WaterLayer`) |
 | `Lock/` | NotchWave Lock, other-screen covers, sounds |
-| `Media/` | Now playing, the lyric clock (`LyricClock`), cover colours, blur and black and white |
+| `Media/` | Now playing, the lyric clock (`LyricClock`), album art found online (`ArtLookup`), cover colours, blur and black and white |
 | `Lyrics/` | LRC parsing, lrclib lookup and cache |
 | `Audio/`, `Moments/` | Volume and devices; volume, brightness and charging moments |
 | `Weather/` | Open-Meteo (MET Norway as backup), location finding |
-| `Tools/`, `Calendar/` | Timer and stopwatch; calendar link reading and reminders |
+| `Tools/`, `Calendar/` | Timer, stopwatch and alarms; calendar link reading and reminders |
 | `Updates/` | In-app updates, shortcuts and uninstall registration (Velopack) |
 | `installer/`, `.github/workflows/release.yml` | Installer icon and splash; the release build |
-| `Native/` | Win32 calls, displays, full-screen and idle detection, keep-awake, system stats, `RenderLoop`, `Motion` (the Effects setting) |
+| `Native/` | Win32 calls, displays, full-screen, game (`GameWatch`) and idle detection, keep-awake, system stats, `RenderLoop`, `Motion` (the Effects setting) |
 | `Settings/` | Settings, saved in `%LOCALAPPDATA%\NotchWave\settings.json` (older files are upgraded as they load) |
 </details>
 

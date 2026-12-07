@@ -13,16 +13,19 @@ namespace NotchWave.Views;
 ///     progress, playback buttons and lyrics;
 ///   • Controls: volume, brightness, Wi-Fi, Bluetooth, microphone, output;
 ///   • Calendar: a month view with your events;
+///   • Clock: a timer, the stopwatch and alarms, set right here;
+///   • Apps: your pinned apps, folders and websites, a click away;
+///   • Pet: your pet, big, to pat, feed, dance with or put down for a nap (only while the pet is on);
 ///   • Privacy: which apps use the camera and microphone, now and lately;
 ///   • Devices: the battery of everything connected;
 ///   • System: CPU, GPU, memory and network, with a minute of history.
 /// While the camera or mic is in use, a small pill at the right of the tab strip
-/// names the app; clicking it opens Privacy.
+/// names the app; clicking it opens Privacy. The button at the far right opens NotchWave.
 /// </summary>
 internal sealed class ExpandedView : Grid
 {
     public const double TabBarH = 30;
-    public enum Tab { Music, Controls, Calendar, Privacy, Devices, System }
+    public enum Tab { Music, Controls, Calendar, Clock, Apps, Pet, Privacy, Devices, System }
 
     private readonly (Border Pill, FontIcon Icon)[] tabs;
     private readonly ControlsView controls;
@@ -30,6 +33,10 @@ internal sealed class ExpandedView : Grid
     private readonly PrivacyView privacyView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
     private readonly DevicesView devicesView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
     private readonly SystemView systemView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    private readonly ClockView clockView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    private readonly LauncherView launcherView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    private readonly PetView petView = new() { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
+    private bool petOn = true;
     private readonly Border inUsePill;
     private readonly Microsoft.UI.Xaml.Shapes.Ellipse inUseDot;
     private readonly TextBlock inUseText;
@@ -37,6 +44,9 @@ internal sealed class ExpandedView : Grid
 
     /// <summary>The tab changed (the notch resizes for it).</summary>
     public event Action<Tab>? TabChanged;
+
+    /// <summary>The "open NotchWave" button was clicked.</summary>
+    public event Action? OpenAppRequested;
 
     // --- clock card ---
     private readonly Grid clockCard;
@@ -229,19 +239,22 @@ internal sealed class ExpandedView : Grid
         calendar = new CalendarView(calendarService) { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed };
         Children.Add(controls);
         Children.Add(calendar);
+        Children.Add(clockView);
+        Children.Add(launcherView);
+        Children.Add(petView);
         Children.Add(privacyView);
         Children.Add(devicesView);
         Children.Add(systemView);
 
         // ----- the tab strip (in the top padding) -----
-        var strip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
-        tabs = new[] { ("\uE8D6", Tab.Music), ("\uE9E9", Tab.Controls), ("\uE787", Tab.Calendar), ("\uE714", Tab.Privacy), ("\uE83F", Tab.Devices), ("\uE9D9", Tab.System) }
+        var strip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        tabs = new[] { ("\uE8D6", Tab.Music), ("\uE9E9", Tab.Controls), ("\uE787", Tab.Calendar), ("\uE916", Tab.Clock), ("\uE71D", Tab.Apps), ("\uE76E", Tab.Pet), ("\uE714", Tab.Privacy), ("\uE83F", Tab.Devices), ("\uE9D9", Tab.System) }
             .Select(t => TabPill(t.Item1, t.Item2))
             .ToArray();
         foreach (var t in tabs) strip.Children.Add(t.Pill);
         // Camera / mic in use: "● Zoom" at the right of the strip (green camera, orange mic).
         inUseDot = new Microsoft.UI.Xaml.Shapes.Ellipse { Width = 7, Height = 7, VerticalAlignment = VerticalAlignment.Center };
-        inUseText = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.White, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 120, TextTrimming = TextTrimming.CharacterEllipsis };
+        inUseText = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Theme.White, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 70, TextTrimming = TextTrimming.CharacterEllipsis };
         var inUseRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         inUseRow.Children.Add(inUseDot);
         inUseRow.Children.Add(inUseText);
@@ -261,10 +274,31 @@ internal sealed class ExpandedView : Grid
             e.Handled = true;
             Show(Tab.Privacy);
         };
+        // Open NotchWave (the main window), at the far right of the strip.
+        var openApp = new Border
+        {
+            Width = 30,
+            Height = 24,
+            CornerRadius = new CornerRadius(12),
+            Background = Theme.Clear,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new FontIcon { Glyph = "\uE8A7", FontFamily = Theme.Icons, FontSize = 12, Foreground = Theme.Faint },
+        };
+        ToolTipService.SetToolTip(openApp, "Open NotchWave");
+        openApp.PointerEntered += (_, _) => { openApp.Background = Theme.Hover; ((FontIcon)openApp.Child).Foreground = Theme.White; };
+        openApp.PointerExited += (_, _) => { openApp.Background = Theme.Clear; ((FontIcon)openApp.Child).Foreground = Theme.Faint; };
+        openApp.Tapped += (_, e) =>
+        {
+            e.Handled = true;
+            OpenAppRequested?.Invoke();
+        };
+        inUsePill.Margin = new Thickness(0, 0, 34, 0);
         var dots = inUsePill;
         var bar = new Grid { Height = 26, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(-6, -TabBarH - 2, -6, 0) };
         bar.Children.Add(strip);
         bar.Children.Add(dots);
+        bar.Children.Add(openApp);
         Children.Add(bar);
         PaintTabs();
 
@@ -273,7 +307,9 @@ internal sealed class ExpandedView : Grid
         {
             if (e.Handled) return;
             int delta = e.GetCurrentPoint(this).Properties.MouseWheelDelta;
-            int next = Math.Clamp((int)Current + (delta < 0 ? 1 : -1), 0, tabs.Length - 1);
+            int step = delta < 0 ? 1 : -1;
+            int next = Math.Clamp((int)Current + step, 0, tabs.Length - 1);
+            if ((Tab)next == Tab.Pet && !petOn) next = Math.Clamp(next + step, 0, tabs.Length - 1); // its tab is hidden
             Show((Tab)next);
             e.Handled = true;
         };
@@ -291,6 +327,10 @@ internal sealed class ExpandedView : Grid
         lyricsPanel.IsHitTestVisible = music;
         controls.Visibility = tab == Tab.Controls ? Visibility.Visible : Visibility.Collapsed;
         calendar.Visibility = tab == Tab.Calendar ? Visibility.Visible : Visibility.Collapsed;
+        clockView.Visibility = tab == Tab.Clock ? Visibility.Visible : Visibility.Collapsed;
+        launcherView.Visibility = tab == Tab.Apps ? Visibility.Visible : Visibility.Collapsed;
+        petView.Visibility = tab == Tab.Pet ? Visibility.Visible : Visibility.Collapsed;
+        petView.Active(tab == Tab.Pet);
         privacyView.Visibility = tab == Tab.Privacy ? Visibility.Visible : Visibility.Collapsed;
         devicesView.Visibility = tab == Tab.Devices ? Visibility.Visible : Visibility.Collapsed;
         systemView.Visibility = tab == Tab.System ? Visibility.Visible : Visibility.Collapsed;
@@ -302,12 +342,27 @@ internal sealed class ExpandedView : Grid
     /// <summary>The notch opened: the open tab reads its values again.</summary>
     public void Opened() => RefreshTab();
 
+    /// <summary>What's pinned in the Apps tab (the Quick launcher setting).</summary>
+    public void SetLauncher(IEnumerable<string> pinned) => launcherView.SetItems(pinned);
+
+    /// <summary>The Notch pet settings: off hides the Pet tab; its name, colour and outfit.</summary>
+    public void SetPet(bool on, string name, string color, PetAccessory accessory)
+    {
+        petOn = on;
+        tabs[(int)Tab.Pet].Pill.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (!on && Current == Tab.Pet) Show(Tab.Music);
+        petView.SetName(name);
+        petView.Pet.Dress(color, accessory);
+    }
+
     private void RefreshTab()
     {
         switch (Current)
         {
             case Tab.Controls: controls.Refresh(); break;
             case Tab.Calendar: calendar.Refresh(); break;
+            case Tab.Clock: clockView.Refresh(); break;
+            case Tab.Pet: petView.Refresh(); break;
             case Tab.Privacy: privacyView.Refresh(); break;
             case Tab.Devices: devicesView.Refresh(); break;
             case Tab.System: systemView.Refresh(); break;
@@ -334,7 +389,7 @@ internal sealed class ExpandedView : Grid
         var icon = new FontIcon { Glyph = glyph, FontFamily = Theme.Icons, FontSize = 13 };
         var pill = new Border
         {
-            Width = 40,
+            Width = 32,
             Height = 24,
             CornerRadius = new CornerRadius(12),
             Child = icon,
@@ -420,6 +475,7 @@ internal sealed class ExpandedView : Grid
     public void SetMedia(NowPlaying? np, ImageSource? cover)
     {
         current = np;
+        petView.Pet.SetMusic(np); // the big pet dances to it too
         bool music = Current == Tab.Music;
         clockCard.Visibility = music && np == null ? Visibility.Visible : Visibility.Collapsed;
         mediaCard.Visibility = music && np != null ? Visibility.Visible : Visibility.Collapsed;
@@ -434,13 +490,13 @@ internal sealed class ExpandedView : Grid
         ShowPlaying(np.IsPlaying);
         UpdateProgress();
 
-        // A browser video gets "back 15 s / on 15 s" instead of previous/next.
+        // A browser video gets "back 15 s / on 15 s" instead of previous/next (music sites keep them).
         foreach (var (g, glyph, text) in new[] { (prevGlyph, Theme.GlyphPrevious, "−15"), (nextGlyph, Theme.GlyphNext, "+15") })
         {
-            g.Text = np.IsBrowser ? text : glyph;
-            g.FontFamily = np.IsBrowser ? new FontFamily("Segoe UI Variable Text, Segoe UI") : Theme.Icons;
-            g.FontSize = np.IsBrowser ? 12 : 14;
-            g.FontWeight = np.IsBrowser ? FontWeights.SemiBold : FontWeights.Normal;
+            g.Text = np.IsVideo ? text : glyph;
+            g.FontFamily = np.IsVideo ? new FontFamily("Segoe UI Variable Text, Segoe UI") : Theme.Icons;
+            g.FontSize = np.IsVideo ? 12 : 14;
+            g.FontWeight = np.IsVideo ? FontWeights.SemiBold : FontWeights.Normal;
         }
     }
 

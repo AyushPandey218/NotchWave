@@ -28,6 +28,11 @@ public sealed class IslandWindow : Window
     // The open card's heights include the tab strip at its top (ExpandedView.TabBarH).
     private const double ExpandedW = 420, ExpandedH = 180, ExpandedRadius = 32;
     private const double ControlsH = 212, CalendarH = 300, ListTabH = 256; // Privacy / Devices: up to five rows
+    private const double ClockH = 208; // timer, alarm, the alarms set, and what's running
+    private const double SystemH = 276; // the title and the 2 × 2 tiles, with room to breathe at the bottom
+    private const double AppsH = 248;   // the title and two rows of four tiles
+    private const double PetH = 226;    // the big pet and its things to do
+    private const double GameW = 300;   // game mode's strip: GPU · CPU · RAM · time
     private const double MaxExpandedH = 300; // the tallest tab: the window is sized for it
     private const double CompactLyricsW = 360;  // the notch widens to fit a lyric line
     private const double ExpandedLyricsH = 266; // the card grows to fit three lyric lines
@@ -47,6 +52,12 @@ public sealed class IslandWindow : Window
     private readonly CompactView compactView;
     private readonly ExpandedView expandedView;
     private readonly MediaWatcher media;
+    private string petName = ""; // for the pet's notes
+    private readonly Native.GameWatch gameWatch = new();
+    private readonly Native.SystemStats gameStats = new();
+    private Native.GameMode gameMode = Native.GameMode.Stats;
+    private bool gameNow;
+    private int gameTicks;
 
     private double progress;     // 0 = compact, 1 = expanded
     private double target;
@@ -167,8 +178,8 @@ public sealed class IslandWindow : Window
     public Task Previous() => media.Previous();
 
     // A browser video skips 15 s instead of changing track.
-    private void Back() => _ = playing?.IsBrowser == true ? media.Seek(TimeSpan.FromSeconds(-15)) : media.Previous();
-    private void Forward() => _ = playing?.IsBrowser == true ? media.Seek(TimeSpan.FromSeconds(15)) : media.Next();
+    private void Back() => _ = playing?.IsVideo == true ? media.Seek(TimeSpan.FromSeconds(-15)) : media.Previous();
+    private void Forward() => _ = playing?.IsVideo == true ? media.Seek(TimeSpan.FromSeconds(15)) : media.Next();
 
     public IslandWindow()
     {
@@ -186,6 +197,7 @@ public sealed class IslandWindow : Window
             next: Forward,
             calendarService: (Application.Current as App)?.Calendar);
         expandedView.TabChanged += _ => ApplySizes();
+        expandedView.OpenAppRequested += () => (Application.Current as App)?.ShowMain(null);
         expandedView.Opacity = 0;
 
         // The stage holds the views and is scaled for the Small/Normal/Large setting,
@@ -280,7 +292,30 @@ public sealed class IslandWindow : Window
         {
             Lock.LockSounds.Play("unlock");
             ShowNote("\uE823", "Time's up", TimeSpan.FromSeconds(8));
+            compactView.Pet.Celebrate();
         };
+
+        // An alarm: three chimes and a note that stays for half a minute.
+        int chimes = 0;
+        var chimeTimer = queue.CreateTimer();
+        chimeTimer.Interval = TimeSpan.FromSeconds(1.6);
+        chimeTimer.Tick += (_, _) =>
+        {
+            Lock.LockSounds.Play("unlock");
+            if (++chimes >= 3) chimeTimer.Stop();
+        };
+        Tools.AlarmTool.Shared.Ringing += at =>
+        {
+            ShowNote("\uEA8F", "Alarm · " + Tools.AlarmTool.Format(at), TimeSpan.FromSeconds(30));
+            Lock.LockSounds.Play("unlock");
+            chimes = 1;
+            chimeTimer.Start();
+            compactView.Pet.Ring(5);
+        };
+
+        // Fifty minutes without a break: the pet stretches, and says so.
+        compactView.Pet.BreakDue += () =>
+            ShowNote("\uE76E", (petName.Length > 0 ? petName : "Your pet") + " says: time for a stretch", TimeSpan.FromSeconds(8));
 
         // Camera and microphone in use: dots in the notch, and a note naming the app.
         privacy = new Native.PrivacyWatch(queue);
@@ -351,7 +386,7 @@ public sealed class IslandWindow : Window
     /// <summary>Shown when switched on, unless a full-screen app is in the way.</summary>
     private void UpdateVisibility()
     {
-        bool want = enabled && !(hideInFullScreen && fullScreenNow);
+        bool want = enabled && !fullScreenNow; // fullScreenNow already weighs the settings and game mode
         if (want && !app.IsVisible) ShowIsland();
         else if (!want && app.IsVisible) HideIsland();
     }
@@ -371,7 +406,19 @@ public sealed class IslandWindow : Window
             }
         }
 
-        bool full = hideInFullScreen && FullScreen.IsActiveOn(hwnd);
+        // Full screen: a game (shown as game mode's strip, or hidden), or a video (hidden if asked).
+        bool covering = FullScreen.IsActiveOn(hwnd, out uint coveringPid);
+        bool game = covering && gameMode != Native.GameMode.Off && gameWatch.IsGame(coveringPid);
+        if (!covering) gameWatch.IsGame(0);
+        bool full = covering && (game ? gameMode == Native.GameMode.Hide : hideInFullScreen);
+        if (game != gameNow)
+        {
+            gameNow = game;
+            gameTicks = 0;
+            if (!game) compactView.SetGame(null);
+            ApplySizes();
+        }
+        if (gameNow && gameMode == Native.GameMode.Stats && gameTicks++ % 2 == 0) UpdateGameHud(); // once a second
         if (full != fullScreenNow)
         {
             fullScreenNow = full;
@@ -381,6 +428,15 @@ public sealed class IslandWindow : Window
         // monitor changes. Reassert without activating or unhiding a hidden notch.
         if (app.IsVisible)
             SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
+
+    /// <summary>Game mode's numbers: GPU, CPU and memory use, and the time.</summary>
+    private void UpdateGameHud()
+    {
+        gameStats.Sample();
+        static string Pct(double v) => double.IsNaN(v) ? "–" : $"{v:0}%";
+        double ram = gameStats.MemoryTotal > 0 ? gameStats.MemoryUsed / gameStats.MemoryTotal * 100 : double.NaN;
+        compactView.SetGame(new GameHud(Pct(gameStats.GpuNow), Pct(gameStats.CpuNow), Pct(ram), DateTime.Now.ToString("h:mm", CultureInfo.InvariantCulture)));
     }
 
     /// <summary>A short note in the notch ("Time's up", a calendar reminder) for a few seconds.</summary>
@@ -412,11 +468,18 @@ public sealed class IslandWindow : Window
         keepScreenOn = settings.KeepScreenOn;
         Awake.Keep(keepScreenOn && playing?.IsPlaying == true);
         media.IncludeBrowsers = settings.BrowserVideos;
+        media.LookUpArt = settings.OnlineArt;
         moments.Configure(settings.VolumeMoments, settings.ChargingMoments);
         followMouse = settings.NotchFollowsMouse;
         privacyDots = settings.PrivacyDots;
         deviceBattery = settings.DeviceBattery;
         compactView.Pet.Enabled = settings.NotchPet;
+        compactView.Pet.Dress(settings.PetColor, settings.PetAccessory);
+        compactView.Pet.BreakReminders = settings.PetBreaks;
+        petName = settings.PetName;
+        gameMode = settings.GameMode;
+        expandedView.SetLauncher(settings.Launcher);
+        expandedView.SetPet(settings.NotchPet, settings.PetName, settings.PetColor, settings.PetAccessory);
         ShowPrivacy();
         hideInFullScreen = settings.HideInFullScreen;
         chosenDisplay = settings.NotchDisplayName;
@@ -528,7 +591,7 @@ public sealed class IslandWindow : Window
         string key = lyricsFor;
         try
         {
-            var found = await LyricsService.FindAsync(np.Artist, np.Title, np.Duration, np.AppId, cancel.Token);
+            var found = await LyricsService.FindAsync(np.Artist, np.Title, np.Duration, np.IsVideo, cancel.Token);
             if (cancel.IsCancellationRequested || key != lyricsFor) return;
             lyrics = found;
             ShowLyricLine(force: true);
@@ -574,11 +637,16 @@ public sealed class IslandWindow : Window
     private void ApplySizes()
     {
         double compact = noteShown ? Math.Max(wantCompact, NoteW) : momentShown ? Math.Max(wantCompact, MomentW) : wantCompact;
+        if (gameNow && !noteShown && !momentShown) compact = Math.Max(compact, GameW);
         double expanded = expandedView.Current switch
         {
             ExpandedView.Tab.Controls => ControlsH,
             ExpandedView.Tab.Calendar => CalendarH,
-            ExpandedView.Tab.Privacy or ExpandedView.Tab.Devices or ExpandedView.Tab.System => ListTabH,
+            ExpandedView.Tab.Clock => ClockH,
+            ExpandedView.Tab.Apps => AppsH,
+            ExpandedView.Tab.Pet => PetH,
+            ExpandedView.Tab.System => SystemH,
+            ExpandedView.Tab.Privacy or ExpandedView.Tab.Devices => ListTabH,
             _ => wantExpanded,
         };
         if (compact == compactWTarget && expanded == expandedHTarget) return;

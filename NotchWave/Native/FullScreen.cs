@@ -29,8 +29,12 @@ internal static class FullScreen
     private static readonly HashSet<string> ShellClasses = new() { "Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd" };
 
     /// <summary>True when the active window fills the whole monitor that <paramref name="ours"/> is on.</summary>
-    public static bool IsActiveOn(nint ours)
+    public static bool IsActiveOn(nint ours) => IsActiveOn(ours, out _);
+
+    /// <summary>The same, and which process it is (0 when it isn't full screen).</summary>
+    public static bool IsActiveOn(nint ours, out uint pid)
     {
+        pid = 0;
         nint fg = GetForegroundWindow();
         if (fg == 0 || fg == ours) return false;
         // A maximized desktop window is not exclusive/borderless full-screen,
@@ -43,8 +47,8 @@ internal static class FullScreen
         if (ShellClasses.Contains(cls.ToString())) return false;
 
         // Our own windows (the main window maximised, say) don't count.
-        GetWindowThreadProcessId(fg, out uint pid);
-        if (pid == (uint)Environment.ProcessId) return false;
+        GetWindowThreadProcessId(fg, out uint owner);
+        if (owner == (uint)Environment.ProcessId) return false;
 
         nint monitor = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
         if (monitor != MonitorFromWindow(ours, MONITOR_DEFAULTTONEAREST)) return false;
@@ -52,6 +56,8 @@ internal static class FullScreen
         var info = new MONITORINFO { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
         if (!GetMonitorInfoW(monitor, ref info) || !GetWindowRect(fg, out var r)) return false;
         var m = info.rcMonitor;
-        return r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom;
+        bool covers = r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom;
+        if (covers) pid = owner;
+        return covers;
     }
 }

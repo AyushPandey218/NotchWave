@@ -16,10 +16,18 @@ public sealed record NowPlaying(
     DateTimeOffset PositionAt,
     double Rate,
     byte[]? Art,
-    string ArtKey)
+    string ArtKey,
+    string Album = "")
 {
-    /// <summary>Playing in a web browser (a video, usually): offer ±15 s instead of previous/next.</summary>
+    /// <summary>Playing in a web browser: a music site (Spotify, YouTube Music…) or a video.</summary>
     public bool IsBrowser => MediaWatcher.IsBrowser(AppId);
+
+    /// <summary>
+    /// A video in a browser, not a song: music sites (Spotify, YouTube Music, Apple Music,
+    /// Deezer, Tidal…) name the album, videos don't. A video gets ±15 s instead of
+    /// previous / next, and its title is read as "Artist - Song".
+    /// </summary>
+    public bool IsVideo => IsBrowser && string.IsNullOrWhiteSpace(Album);
 
     /// <summary>Where playback is now, estimated from the last position the app reported.</summary>
     public TimeSpan EstimatedPosition
@@ -41,6 +49,10 @@ public sealed record NowPlaying(
 /// <summary>
 /// Follows Windows' own media controls (the same source as the volume pop-up),
 /// so it works with Spotify, browsers, Apple Music, VLC and most other players.
+/// When several are open it follows the one that's playing. In a browser, music sites
+/// pass on the song, artist, album and cover; the cover is read again for a few seconds
+/// (sites often send a better one a moment later), and when there's none, or it's a
+/// frame of a music video, the real album cover is looked up online (see ArtLookup).
 /// </summary>
 public sealed class MediaWatcher : IDisposable
 {
@@ -52,6 +64,13 @@ public sealed class MediaWatcher : IDisposable
     private byte[]? art;
     private bool disposed;
     private bool includeBrowsers = true;
+    private DateTime artSince;        // when the current song's cover was first read
+    private bool artFromWeb;          // the cover came from the online lookup
+    private string lookupFor = "";  // the song the lookup is (or was) for
+    private readonly List<GlobalSystemMediaTransportControlsSession> watched = new();
+
+    /// <summary>Look covers up online when a browser sends none (the "Album art online" setting).</summary>
+    public bool LookUpArt { get; set; } = true;
 
     /// <summary>When off, videos and music in web browsers are ignored.</summary>
     public bool IncludeBrowsers
@@ -68,17 +87,60 @@ public sealed class MediaWatcher : IDisposable
     public static bool IsBrowser(string appId)
     {
         string id = appId.ToLowerInvariant();
-        return id.Contains("chrome") || id.Contains("msedge") || id.Contains("brave") || id.Contains("firefox")
-            || id.Contains("opera") || id.Contains("vivaldi") || id.Contains("arc");
+        return id.Contains("chrome") || id.Contains("chromium") || id.Contains("msedge") || id.Contains("brave")
+            || id.Contains("firefox") || id.Contains("opera") || id.Contains("vivaldi") || id.Contains("arc")
+            || id.Contains("yandex") || id.Contains("thorium") || id.Contains("librewolf") || id.Contains("waterfox")
+            // Firefox registers with Windows under a hashed id, not its name.
+            || id == "308046b0af4a39cb" || id == "6f193ccc56814779" || id == "e7cf176e110c211b";
     }
 
-    /// <summary>Windows' current player, or, if that's a browser we're ignoring, another one.</summary>
+    /// <summary>
+    /// The player to follow: Windows' current one if it's playing; otherwise one that is
+    /// (a paused YouTube tab shouldn't hide Spotify playing); otherwise the one we had.
+    /// Browsers are skipped when the Videos in the browser setting is off.
+    /// </summary>
     private GlobalSystemMediaTransportControlsSession? Pick()
     {
-        var current = manager?.GetCurrentSession();
-        if (current == null || includeBrowsers || !IsBrowser(current.SourceAppUserModelId ?? "")) return current;
-        return manager!.GetSessions().FirstOrDefault(s => !IsBrowser(s.SourceAppUserModelId ?? ""));
+        if (manager == null) return null;
+        List<GlobalSystemMediaTransportControlsSession> all;
+        try { all = manager.GetSessions().Where(s => includeBrowsers || !IsBrowser(s.SourceAppUserModelId ?? "")).ToList(); }
+        catch { return null; }
+        var current = manager.GetCurrentSession();
+        bool listed(GlobalSystemMediaTransportControlsSession? s) => s != null && all.Any(a => ReferenceEquals(a, s));
+        if (listed(current) && IsPlaying(current!)) return current;
+        var playing = all.FirstOrDefault(IsPlaying);
+        if (playing != null) return playing;
+        if (listed(session)) return session;
+        return listed(current) ? current : all.FirstOrDefault();
     }
+
+    private static bool IsPlaying(GlobalSystemMediaTransportControlsSession s)
+    {
+        try { return s.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing; }
+        catch { return false; }
+    }
+
+    /// <summary>Listens to every player's play / pause, so a switch to another one is noticed.</summary>
+    private void WatchAll()
+    {
+        foreach (var w in watched) w.PlaybackInfoChanged -= OnAnyPlayback;
+        watched.Clear();
+        if (manager == null || disposed) return;
+        try
+        {
+            foreach (var s in manager.GetSessions())
+            {
+                s.PlaybackInfoChanged += OnAnyPlayback;
+                watched.Add(s);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"media: couldn't list players: {ex.Message}");
+        }
+    }
+
+    private void OnAnyPlayback(GlobalSystemMediaTransportControlsSession s, object e) => ui.TryEnqueue(() => Follow(Pick()));
 
     /// <summary>Raised on the UI thread. Null means nothing is playing.</summary>
     public event Action<NowPlaying?>? Changed;
@@ -129,7 +191,8 @@ public sealed class MediaWatcher : IDisposable
         {
             manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
             manager.CurrentSessionChanged += (_, _) => ui.TryEnqueue(() => Follow(Pick()));
-            manager.SessionsChanged += (_, _) => ui.TryEnqueue(() => Follow(Pick()));
+            manager.SessionsChanged += (_, _) => ui.TryEnqueue(() => { WatchAll(); Follow(Pick()); });
+            WatchAll();
             Follow(Pick());
         }
         catch (Exception ex)
@@ -207,29 +270,41 @@ public sealed class MediaWatcher : IDisposable
             var playback = s.GetPlaybackInfo();
             var timeline = s.GetTimelineProperties();
 
-            string key = $"{s.SourceAppUserModelId}|{props.Title}|{props.Artist}|{props.AlbumTitle}";
+            string appId = s.SourceAppUserModelId ?? "";
+            string album = props.AlbumTitle ?? "";
+            string artist = string.IsNullOrWhiteSpace(props.Artist) ? props.AlbumArtist ?? "" : props.Artist;
+            string key = $"{appId}|{props.Title}|{props.Artist}|{props.AlbumTitle}";
             if (key != artKey)
             {
                 artKey = key;
+                artSince = DateTime.UtcNow;
+                artFromWeb = false;
                 art = await ReadArt(props.Thumbnail);
             }
-            else if (art == null && props.Thumbnail != null)
+            else if (!artFromWeb && props.Thumbnail != null && (art == null || DateTime.UtcNow - artSince < TimeSpan.FromSeconds(8)))
             {
-                // Some players send the picture a moment after the title.
-                art = await ReadArt(props.Thumbnail);
+                // Players, browsers above all, often send the picture a moment after the title,
+                // or a small one first and a sharp one a little later: take the newest.
+                var again = await ReadArt(props.Thumbnail);
+                if (again != null && (art == null || again.Length != art.Length)) art = again;
             }
+
+            bool browser = IsBrowser(appId);
+            bool video = browser && string.IsNullOrWhiteSpace(album);
+            if (LookUpArt && browser && (art == null || video) && lookupFor != key) LookUp(key, artist, props.Title, video);
 
             var np = new NowPlaying(
                 Title: props.Title,
-                Artist: string.IsNullOrWhiteSpace(props.Artist) ? props.AlbumArtist ?? "" : props.Artist,
-                AppId: s.SourceAppUserModelId ?? "",
+                Artist: artist,
+                AppId: appId,
                 IsPlaying: playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing,
                 Position: timeline.Position - timeline.StartTime,
                 Duration: timeline.EndTime - timeline.StartTime,
                 PositionAt: When(timeline.LastUpdatedTime),
                 Rate: playback?.PlaybackRate is double r && r > 0 ? r : 1,
                 Art: art,
-                ArtKey: art == null ? "" : key);
+                ArtKey: art == null ? "" : $"{key}|{art.Length}",
+                Album: album);
             Publish(np);
         }
         catch (Exception ex)
@@ -241,6 +316,32 @@ public sealed class MediaWatcher : IDisposable
         {
             refreshing.Release();
         }
+    }
+
+    /// <summary>
+    /// Looks the song's album cover up online, in the background. If it's found while the
+    /// song is still playing, it replaces the missing picture or the video frame.
+    /// </summary>
+    private void LookUp(string key, string artist, string title, bool video)
+    {
+        lookupFor = key;
+        _ = Task.Run(async () =>
+        {
+            var cover = await ArtLookup.FindAsync(artist, title, video);
+            if (cover == null || disposed) return;
+            await refreshing.WaitAsync();
+            try
+            {
+                if (artKey != key) return; // the song changed meanwhile
+                art = cover;
+                artFromWeb = true;
+            }
+            finally
+            {
+                refreshing.Release();
+            }
+            await Refresh();
+        });
     }
 
     private static async Task<byte[]?> ReadArt(IRandomAccessStreamReference? thumb)
@@ -305,6 +406,8 @@ public sealed class MediaWatcher : IDisposable
     {
         disposed = true;
         checkTimer.Stop();
+        foreach (var w in watched) w.PlaybackInfoChanged -= OnAnyPlayback;
+        watched.Clear();
         Follow(null);
     }
 }

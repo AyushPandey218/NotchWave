@@ -24,7 +24,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\NotchWave.ico</ApplicationIcon>
-    <Version>0.1.12</Version>
+    <Version>0.1.13</Version>
     <Product>NotchWave</Product>
     <Company>Ayush Pandey</Company>
   </PropertyGroup>

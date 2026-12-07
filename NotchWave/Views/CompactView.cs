@@ -36,6 +36,8 @@ internal sealed class CompactView : Grid
     private bool hasCover;
     private readonly Ellipse cameraDot, micDot;
     private readonly StackPanel privacyDots;
+    private readonly Grid gameRow;             // game mode: GPU · CPU · RAM · time
+    private readonly TextBlock gameGpu, gameCpu, gameRam, gameTime;
 
     public WaveBars Wave => wave;
 
@@ -117,6 +119,26 @@ internal sealed class CompactView : Grid
         SetColumn(Pet, 1);
         normalView.Children.Add(Pet);
         normalView.Children.Add(right);
+
+        // Game mode: a slim strip of numbers over the usual three slots.
+        TextBlock Stat(StackPanel into, string label)
+        {
+            into.Children.Add(new TextBlock { Text = label, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Theme.Faint, VerticalAlignment = VerticalAlignment.Center });
+            var value = new TextBlock { FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = Theme.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 10, 0) };
+            into.Children.Add(value);
+            return value;
+        }
+        var gameStats = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        gameStats.Children.Add(new FontIcon { Glyph = "\uE7FC", FontFamily = Theme.Icons, FontSize = 13, Foreground = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 200, 255, 62)), Margin = new Thickness(2, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
+        gameGpu = Stat(gameStats, "GPU");
+        gameCpu = Stat(gameStats, "CPU");
+        gameRam = Stat(gameStats, "RAM");
+        gameTime = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Theme.White, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+        gameRow = new Grid { Background = Theme.Background, Visibility = Visibility.Collapsed };
+        gameRow.Children.Add(gameStats);
+        gameRow.Children.Add(gameTime);
+        SetColumnSpan(gameRow, 3);
+        normalView.Children.Add(gameRow);
         Children.Add(normalView);
 
         // Moment: icon | level bar | percent (volume, brightness, charging).
@@ -204,6 +226,17 @@ internal sealed class CompactView : Grid
 
     public void SetTime(string text) => time.Text = text;
 
+    /// <summary>Game mode's numbers over the usual slots; null takes them away.</summary>
+    public void SetGame(GameHud? hud)
+    {
+        gameRow.Visibility = hud == null ? Visibility.Collapsed : Visibility.Visible;
+        if (hud == null) return;
+        gameGpu.Text = hud.Gpu;
+        gameCpu.Text = hud.Cpu;
+        gameRam.Text = hud.Ram;
+        gameTime.Text = hud.Time;
+    }
+
     /// <summary>Shows a volume, brightness or charging level in place of everything else; null goes back.</summary>
     public void SetMoment(Moment? m)
     {
@@ -274,3 +307,6 @@ internal sealed class CompactView : Grid
         wave.Playing = np?.IsPlaying == true;
     }
 }
+
+/// <summary>What game mode shows: GPU, CPU and memory use, and the time.</summary>
+internal sealed record GameHud(string Gpu, string Cpu, string Ram, string Time);

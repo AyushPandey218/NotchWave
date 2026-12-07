@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NotchWave · A Dynamic Island for Windows</title>
-<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced word-by-word lyrics in 20 styles on your desktop and lock screen, quick controls, a calendar, system stats, camera and mic dots, device batteries and a little notch pet. Free.">
+<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced word-by-word lyrics in 20 styles on your desktop and lock screen, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
 <meta property="og:title" content="NotchWave · Windows, in tune.">
 <meta property="og:description" content="A Dynamic Island for Windows, with your lyrics on the notch, the desktop and the lock screen. Free.">
 <meta property="og:image" content="https://ayushpandey218.github.io/NotchWave/assets/social-preview.png">
@@ -89,8 +89,8 @@ nav .links a:hover{color:var(--ink)}
 .dot.show{opacity:1}
 .expanded{position:absolute;inset:0;padding:14px 24px 20px;opacity:0;transition:opacity .3s .15s;text-align:left}
 .island.open .expanded{opacity:1}
-.tabs{display:flex;gap:4px;align-items:center}
-.tab{width:38px;height:24px;border-radius:12px;display:grid;place-items:center;color:var(--faint)}
+.tabs{display:flex;gap:3px;align-items:center}
+.tab{width:30px;height:24px;border-radius:12px;display:grid;place-items:center;color:var(--faint)}
 .tab.on{background:rgba(255,255,255,.14);color:#fff}
 .tab svg{width:14px;height:14px}
 .pill{margin-left:auto;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:11px;background:rgba(255,255,255,.08);font-size:11px;font-weight:600;opacity:0;transition:opacity .4s}
@@ -190,6 +190,10 @@ footer a:hover{color:var(--ink)}
   <symbol id="sliders" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
   <symbol id="cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM16 3v4M8 3v4M3 11h18"/></symbol>
   <symbol id="cam" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M23 7l-7 5 7 5V7zM3 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 10v4l2 2M10 2h4M12 2v4"/></symbol>
+  <symbol id="apps" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="paw" viewBox="0 0 24 24"><path fill="currentColor" d="M12 13c-3 0-6 3.2-6 5.5 0 1.6 1.4 2.5 3 2.5 1.2 0 2-.6 3-.6s1.8.6 3 .6c1.6 0 3-.9 3-2.5 0-2.3-3-5.5-6-5.5zM6.5 12.5a2 2.5 0 1 0 0-5 2 2.5 0 0 0 0 5zM17.5 12.5a2 2.5 0 1 0 0-5 2 2.5 0 0 0 0 5zM9.5 8a2 2.5 0 1 0 0-5 2 2.5 0 0 0 0 5zM14.5 8a2 2.5 0 1 0 0-5 2 2.5 0 0 0 0 5z"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 7h10a5 5 0 0 1 4.9 6l-.9 4a2.6 2.6 0 0 1-4.6 1L14.5 16h-5l-1.9 2a2.6 2.6 0 0 1-4.6-1l-.9-4A5 5 0 0 1 7 7zM8 10v4M6 12h4M15.5 11.5h.01M17.5 13.5h.01"/></symbol>
   <symbol id="pulse" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 12h4l2.5-6 4 12 3-9 1.5 3H22"/></symbol>
   <symbol id="batt" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 7h15a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM23 11v2M5 10v4M9 10v4"/></symbol>
   <symbol id="screens" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M2 4h13v10H2zM9 18h12V8h-3M5 21h7"/></symbol>
@@ -233,9 +237,12 @@ footer a:hover{color:var(--ink)}
             <div class="tab on" data-t="0"><svg><use href="#music"/></svg></div>
             <div class="tab" data-t="1"><svg><use href="#sliders"/></svg></div>
             <div class="tab" data-t="2"><svg><use href="#cal"/></svg></div>
-            <div class="tab" data-t="3"><svg><use href="#cam"/></svg></div>
-            <div class="tab" data-t="4"><svg><use href="#batt"/></svg></div>
-            <div class="tab" data-t="5"><svg><use href="#pulse"/></svg></div>
+            <div class="tab" data-t="3"><svg><use href="#clock"/></svg></div>
+            <div class="tab" data-t="4"><svg><use href="#apps"/></svg></div>
+            <div class="tab" data-t="5"><svg><use href="#paw"/></svg></div>
+            <div class="tab" data-t="6"><svg><use href="#cam"/></svg></div>
+            <div class="tab" data-t="7"><svg><use href="#batt"/></svg></div>
+            <div class="tab" data-t="8"><svg><use href="#pulse"/></svg></div>
             <div class="pill" id="pill"><i></i>Zoom</div>
           </div>
           <div class="card">
@@ -264,7 +271,7 @@ footer a:hover{color:var(--ink)}
       <p>Hover to open it, scroll to flip through its tabs. It gets out of the way the second you don't need it.</p>
     </div>
     <div class="bento">
-      <div class="tile img s6 rv"><div class="txt"><div class="ico"><svg><use href="#music"/></svg></div><h3>Six tabs in one notch</h3><p>Music, Controls, Calendar, Privacy, Devices and System. Volume, brightness, Wi-Fi and Bluetooth, your month, your mic, your earbuds and how hard your PC is working, all hanging from the top of the screen.</p></div><img src="assets/notch.jpg" alt="The notch, closed and open" loading="lazy"></div>
+      <div class="tile img s6 rv"><div class="txt"><div class="ico"><svg><use href="#music"/></svg></div><h3>Nine tabs in one notch</h3><p>Music, Controls, Calendar, Clock, Apps, Pet, Privacy, Devices and System. Volume and Wi-Fi, your month, timers and alarms, your favourite apps, your pet, your earbuds and how hard your PC is working, all hanging from the top of the screen.</p></div><img src="assets/notch.jpg" alt="The notch, closed and open" loading="lazy"></div>
 
       <div class="tile s3 rv">
         <div class="ico"><svg><use href="#cam"/></svg></div>
@@ -294,9 +301,13 @@ footer a:hover{color:var(--ink)}
       <div class="tile s2 rv"><div class="ico"><svg><use href="#sliders"/></svg></div><h3>Made for your PC</h3><p>Best, Balanced or Light effects. Every animation in step with your screen, light on your battery.</p></div>
       <div class="tile s2 rv"><div class="ico"><svg><use href="#refresh"/></svg></div><h3>Updates itself</h3><p>New versions arrive quietly in the background, usually a few hundred kilobytes. Restart and you're on the latest.</p></div>
 
-      <div class="tile s2 rv"><div class="ico"><svg><use href="#music"/></svg></div><h3>Lyrics in time</h3><p>One smooth clock for every screen, a Lyrics sync setting for Bluetooth headphones, and Ctrl+Alt+[ / ] to fix a single song.</p></div>
+      <div class="tile s2 rv"><div class="ico"><svg><use href="#music"/></svg></div><h3>Lyrics in time, even in your browser</h3><p>Spotify, YouTube Music and YouTube work like apps, with real album covers. One smooth clock for every screen, and a sync setting for Bluetooth headphones.</p></div>
       <div class="tile s2 rv"><div class="ico"><svg><use href="#pulse"/></svg></div><h3>Your PC, at a glance</h3><p>CPU, GPU, memory and network in the notch, each with a minute of history.</p></div>
-      <div class="tile s2 rv"><div class="ico"><svg><use href="#screens"/></svg></div><h3>A friend in the notch</h3><p>A little pet in the album's colour that hops to the beat, follows your mouse and naps when the music stops.</p></div>
+      <div class="tile s2 rv"><div class="ico"><svg><use href="#paw"/></svg></div><h3>A pet that's yours</h3><p>A little 3D friend with a name, a colour and a hat. It hops to the beat, nods when you type and cheers when a timer ends. Pat it and feed it in its own tab.</p></div>
+
+      <div class="tile s2 rv"><div class="ico"><svg><use href="#clock"/></svg></div><h3>Timers and alarms</h3><p>Start a timer or set an alarm right from the notch. It rings with a chime and a note, even after a restart.</p></div>
+      <div class="tile s2 rv"><div class="ico"><svg><use href="#apps"/></svg></div><h3>Quick launch</h3><p>Your favourite apps, folders and websites in the notch, each with its own icon. One click and it opens.</p></div>
+      <div class="tile s2 rv"><div class="ico"><svg><use href="#pad"/></svg></div><h3>Game mode</h3><p>Knows a game from a video. Plays it cool with a slim strip of GPU, CPU and memory, or gets out of the way.</p></div>
     </div>
   </div>
 </section>

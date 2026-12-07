@@ -48,6 +48,7 @@ public sealed class AppSettings
     public double NotchScale { get; set; } = 1.0;       // 0.8 - 1.3
     public bool NotchFloating { get; set; }
     public bool BrowserVideos { get; set; } = true;
+    public bool OnlineArt { get; set; } = true;            // look album covers up online when a browser sends none
     public bool VolumeMoments { get; set; } = true;
     public bool ChargingMoments { get; set; } = true;
     public bool NotchFollowsMouse { get; set; }
@@ -59,6 +60,13 @@ public sealed class AppSettings
     public bool PrivacyDots { get; set; } = true;          // camera / mic in use: dots in the notch
     public bool DeviceBattery { get; set; } = true;        // earbuds / controller battery when they connect
     public bool NotchPet { get; set; } = true;             // the little friend in the closed notch
+    public string PetColor { get; set; } = "album";        // "album", or a hex colour like "C8FF3E"
+    public Views.PetAccessory PetAccessory { get; set; }   // what it wears
+    public string PetName { get; set; } = "";             // its name, if you give it one
+    public bool PetBreaks { get; set; } = true;            // it stretches and asks for a break every 50 minutes
+    public List<string> Launcher { get; set; } = new() { "explorer.exe", "ms-settings:", "calc.exe", @"%USERPROFILE%\Downloads" }; // the Apps tab
+    public Native.GameMode GameMode { get; set; } = Native.GameMode.Stats; // while a full-screen game runs
+    public List<string> Alarms { get; set; } = new();      // alarms as "HH:mm", each rings once
     public bool DesktopOtherScreens { get; set; } = true;    // other monitors: the album and the song's progress
     public double DesktopCardSize { get; set; } = 0.5;       // …how big, on the desktop (0 small … 1 big)
     public double LockCardSize { get; set; } = 0.5;          // …and under NotchWave Lock

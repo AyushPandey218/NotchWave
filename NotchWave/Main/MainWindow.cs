@@ -634,6 +634,9 @@ public sealed partial class MainWindow : Window
         }
         root.Children.Add(quick);
 
+        // =============== the notch pet ===============
+        root.Children.Add(PetShowcase(customise: false));
+
         // =============== weather and sound ===============
         var lower = new Grid { ColumnSpacing = 12 };
         lower.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
@@ -684,6 +687,207 @@ public sealed partial class MainWindow : Window
         progressTimer.Interval = TimeSpan.FromMilliseconds(120);
         progressTimer.Start(); // wave, progress, lyric and mixer
         return root;
+    }
+
+    /// <summary>
+    /// The notch pet, alive: the same little friend as in the notch, big, hanging from a little
+    /// screen, hopping to whatever is playing; with what it does and its switch.
+    /// </summary>
+    private FrameworkElement PetShowcase(bool customise)
+    {
+        var pet = new global::NotchWave.Views.NotchPet();
+        pet.Dress(settings.PetColor, settings.PetAccessory);
+        void Music() => pet.SetMusic(island.Playing);
+        Music();
+        island.MediaUpdated += Music;
+
+        var screenFill = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+        screenFill.GradientStops.Add(new GradientStop { Offset = 0, Color = Color.FromArgb(255, 30, 36, 58) });
+        screenFill.GradientStops.Add(new GradientStop { Offset = 1, Color = Color.FromArgb(255, 12, 13, 20) });
+        var notch = new Border
+        {
+            Width = 210,
+            Height = 92,
+            CornerRadius = new CornerRadius(0, 0, 46, 46),
+            Background = new SolidColorBrush(Color.FromArgb(255, 6, 6, 8)),
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            Child = new Viewbox { Height = 74, Margin = new Thickness(0, 4, 0, 10), Child = pet },
+        };
+        var stage = new Border { Width = 290, Height = 140, CornerRadius = new CornerRadius(22), Background = screenFill, Child = notch, VerticalAlignment = VerticalAlignment.Center };
+        stage.Tapped += (_, _) => pet.Celebrate(); // a little cheer, to see it
+        ToolTipService.SetToolTip(stage, "Click to cheer it on");
+
+        var tag = new Border
+        {
+            Background = Accent,
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(8, 2, 8, 3),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Child = new TextBlock { Text = "NEW", FontSize = 11, FontWeight = FontWeights.Bold, CharacterSpacing = 80, Foreground = AccentInk },
+        };
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 6, Margin = new Thickness(24, 0, 16, 0) };
+        text.Children.Add(tag);
+        var petTitle = new TextBlock { Text = settings.PetName.Length > 0 ? settings.PetName : "Your notch pet", FontSize = 22, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+        text.Children.Add(petTitle);
+        text.Children.Add(new TextBlock
+        {
+            Text = "Lives in the notch. It hops to the beat and sings along, follows your mouse, nods along when you type, celebrates when a timer ends, wakes up for alarms, and naps when it's quiet. Open the notch's Pet tab to pat it, feed it or dance together.",
+            FontSize = 13,
+            Foreground = Faint,
+            TextWrapping = TextWrapping.Wrap,
+        });
+
+        var toggle = Switch(settings.NotchPet, on => { settings.NotchPet = on; settings.Save(); stage.Opacity = on ? 1 : 0.45; });
+        toggle.VerticalAlignment = VerticalAlignment.Center;
+        stage.Opacity = settings.NotchPet ? 1 : 0.45;
+
+        var row = new Grid();
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(text, 1);
+        Grid.SetColumn(toggle, 2);
+        row.Children.Add(stage);
+        row.Children.Add(text);
+        row.Children.Add(toggle);
+        UIElement body = row;
+        if (customise) body = WithCustomiser(row, pet, petTitle);
+        else
+        {
+            var dressUp = new HyperlinkButton { Content = "Customise ›", Padding = new Thickness(0), Margin = new Thickness(0, 2, 0, 0) };
+            dressUp.Click += (_, _) => ShowPage("Notch");
+            text.Children.Add(dressUp);
+        }
+        var card = new Border
+        {
+            Child = body,
+            Background = new SolidColorBrush(Color.FromArgb(255, 14, 14, 14)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(255, 30, 30, 30)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(28),
+            Padding = new Thickness(14),
+        };
+        card.Unloaded += (_, _) => island.MediaUpdated -= Music; // the page is rebuilt each visit
+        return card;
+    }
+
+    /// <summary>Under the pet: its name, its colour and what it wears, shown on it at once.</summary>
+    private UIElement WithCustomiser(UIElement top, global::NotchWave.Views.NotchPet pet, TextBlock petTitle)
+    {
+        var panel = new StackPanel { Spacing = 14 };
+        panel.Children.Add(top);
+        var inner = new StackPanel { Spacing = 14, Padding = new Thickness(10, 6, 10, 8) };
+
+        // ----- name -----
+        var name = new TextBox { PlaceholderText = "Give it a name", Text = settings.PetName, MaxLength = 16, Width = 240, CornerRadius = new CornerRadius(10), HorizontalAlignment = HorizontalAlignment.Left };
+        name.TextChanged += (_, _) =>
+        {
+            settings.PetName = name.Text.Trim();
+            settings.SaveQuietly(); // nothing on screen but this title needs redoing
+            petTitle.Text = settings.PetName.Length > 0 ? settings.PetName : "Your notch pet";
+        };
+        name.LostFocus += (_, _) => settings.Save(); // the notch picks the name up for its notes
+        inner.Children.Add(CustomRow("Name", name));
+
+        // ----- colour -----
+        var colours = new (string Key, string Label)[]
+        {
+            ("album", "The album's colour"), ("C8FF3E", "Lime"), ("FF5F8F", "Pink"), ("FF9F43", "Orange"), ("FFD166", "Sun"),
+            ("5EEAD4", "Mint"), ("7FB2FF", "Sky"), ("A78BFA", "Lilac"), ("F4F4F5", "Snow"),
+        };
+        var swatchRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var swatches = new List<(string Key, Border Ring)>();
+        void PaintSwatches() { foreach (var (k, ring) in swatches) ring.BorderBrush = new SolidColorBrush(k == settings.PetColor ? Colors.White : Colors.Transparent); }
+        foreach (var (key, label) in colours)
+        {
+            Brush fill;
+            if (key == "album")
+            {
+                var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+                g.GradientStops.Add(new GradientStop { Offset = 0, Color = Color.FromArgb(255, 255, 154, 98) });
+                g.GradientStops.Add(new GradientStop { Offset = 0.5, Color = Color.FromArgb(255, 224, 60, 124) });
+                g.GradientStops.Add(new GradientStop { Offset = 1, Color = Color.FromArgb(255, 74, 42, 154) });
+                fill = g;
+            }
+            else
+            {
+                uint v = Convert.ToUInt32(key, 16);
+                fill = new SolidColorBrush(Color.FromArgb(255, (byte)(v >> 16), (byte)(v >> 8), (byte)v));
+            }
+            var dot = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = fill };
+            if (key == "album") dot.Child = new FontIcon { Glyph = "\uE8D6", FontFamily = Icons, FontSize = 11, Foreground = new SolidColorBrush(Colors.White) };
+            var ring = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(17), BorderThickness = new Thickness(2), Child = dot, Background = new SolidColorBrush(Colors.Transparent) };
+            ToolTipService.SetToolTip(ring, label);
+            ring.Tapped += (_, _) =>
+            {
+                settings.PetColor = key;
+                settings.Save();
+                pet.Dress(settings.PetColor, settings.PetAccessory);
+                PaintSwatches();
+            };
+            swatches.Add((key, ring));
+            swatchRow.Children.Add(ring);
+        }
+        PaintSwatches();
+        inner.Children.Add(CustomRow("Colour", swatchRow));
+
+        // ----- something to wear -----
+        var outfits = new (global::NotchWave.Views.PetAccessory Kind, string Label)[]
+        {
+            (global::NotchWave.Views.PetAccessory.None, "Nothing"), (global::NotchWave.Views.PetAccessory.Headphones, "Headphones"),
+            (global::NotchWave.Views.PetAccessory.Sunglasses, "Sunglasses"), (global::NotchWave.Views.PetAccessory.PartyHat, "Party hat"),
+            (global::NotchWave.Views.PetAccessory.Crown, "Crown"), (global::NotchWave.Views.PetAccessory.Bow, "Bow"),
+        };
+        var outfitRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var chips = new List<(global::NotchWave.Views.PetAccessory Kind, Border Chip, TextBlock Label)>();
+        void PaintChips()
+        {
+            foreach (var (k, chip, label) in chips)
+            {
+                bool on = k == settings.PetAccessory;
+                chip.Background = on ? Accent : new SolidColorBrush(Color.FromArgb(255, 28, 28, 28));
+                label.Foreground = on ? AccentInk : new SolidColorBrush(Colors.White);
+            }
+        }
+        foreach (var (kind, label) in outfits)
+        {
+            var text = new TextBlock { Text = label, FontSize = 13, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+            var chip = new Border { Height = 34, Padding = new Thickness(14, 0, 14, 0), CornerRadius = new CornerRadius(17), Child = text };
+            chip.Tapped += (_, _) =>
+            {
+                settings.PetAccessory = kind;
+                settings.Save();
+                pet.Dress(settings.PetColor, settings.PetAccessory);
+                PaintChips();
+            };
+            chips.Add((kind, chip, text));
+            outfitRow.Children.Add(chip);
+        }
+        PaintChips();
+        inner.Children.Add(CustomRow("Wears", new ScrollViewer { Content = outfitRow, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled, VerticalScrollMode = ScrollMode.Disabled }));
+
+        // ----- breaks -----
+        var breaks = Switch(settings.PetBreaks, on => { settings.PetBreaks = on; settings.Save(); });
+        var breakRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12 };
+        breakRow.Children.Add(breaks);
+        breakRow.Children.Add(new TextBlock { Text = "After 50 minutes at the PC it stretches and asks you to take a break", FontSize = 12, Foreground = Faint, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, MaxWidth = 380 });
+        inner.Children.Add(CustomRow("Breaks", breakRow));
+
+        panel.Children.Add(new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(255, 30, 30, 30)), Margin = new Thickness(10, 0, 10, 0) });
+        panel.Children.Add(inner);
+        return panel;
+    }
+
+    private static Grid CustomRow(string caption, UIElement control)
+    {
+        var g = new Grid { ColumnSpacing = 16 };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(70) });
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        g.Children.Add(new TextBlock { Text = caption, FontSize = 13, Foreground = Faint, VerticalAlignment = VerticalAlignment.Center });
+        if (control is FrameworkElement fe) { Grid.SetColumn(fe, 1); fe.VerticalAlignment = VerticalAlignment.Center; }
+        g.Children.Add(control);
+        return g;
     }
 
     /// <summary>A small square switch: icon, name, status. Lime when on.</summary>
@@ -902,8 +1106,12 @@ public sealed partial class MainWindow : Window
         }, settings.NotchFloating ? 1 : 0, i => { settings.NotchFloating = i == 1; Save(); },
         new[] { "Attached to the top edge, like a notch", "A pill just under the top, like on iPhone" }));
 
-        // ----- timer and stopwatch -----
-        p.Children.Add(Caps("Timer"));
+        // ----- the pet -----
+        p.Children.Add(Caps("Notch pet"));
+        p.Children.Add(PetShowcase(customise: true));
+
+        // ----- timer, stopwatch and alarms -----
+        p.Children.Add(Caps("Timer & alarms"));
         var clockTool = Tools.ClockTool.Shared;
         var presets = new StackPanel();
         var rowA = new StackPanel { Orientation = Orientation.Horizontal };
@@ -940,11 +1148,111 @@ public sealed partial class MainWindow : Window
         clockTool.Changed += ShowClock;
         p.Unloaded += (_, _) => clockTool.Changed -= ShowClock;
         ShowClock();
+        // Alarms: pick a time, add it; each rings once, with a chime and a note in the notch.
+        var alarms = Tools.AlarmTool.Shared;
+        var soon = DateTime.Now.AddHours(1);
+        var alarmPicker = new TimePicker { ClockIdentifier = "12HourClock", Time = new TimeSpan(soon.Hour, soon.Minute / 5 * 5, 0), VerticalAlignment = VerticalAlignment.Center };
+        var addAlarm = Pill("Add alarm", () => alarms.Add(alarmPicker.Time));
+        addAlarm.Margin = new Thickness(10, 0, 0, 0);
+        addAlarm.VerticalAlignment = VerticalAlignment.Center;
+        var alarmRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+        alarmRow.Children.Add(new FontIcon { Glyph = "\uEA8F", FontFamily = Icons, FontSize = 16, Foreground = Dim, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center });
+        alarmRow.Children.Add(alarmPicker);
+        alarmRow.Children.Add(addAlarm);
+        var alarmChips = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        void ShowAlarms()
+        {
+            alarmChips.Children.Clear();
+            var list = alarms.Alarms;
+            if (list.Count == 0)
+            {
+                alarmChips.Children.Add(new TextBlock { Text = "No alarms set", FontSize = 12, Foreground = Faint, Margin = new Thickness(0, 0, 0, 8) });
+                return;
+            }
+            foreach (var at in list)
+            {
+                var chip = Pill($"{Tools.AlarmTool.Format(at)}   \u2715", () => alarms.Remove(at));
+                ToolTipService.SetToolTip(chip, $"Rings {Tools.AlarmTool.Until(at)} · click to remove");
+                alarmChips.Children.Add(chip);
+            }
+        }
+        alarms.Changed += ShowAlarms;
+        p.Unloaded += (_, _) => alarms.Changed -= ShowAlarms;
+        ShowAlarms();
         var timerBox = new StackPanel { Padding = new Thickness(18, 16, 18, 10) };
         timerBox.Children.Add(presets);
         timerBox.Children.Add(live);
+        timerBox.Children.Add(alarmRow);
+        timerBox.Children.Add(alarmChips);
         p.Children.Add(Panel(timerBox, 0, 16));
-        p.Children.Add(Note("Runs in the notch, in place of the clock; dimmed while paused. A timer chimes and says \"Time's up\" when it ends. Also in the tray menu."));
+        p.Children.Add(Note("Also in the notch itself: open it and pick the Clock tab to start a timer or set an alarm. A running timer shows in place of the clock, dimmed while paused, and chimes \"Time's up\" when it ends. An alarm rings once, then goes away."));
+
+        // ----- quick launcher -----
+        p.Children.Add(Caps("Quick launcher"));
+        var launchList = new StackPanel();
+        var launchAdd = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Padding = new Thickness(18, 12, 18, 14) };
+        void ShowLaunch()
+        {
+            launchList.Children.Clear();
+            foreach (string item in settings.Launcher.ToList())
+            {
+                var remove = new Button { Content = new FontIcon { Glyph = "\uE711", FontFamily = Icons, FontSize = 11 }, Padding = new Thickness(9), CornerRadius = new CornerRadius(8) };
+                ToolTipService.SetToolTip(remove, "Remove");
+                remove.Click += (_, _) => { settings.Launcher.Remove(item); Save(); ShowLaunch(); };
+                launchList.Children.Add(Divided(IconRow("\uE71D", global::NotchWave.Views.LauncherView.NameOf(item), item, remove)));
+            }
+            if (settings.Launcher.Count == 0)
+                launchList.Children.Add(new TextBlock { Text = "Nothing pinned yet.", Foreground = Faint, FontSize = 13, Margin = new Thickness(18, 14, 18, 2) });
+            bool room = settings.Launcher.Count < global::NotchWave.Views.LauncherView.Max;
+            foreach (var control in launchAdd.Children.OfType<Control>()) control.IsEnabled = room;
+        }
+        void Pin(string path)
+        {
+            if (settings.Launcher.Count >= global::NotchWave.Views.LauncherView.Max || settings.Launcher.Contains(path, StringComparer.OrdinalIgnoreCase)) return;
+            settings.Launcher.Add(path);
+            Save();
+            ShowLaunch();
+        }
+        var addApp = new Button { Content = "Add an app or file…", CornerRadius = new CornerRadius(10) };
+        addApp.Click += async (_, _) =>
+        {
+            var picker = new Windows.Storage.Pickers.FileOpenPicker();
+            picker.FileTypeFilter.Add("*");
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
+            var file = await picker.PickSingleFileAsync();
+            if (file != null) Pin(file.Path);
+        };
+        var addFolder = new Button { Content = "Add a folder…", CornerRadius = new CornerRadius(10) };
+        addFolder.Click += async (_, _) =>
+        {
+            var picker = new Windows.Storage.Pickers.FolderPicker();
+            picker.FileTypeFilter.Add("*");
+            WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
+            var folder = await picker.PickSingleFolderAsync();
+            if (folder != null) Pin(folder.Path);
+        };
+        var site = new TextBox { PlaceholderText = "or a website, e.g. youtube.com", Width = 240, CornerRadius = new CornerRadius(10) };
+        var addSite = new Button { Content = "Add", CornerRadius = new CornerRadius(10) };
+        void AddSite()
+        {
+            string text = site.Text.Trim();
+            if (text.Length == 0) return;
+            if (!text.Contains("://", StringComparison.Ordinal) && !text.StartsWith("ms-", StringComparison.OrdinalIgnoreCase)) text = "https://" + text;
+            Pin(text);
+            site.Text = "";
+        }
+        addSite.Click += (_, _) => AddSite();
+        site.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Enter) AddSite(); };
+        launchAdd.Children.Add(addApp);
+        launchAdd.Children.Add(addFolder);
+        launchAdd.Children.Add(site);
+        launchAdd.Children.Add(addSite);
+        var launchBox = new StackPanel();
+        launchBox.Children.Add(launchList);
+        launchBox.Children.Add(launchAdd);
+        ShowLaunch();
+        p.Children.Add(Panel(launchBox, 0, 16));
+        p.Children.Add(Note("Up to 8, in the notch's Apps tab (the grid icon at the top of the open notch). A click opens it, the way a double-click in Explorer would."));
 
         // ----- calendar -----
         p.Children.Add(Caps("Calendar"));
@@ -990,11 +1298,15 @@ public sealed partial class MainWindow : Window
             Switch(settings.Lyrics, on => { settings.Lyrics = on; Save(); })), 0, 16));
         p.Children.Add(Note("Only the notch. Lyrics on your desktop and lock screen have their own settings."));
 
-        // ----- videos -----
-        p.Children.Add(Caps("Videos"));
-        p.Children.Add(Panel(IconRow("", "Videos in the browser", "YouTube and others, in Brave, Chrome, Edge or Firefox",
-            Switch(settings.BrowserVideos, on => { settings.BrowserVideos = on; Save(); })), 0, 16));
-        p.Children.Add(Note("A video playing in your browser shows in the notch like a song: its picture, the site, and 15 seconds back or forward."));
+        // ----- the browser -----
+        p.Children.Add(Caps("Music & videos in the browser"));
+        var browserRows = new StackPanel();
+        browserRows.Children.Add(Divided(IconRow("", "Music & videos in the browser", "Spotify, YouTube Music, YouTube and others, in Chrome, Edge, Brave, Opera or Firefox",
+            Switch(settings.BrowserVideos, on => { settings.BrowserVideos = on; Save(); }))));
+        browserRows.Children.Add(IconRow("\uE8B9", "Album art online", "When a site sends no cover, or it's a music video, find the real album cover",
+            Switch(settings.OnlineArt, on => { settings.OnlineArt = on; Save(); })));
+        p.Children.Add(Panel(browserRows, 0, 16));
+        p.Children.Add(Note("Music sites show like any player: the song, the artist, the album cover, previous and next, and lyrics. A video shows its picture and 15 seconds back or forward. Album art online asks Apple's public music search (just the artist and song, no account); only a sure match is used."));
 
         // ----- moments -----
         p.Children.Add(Caps("Moments"));
@@ -1005,28 +1317,23 @@ public sealed partial class MainWindow : Window
             Switch(settings.ChargingMoments, on => { settings.ChargingMoments = on; Save(); }))));
         momentRows.Children.Add(Divided(IconRow("\uE714", "Camera & microphone", "A green or orange dot while an app uses them, and who it is",
             Switch(settings.PrivacyDots, on => { settings.PrivacyDots = on; Save(); }))));
-        momentRows.Children.Add(Divided(IconRow("\uE7F6", "Earbuds & controllers", "Their battery when they connect",
-            Switch(settings.DeviceBattery, on => { settings.DeviceBattery = on; Save(); }))));
-        momentRows.Children.Add(IconRow("\uE76E", "Notch pet", "A little friend in the notch who dances to your music, and naps when it stops",
-            Switch(settings.NotchPet, on => { settings.NotchPet = on; Save(); })));
+        momentRows.Children.Add(IconRow("\uE7F6", "Earbuds & controllers", "Their battery when they connect",
+            Switch(settings.DeviceBattery, on => { settings.DeviceBattery = on; Save(); })));
         p.Children.Add(Panel(momentRows, 0, 16));
         p.Children.Add(Note("The notch shows these for a moment, then gets out of the way. Open the notch for the Music, Controls and Calendar tabs (scroll over it to switch)."));
 
-        // ----- notifications (needs the installed app) -----
-        p.Children.Add(Caps("Notifications"));
-        var notify = Switch(false, _ => { });
-        notify.IsEnabled = false;
-        p.Children.Add(Panel(IconRow("", "Notifications", "Which app it's from and who sent it, for a moment", notify), 0, 16));
-        p.Children.Add(Note("Windows only shares notifications with installed apps. This switch turns on once NotchWave has its installer."));
 
         // ----- screen -----
         p.Children.Add(Caps("Screen"));
         var screen = new StackPanel();
         screen.Children.Add(Divided(IconRow("", "Notch on", null,
             Segmented(new[] { "Main display", "With the mouse" }, settings.NotchFollowsMouse ? 1 : 0, i => { settings.NotchFollowsMouse = i == 1; Save(); }, compact: true))));
-        screen.Children.Add(IconRow("", "Away in full screen", "Out of the way of games and full-screen videos",
-            Switch(settings.HideInFullScreen, on => { settings.HideInFullScreen = on; Save(); })));
+        screen.Children.Add(Divided(IconRow("", "Away in full screen", "Out of the way of full-screen videos (and games, when game mode is off)",
+            Switch(settings.HideInFullScreen, on => { settings.HideInFullScreen = on; Save(); }))));
+        screen.Children.Add(IconRow("\uE7FC", "Game mode", "While a full-screen game runs",
+            Segmented(new[] { "Show stats", "Hide", "Off" }, (int)settings.GameMode, k => { settings.GameMode = (Native.GameMode)k; Save(); }, compact: true)));
         p.Children.Add(Panel(screen, 0, 16));
+        p.Children.Add(Note("Game mode tells a game from a full-screen video by how hard it works the graphics card. Show stats keeps a slim notch with GPU, CPU and memory use and the time. (Frame rates would need hooks inside games, which NotchWave doesn't do.)"));
         return p;
     }
 
