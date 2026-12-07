@@ -185,49 +185,6 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | Installer & updates | [Velopack](https://velopack.io), with a custom splash and GitHub Releases |
 | Release | GitHub Actions builds, packs and publishes on every version tag |
 
-<details>
-<summary><b>👩‍💻 Run from source</b></summary>
-
-```bash
-cd NotchWave
-dotnet run
-```
-
-Needs the .NET 8 SDK on Windows 10 1809+ or Windows 11.
-</details>
-
-<details>
-<summary><b>🗂️ Where things are</b></summary>
-
-| Folder | What's in it |
-|---|---|
-| `App.cs`, `Program.cs` | Start-up, single instance, tray, hotkeys, timers, lock |
-| `IslandWindow.cs`, `Views/` | The notch: shape, compact and expanded views, its tabs (`ClockView`, `LauncherView`, `PetView`, `SystemView`…) and the notch pet (`NotchPet`) |
-| `Main/MainWindow.cs` | The main window: dock, home page and every settings page |
-| `Desktop/` | Desktop layer (`DesktopLyricsWindow`, `WallpaperHost`), album scenes, the lyric canvas, every lyric style (one `…Scene` file each; `Chrome3D` is the 3D renderer), and the backgrounds (`SilkLayer`, `AuraLayer`, `WaterLayer`) |
-| `Lock/` | NotchWave Lock, other-screen covers, sounds |
-| `Media/` | Now playing, the lyric clock (`LyricClock`), album art found online (`ArtLookup`), cover colours, blur and black and white |
-| `Lyrics/` | LRC parsing, lrclib lookup and cache |
-| `Audio/`, `Moments/` | Volume and devices; volume, brightness and charging moments |
-| `Weather/` | Open-Meteo (MET Norway as backup), location finding |
-| `Tools/`, `Calendar/` | Timer, stopwatch and alarms; calendar link reading and reminders |
-| `Updates/` | In-app updates, shortcuts and uninstall registration (Velopack) |
-| `installer/`, `.github/workflows/release.yml` | Installer icon and splash; the release build |
-| `Native/` | Win32 calls, displays, full-screen, game (`GameWatch`) and idle detection, keep-awake, system stats, `RenderLoop`, `Motion` (the Effects setting) |
-| `Settings/` | Settings, saved in `%LOCALAPPDATA%\NotchWave\settings.json` (older files are upgraded as they load) |
-</details>
-
-<details>
-<summary><b>🚀 Releasing a version</b></summary>
-
-There's nothing to bump by hand: the version you release is the version. Either:
-
-- go to **GitHub → Actions → Release → Run workflow**, type the version (e.g. `0.2.0`) and run it; or
-- push a tag: `git tag v0.2.0`, then `git push origin v0.2.0`.
-
-GitHub Actions builds NotchWave on Windows, wraps it with Velopack (custom splash with a lime progress bar, no wizard) and publishes a release with the installer and the update packages. Installed copies pick the update up within a few hours, or straight away from **General → Updates**.
-</details>
-
 ## 📄 License
 
 NotchWave is licensed under the [MIT License](LICENSE). Copyright © 2026 Ayush Pandey.
