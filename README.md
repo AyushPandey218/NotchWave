@@ -185,9 +185,9 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | Installer & updates | [Velopack](https://velopack.io), with a custom splash and GitHub Releases |
 | Release | GitHub Actions builds, packs and publishes on every version tag |
 
-## 📄 License
+## 📄 Copyright
 
-NotchWave is licensed under the [MIT License](LICENSE). Copyright © 2026 Ayush Pandey.
+NotchWave is free to download and use. Copyright © 2026 Ayush Pandey. All rights reserved.
 
 ## 🙏 Credits
 
