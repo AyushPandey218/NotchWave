@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NotchWave · A Dynamic Island for Windows</title>
-<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced word-by-word lyrics in 20 styles on your desktop and lock screen, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
+<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced word-by-word lyrics in 30 styles on your desktop and lock screen, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
 <meta property="og:title" content="NotchWave · Windows, in tune.">
 <meta property="og:description" content="A Dynamic Island for Windows, with your lyrics on the notch, the desktop and the lock screen. Free.">
 <meta property="og:image" content="https://ayushpandey218.github.io/NotchWave/assets/social-preview.png">
@@ -315,9 +315,9 @@ footer a:hover{color:var(--ink)}
 <section>
   <div class="wrap">
     <div class="head rv">
-      <div class="caps">Lyrics, 20 ways</div>
+      <div class="caps">Lyrics, 30 ways</div>
       <h2>Every word,<br>right on time.</h2>
-      <p>Synced lyrics, lit up word by word, in twenty styles, from 3D liquid chrome to a spinning glass globe. On silk, an aura of the album's colours, black or white. ★ marks the hero styles.</p>
+      <p>Synced lyrics, lit up word by word, in thirty styles: 3D liquid chrome, a glass globe, words falling into a black hole, burning into embers, melting into each other, drifting in bubbles or gathering out of a spiral galaxy. Many are drawn by your graphics card. On silk, an aura of the album's colours, black or white, in any text colour. ★ marks the hero styles.</p>
     </div>
     <div class="tile img s6 rv" style="display:block">
       <img src="assets/styles.jpg" alt="Lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" loading="lazy">
@@ -404,8 +404,8 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('.rv').forEach(e => io.observe(e));
 
 // ----- the lyric styles marquee and chips -----
-const styles = ['Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Metro', 'Tiles', 'Swirl', 'Rush', 'String', 'Collage', 'Block', 'Origami', 'Typewriter', 'Glow', 'Slot', 'Bounce', 'Flip'];
-const heroes = new Set(['Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars']);
+const styles = ['Lines', 'Big Words', 'Black Hole', 'Portal', 'Galaxy', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Burn', 'Morph', 'Metro', 'Tiles', 'Swirl', 'Rush', 'Hologram', 'Ribbon', 'String', 'Collage', 'Block', 'Origami', 'Smoke', 'Kaleido', 'Graffiti', 'Bubbles', 'Cloud', 'Smear', 'Typewriter', 'Slot'];
+const heroes = new Set(['Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Black Hole', 'Portal', 'Galaxy']);
 const row = document.getElementById('styles');
 row.innerHTML = [...styles, ...styles].map(s => `<span class="${heroes.has(s) ? 'hero' : ''}">${s}</span>`).join('');
 document.getElementById('chips').innerHTML = styles.map(s => `<span class="chip ${heroes.has(s) ? 'lime' : ''}">${heroes.has(s) ? '★ ' : ''}${s}</span>`).join('');

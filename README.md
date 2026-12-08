@@ -65,7 +65,7 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>20 styles</b>, from 3D chrome to a spinning globe, each with its own typeface. Hindi included. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>30 styles</b>, from 3D chrome and a glass globe to a black hole, burning words and a spiral galaxy, many of them drawn by the graphics card, each with its own typeface and in any text colour you pick. Hindi included. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -113,9 +113,10 @@
 | Family | Styles |
 |---|---|
 | **Read along** | Lines · Typewriter · Tiles (a slot-machine reel per word) · Metro (a train route through the song) |
-| **Big & bold** | Big Words · Glow · Chrome (real 3D liquid metal) · Collage · Block |
-| **In motion** | Slot · Bounce · Flip · Rush (words fly out of the screen) · String · Origami |
+| **Big & bold** | Big Words · Smear (words whip in with a motion blur) · Chrome (real 3D liquid metal) · Collage · Block |
+| **In motion** | Slot · Rush (words fly out of the screen) · Portal (dive through each word's letter holes) · String · Origami · Cloud (a drifting cloud of words) |
 | **In 3D** | Lens · Fisheye · Swirl (a ring per word) · Globe (a spinning glass globe) |
+| **On the GPU** | Black Hole (words orbit and fall in) · Burn (words catch fire into embers) · Morph (each word melts into the next) · Hologram · Smoke · Kaleido · Ribbon (the lyrics on twisting silk, edge to edge) · Graffiti · Galaxy · Bubbles |
 | **In the sky** | Stars — words join up into constellations |
 
 On a **Black**, **White**, **Cover** (the album as flowing silk, with frosted edges) or **Aura** (a glow made of the album's own colours) background, in the album's palette or a colour you pick.
@@ -176,7 +177,7 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | App | C# · **WinUI 3** · .NET 8 · Windows App SDK 1.8 (unpackaged), built entirely in code without XAML |
 | Now playing | Windows media session controls (`GlobalSystemMediaTransportControls`) |
 | Motion | Composition animations, masks and 3D projection, on a frame loop in step with the display |
-| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome style, the silk Cover and the Aura glow, drawn into XAML |
+| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome, Globe and Rush styles and the GPU styles (Black Hole, Burn, Morph, Hologram, Smoke, Kaleido, Ribbon, Graffiti, Galaxy, Bubbles), the silk Cover and the Aura glow, drawn into XAML |
 | Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing, and a local cache |
 | Album art | The player's own, or Apple's public iTunes search when a browser sends none (artist and song only); website icons from the site itself |
 | Game mode | Windows' full-screen state and the per-app "GPU Engine" counters Task Manager uses |
