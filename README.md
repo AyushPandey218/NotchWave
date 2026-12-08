@@ -21,7 +21,7 @@
   &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
-  <a href="#-lyrics-20-ways">Lyric styles</a>
+  <a href="#-lyrics-34-ways">Lyric styles</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
 </p>
@@ -55,7 +55,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>🏝️ The notch</h3>
-      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into nine tabs: <b>Music</b> (cover, controls, lyrics), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Clock</b> (timers, the stopwatch and alarms), <b>Apps</b> (your pinned apps, folders and websites), <b>Pet</b>, <b>Privacy</b> (which apps use your camera and mic), <b>Devices</b> (the battery of everything connected) and <b>System</b> (CPU, GPU, memory and network, with a minute of history), plus a button that opens NotchWave. During a full-screen game, <b>game mode</b> shrinks it to GPU, CPU and memory use and the time, or hides it. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus.
+      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into nine tabs: <b>Music</b> (cover, controls, lyrics, and a wavy seek bar to drag through the song), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Clock</b> (timers, the stopwatch and alarms), <b>Apps</b> (your pinned apps, folders and websites), <b>Pet</b>, <b>Privacy</b> (which apps use your camera and mic), <b>Devices</b> (the battery of everything connected) and <b>System</b> (CPU, GPU, memory and network, with a minute of history), plus a button that opens NotchWave. During a full-screen game, <b>game mode</b> shrinks it to GPU, CPU and memory use and the time, or hides it. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus.
     </td>
     <td width="50%" valign="top">
       <h3>⚡ Moments</h3>
@@ -65,17 +65,17 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>30 styles</b>, from 3D chrome and a glass globe to a black hole, burning words and a spiral galaxy, many of them drawn by the graphics card, each with its own typeface and in any text colour you pick. Hindi included. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>34 styles</b>, from 3D chrome and a glass globe to a black hole, a gramophone pouring out the words and a rainy window, many of them drawn by the graphics card, each with its own typeface and in any text colour you pick. Hindi included. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
-      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. Every other monitor shows the album art and the song's progress on the same background. Pause for a few seconds and your normal wallpaper comes back.
+      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, a 3D <b>Gramophone</b> with a golden horn, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. Every other monitor shows the album art and the song's progress on the same background. Pause for a few seconds and your normal wallpaper comes back.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🔒 NotchWave Lock</h3>
-      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white. One background for the whole screen: Aura, Cover, Black, White, your desktop or a picture. Every other monitor shows the album and its progress on that same background. Lock and unlock clicks, like a phone; every other screen matches.
+      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white (and with Rain on Glass, rain on every screen). One background for the whole screen: Aura, Cover, Black, White, your desktop or a picture. Every other monitor shows the album and its progress on that same background. Lock and unlock clicks, like a phone; every other screen matches.
     </td>
     <td valign="top">
       <h3>🔊 Sound & weather</h3>
@@ -104,7 +104,7 @@
   </tr>
 </table>
 
-## 🎤 Lyrics, 20 ways
+## 🎤 Lyrics, 34 ways
 
 <p align="center">
   <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
@@ -113,13 +113,15 @@
 | Family | Styles |
 |---|---|
 | **Read along** | Lines · Typewriter · Tiles (a slot-machine reel per word) · Metro (a train route through the song) |
-| **Big & bold** | Big Words · Smear (words whip in with a motion blur) · Chrome (real 3D liquid metal) · Collage · Block |
+| **Big & bold** | Big Words · Smear (words whip in with a motion blur) · Chrome (real 3D liquid metal) · Collage · Ransom Note (every letter cut from a different magazine) · Block |
 | **In motion** | Slot · Rush (words fly out of the screen) · Portal (dive through each word's letter holes) · String · Origami · Cloud (a drifting cloud of words) |
 | **In 3D** | Lens · Fisheye · Swirl (a ring per word) · Globe (a spinning glass globe) |
 | **On the GPU** | Black Hole (words orbit and fall in) · Burn (words catch fire into embers) · Morph (each word melts into the next) · Hologram · Smoke · Kaleido · Ribbon (the lyrics on twisting silk, edge to edge) · Graffiti · Galaxy · Bubbles |
+| **Real things in 3D** | Gramophone (the words pour out of its golden horn) · Cassette (the lyrics printed on its tape, like film) |
+| **On the glass** | Rain on Glass (words written in the mist with a fingertip, drops running down) |
 | **In the sky** | Stars — words join up into constellations |
 
-On a **Black**, **White**, **Cover** (the album as flowing silk, with frosted edges) or **Aura** (a glow made of the album's own colours) background, in the album's palette or a colour you pick.
+On a **Black**, **White**, **Cover** (the album as flowing silk) or **Aura** (a glow made of the album's own colours) background, in the album's palette or a colour you pick.
 
 ## 🖼️ Desktop & lock screen
 
@@ -163,7 +165,7 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 |---|---|
 | Hover the notch | Open it |
 | Left-click the tray icon | Open NotchWave |
-| Right-click the tray icon | Lock · timer · stopwatch · alarms · hide the notch · check for updates · quit |
+| Right-click the tray icon | A menu: open · lock · notch on/off · timer · stopwatch · alarms · check for updates · quit |
 | Scroll over the open notch | Next or previous tab |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> | NotchWave Lock |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> | This song's lyrics 0.1 s earlier / later (remembered) |
@@ -177,7 +179,7 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | App | C# · **WinUI 3** · .NET 8 · Windows App SDK 1.8 (unpackaged), built entirely in code without XAML |
 | Now playing | Windows media session controls (`GlobalSystemMediaTransportControls`) |
 | Motion | Composition animations, masks and 3D projection, on a frame loop in step with the display |
-| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome, Globe and Rush styles and the GPU styles (Black Hole, Burn, Morph, Hologram, Smoke, Kaleido, Ribbon, Graffiti, Galaxy, Bubbles), the silk Cover and the Aura glow, drawn into XAML |
+| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome, Globe, Rush, Gramophone and Cassette styles and the GPU styles (Black Hole, Burn, Morph, Hologram, Smoke, Kaleido, Ribbon, Graffiti, Galaxy, Bubbles, Rain on Glass), the silk Cover and the Aura glow, drawn into XAML |
 | Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing, and a local cache |
 | Album art | The player's own, or Apple's public iTunes search when a browser sends none (artist and song only); website icons from the site itself |
 | Game mode | Windows' full-screen state and the per-app "GPU Engine" counters Task Manager uses |
