@@ -146,6 +146,8 @@ On a **Black**, **White**, **Cover** (the album as flowing silk) or **Aura** (a 
 
 Needs Windows 10 (1809) or Windows 11, x64.
 
+Something not working? **General → Help → Report a problem** opens a GitHub issue already filled in with your setup and the log, for you to finish and send.
+
 <details>
 <summary><b>Shortcuts and uninstalling</b></summary>
 
