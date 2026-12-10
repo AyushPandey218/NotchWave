@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NotchWave · A Dynamic Island for Windows</title>
-<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced word-by-word lyrics in 34 styles on your desktop and lock screen, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
+<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced word-by-word lyrics in 35 styles on your desktop and lock screen, snow that falls and settles on your desktop, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
 <meta property="og:title" content="NotchWave · Windows, in tune.">
 <meta property="og:description" content="A Dynamic Island for Windows, with your lyrics on the notch, the desktop and the lock screen. Free.">
 <meta property="og:image" content="https://ayushpandey218.github.io/NotchWave/assets/social-preview.png">
@@ -294,7 +294,7 @@ footer a:hover{color:var(--ink)}
         </div>
       </div>
 
-      <div class="tile img s3 rv"><div class="txt"><div class="ico"><svg><use href="#screens"/></svg></div><h3>A living desktop</h3><p>Turntable, Sleeve, a 3D Gramophone, Aura or full-screen lyrics behind your icons, and the album and progress on every other monitor.</p></div><img src="assets/desktop.jpg" alt="Turntable desktop" loading="lazy"></div>
+      <div class="tile img s3 rv"><div class="txt"><div class="ico"><svg><use href="#screens"/></svg></div><h3>A living desktop</h3><p>Turntable, Sleeve, a 3D Gramophone, Aura or full-screen lyrics behind your icons, and in winter, snow that falls over any wallpaper and settles on your windows, and the album and progress on every other monitor.</p></div><img src="assets/desktop.jpg" alt="Turntable desktop" loading="lazy"></div>
       <div class="tile img s3 rv"><div class="txt"><div class="ico"><svg><use href="#lock"/></svg></div><h3>A lock screen with a soul</h3><p>A big clock, the line being sung and the vinyl spinning, in black and white. Ctrl+Alt+L.</p></div><img src="assets/lock.jpg" alt="NotchWave Lock" loading="lazy"></div>
 
       <div class="tile s2 rv"><div class="ico"><svg><use href="#cal"/></svg></div><h3>Your day, in the notch</h3><p>Link your Google or Outlook calendar: "Lecture in 10 min", and a month view a scroll away.</p></div>
@@ -315,9 +315,9 @@ footer a:hover{color:var(--ink)}
 <section>
   <div class="wrap">
     <div class="head rv">
-      <div class="caps">Lyrics, 34 ways</div>
+      <div class="caps">Lyrics, 35 ways</div>
       <h2>Every word,<br>right on time.</h2>
-      <p>Synced lyrics, lit up word by word, in thirty-four styles: 3D liquid chrome, a glass globe, words falling into a black hole or burning into embers, pouring out of a gramophone's golden horn, printed on a cassette's tape, written in the mist on a rainy window or cut out of magazines like a ransom note. Many are drawn by your graphics card. On silk, an aura of the album's colours, black or white, in any text colour. ★ marks the hero styles.</p>
+      <p>Synced lyrics, lit up word by word, in thirty-five styles: 3D liquid chrome, a glass globe, words falling into a black hole or burning into embers, pouring out of a gramophone's golden horn, printed on a cassette's tape, written in the mist on a rainy window, cut out of magazines like a ransom note or glowing among tumbling 3D snowflakes. Many are drawn by your graphics card. On silk, an aura of the album's colours, black or white, in any text colour. ★ marks the hero styles.</p>
     </div>
     <div class="tile img s6 rv" style="display:block">
       <img src="assets/styles.jpg" alt="Lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" loading="lazy">
@@ -404,7 +404,7 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('.rv').forEach(e => io.observe(e));
 
 // ----- the lyric styles marquee and chips -----
-const styles = ['Lines', 'Big Words', 'Black Hole', 'Portal', 'Galaxy', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Burn', 'Morph', 'Metro', 'Tiles', 'Swirl', 'Rush', 'Hologram', 'Ribbon', 'String', 'Collage', 'Block', 'Origami', 'Smoke', 'Kaleido', 'Graffiti', 'Bubbles', 'Cloud', 'Smear', 'Typewriter', 'Slot', 'Gramophone', 'Cassette', 'Rain on Glass', 'Ransom Note'];
+const styles = ['Lines', 'Big Words', 'Black Hole', 'Portal', 'Galaxy', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Burn', 'Morph', 'Metro', 'Tiles', 'Swirl', 'Rush', 'Hologram', 'Ribbon', 'String', 'Collage', 'Block', 'Origami', 'Smoke', 'Kaleido', 'Graffiti', 'Bubbles', 'Cloud', 'Smear', 'Typewriter', 'Slot', 'Gramophone', 'Cassette', 'Rain on Glass', 'Ransom Note', 'Snow'];
 const heroes = new Set(['Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Black Hole', 'Portal', 'Galaxy']);
 const row = document.getElementById('styles');
 row.innerHTML = [...styles, ...styles].map(s => `<span class="${heroes.has(s) ? 'hero' : ''}">${s}</span>`).join('');

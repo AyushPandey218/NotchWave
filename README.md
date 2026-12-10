@@ -21,7 +21,7 @@
   &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
-  <a href="#-lyrics-34-ways">Lyric styles</a>
+  <a href="#-lyrics-35-ways">Lyric styles</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
 </p>
@@ -65,11 +65,11 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>34 styles</b>, from 3D chrome and a glass globe to a black hole, a gramophone pouring out the words and a rainy window, many of them drawn by the graphics card, each with its own typeface and in any text colour you pick. Hindi included. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>35 styles</b>, from 3D chrome and a glass globe to a black hole, a gramophone pouring out the words, a rainy window and falling snow, many of them drawn by the graphics card, each with its own typeface and in any text colour you pick. Hindi included. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
-      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, a 3D <b>Gramophone</b> with a golden horn, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. Every other monitor shows the album art and the song's progress on the same background. Pause for a few seconds and your normal wallpaper comes back.
+      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, a 3D <b>Gramophone</b> with a golden horn, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. Every other monitor shows the album art and the song's progress on the same background. Pause for a few seconds and your normal wallpaper comes back. In winter, turn on <b>Snowfall</b>: snow on your desktop all the time, over any wallpaper (live ones too) and every window but yours, swept along by your mouse, and <b>snow that settles</b> on your windows, the taskbar and your icons until you shake it off.
     </td>
   </tr>
   <tr>
@@ -104,7 +104,7 @@
   </tr>
 </table>
 
-## 🎤 Lyrics, 34 ways
+## 🎤 Lyrics, 35 ways
 
 <p align="center">
   <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
@@ -119,6 +119,7 @@
 | **On the GPU** | Black Hole (words orbit and fall in) · Burn (words catch fire into embers) · Morph (each word melts into the next) · Hologram · Smoke · Kaleido · Ribbon (the lyrics on twisting silk, edge to edge) · Graffiti · Galaxy · Bubbles |
 | **Real things in 3D** | Gramophone (the words pour out of its golden horn) · Cassette (the lyrics printed on its tape, like film) |
 | **On the glass** | Rain on Glass (words written in the mist with a fingertip, drops running down) |
+| **Winter** | Snow (3D snowflakes tumbling, fairy lights, words like a Christmas card) |
 | **In the sky** | Stars — words join up into constellations |
 
 On a **Black**, **White**, **Cover** (the album as flowing silk) or **Aura** (a glow made of the album's own colours) background, in the album's palette or a colour you pick.
@@ -181,7 +182,7 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | App | C# · **WinUI 3** · .NET 8 · Windows App SDK 1.8 (unpackaged), built entirely in code without XAML |
 | Now playing | Windows media session controls (`GlobalSystemMediaTransportControls`) |
 | Motion | Composition animations, masks and 3D projection, on a frame loop in step with the display |
-| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome, Globe, Rush, Gramophone and Cassette styles and the GPU styles (Black Hole, Burn, Morph, Hologram, Smoke, Kaleido, Ribbon, Graffiti, Galaxy, Bubbles, Rain on Glass), the silk Cover and the Aura glow, drawn into XAML |
+| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome, Globe, Rush, Gramophone and Cassette styles and the GPU styles (Black Hole, Burn, Morph, Hologram, Smoke, Kaleido, Ribbon, Graffiti, Galaxy, Bubbles, Rain on Glass, Snow), the snowfall, the silk Cover and the Aura glow, drawn into XAML |
 | Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing, and a local cache |
 | Album art | The player's own, or Apple's public iTunes search when a browser sends none (artist and song only); website icons from the site itself |
 | Game mode | Windows' full-screen state and the per-app "GPU Engine" counters Task Manager uses |
