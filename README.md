@@ -21,7 +21,7 @@
   &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
-  <a href="#-lyrics-42-ways">Lyric styles</a>
+  <a href="#-lyrics-45-ways">Lyric styles</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
 </p>
@@ -65,7 +65,7 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>42 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and pick a colour or use the album palette. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>45 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -104,7 +104,7 @@
   </tr>
 </table>
 
-## 🎤 Lyrics, 42 ways
+## 🎤 Lyrics, 45 ways
 
 <p align="center">
   <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
@@ -112,18 +112,20 @@
 
 Browse the covers in **Lyrics**, filter by family and star a style to keep it in **★ Saved**. The centre cover plays a live preview.
 
+In **Autumn**, maple leaves drift across the lyrics. **Infinite Zoom** takes you through a tunnel of words. **Dolly Zoom** keeps the current word steady as the lettering behind it stretches away.
+
 **Sakura** shows one line at a time in floral lettering as petals fall across your monitors. **Sky Lanterns** carries each word on a glowing 3D lantern. Pick a colour or let the album cover set the glow. The words switch between light and dark to stay readable.
 
 | Family | Styles |
 |---|---|
-| **Nature** | Sakura · Sky Lanterns · Snow · Rain on Glass · Stars · Cloud · Bubbles |
+| **Nature** | Sakura · Sky Lanterns · Autumn · Snow · Rain on Glass · Stars · Cloud · Bubbles |
 | **Type** | Lines · Big Words · Typewriter · Block · Tiles · Ransom Note · Collage · Messages |
-| **Motion** | Rush · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
+| **Motion** | Infinite Zoom · Dolly Zoom · Rush · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
 | **3D** | Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
 | **Effects** | Galaxy · Black Hole · Burn · Hologram · Smoke · Morph · Kaleido · Graffiti |
 | **Retro** | Code Rain · ASCII Wave · ASCII Cover · LED Board |
 
-On a **Black**, **White**, **Cover** (the album as flowing silk) or **Aura** (a glow made of the album's own colours) background, in the album's palette or a colour you pick.
+Choose **Small**, **Medium** or **Large** in any style. **Black** backgrounds use white lyrics and **White** backgrounds use dark lyrics. **Cover** and **Aura** bring out richer colours from the album artwork, or you can pick your own colour.
 
 ## 🖼️ Desktop & lock screen
 

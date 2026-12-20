@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NotchWave · A Dynamic Island for Windows</title>
-<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced lyrics in 42 styles on your desktop and lock screen, snow that falls and settles on your desktop, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
+<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced lyrics in 45 styles on your desktop and lock screen, snow that falls and settles on your desktop, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
 <meta property="og:title" content="NotchWave · Windows, in tune.">
 <meta property="og:description" content="A Dynamic Island for Windows, with your lyrics on the notch, the desktop and the lock screen. Free.">
 <meta property="og:image" content="https://ayushpandey218.github.io/NotchWave/assets/social-preview.png">
@@ -315,10 +315,11 @@ footer a:hover{color:var(--ink)}
 <section>
   <div class="wrap">
     <div class="head rv">
-      <div class="caps">Lyrics, 42 ways</div>
+      <div class="caps">Lyrics, 45 ways</div>
       <h2>Every word,<br>right on time.</h2>
-      <p>Flip through 42 covers, preview a style and star your favourites. Find Sakura and Sky Lanterns under Nature. ★ marks our picks below.</p>
-      <p><strong>Sakura</strong> reveals each line in floral lettering as petals drift across your screens. In <strong>Sky Lanterns</strong>, each word floats into view on a glowing 3D lantern. Choose the glow yourself or match it to the album art.</p>
+      <p>Flip through 45 covers, preview a style and star your favourites. Try falling maple leaves in <strong>Autumn</strong> or fly through a tunnel of words in <strong>Infinite Zoom</strong>. In <strong>Dolly Zoom</strong>, the word stays steady while the scene stretches behind it. ★ marks our picks below.</p>
+      <p><strong>Sakura</strong> reveals each line in floral lettering as petals drift across your screens. In <strong>Sky Lanterns</strong>, each word floats into view on a glowing 3D lantern.</p>
+      <p>Choose Small, Medium or Large in every style. Lyrics turn white on Black and dark on White. Cover and Aura use richer album colours or a colour you pick.</p>
     </div>
     <div class="tile img s6 rv" style="display:block">
       <img src="assets/styles.jpg" alt="Lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" loading="lazy">
@@ -405,8 +406,8 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('.rv').forEach(e => io.observe(e));
 
 // ----- the lyric styles marquee and chips -----
-const styles = ['Sakura', 'Sky Lanterns', 'Lines', 'Big Words', 'Black Hole', 'Portal', 'Galaxy', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Burn', 'Morph', 'Metro', 'Tiles', 'Swirl', 'Rush', 'Hologram', 'Ribbon', 'String', 'Collage', 'Block', 'Origami', 'Smoke', 'Kaleido', 'Graffiti', 'Bubbles', 'Cloud', 'Smear', 'Typewriter', 'Slot', 'Gramophone', 'Cassette', 'Rain on Glass', 'Ransom Note', 'Snow', 'Messages', 'Code Rain', 'ASCII Wave', 'ASCII Cover', 'LED Board'];
-const heroes = new Set(['Sakura', 'Sky Lanterns', 'Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Black Hole', 'Portal', 'Galaxy']);
+const styles = ['Autumn', 'Infinite Zoom', 'Dolly Zoom', 'Sakura', 'Sky Lanterns', 'Lines', 'Big Words', 'Black Hole', 'Portal', 'Galaxy', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Burn', 'Morph', 'Metro', 'Tiles', 'Swirl', 'Rush', 'Hologram', 'Ribbon', 'String', 'Collage', 'Block', 'Origami', 'Smoke', 'Kaleido', 'Graffiti', 'Bubbles', 'Cloud', 'Smear', 'Typewriter', 'Slot', 'Gramophone', 'Cassette', 'Rain on Glass', 'Ransom Note', 'Snow', 'Messages', 'Code Rain', 'ASCII Wave', 'ASCII Cover', 'LED Board'];
+const heroes = new Set(['Autumn', 'Infinite Zoom', 'Dolly Zoom', 'Sakura', 'Sky Lanterns', 'Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Black Hole', 'Portal', 'Galaxy']);
 const row = document.getElementById('styles');
 row.innerHTML = [...styles, ...styles].map(s => `<span class="${heroes.has(s) ? 'hero' : ''}">${s}</span>`).join('');
 document.getElementById('chips').innerHTML = styles.map(s => `<span class="chip ${heroes.has(s) ? 'lime' : ''}">${heroes.has(s) ? '★ ' : ''}${s}</span>`).join('');
