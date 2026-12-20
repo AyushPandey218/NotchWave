@@ -21,7 +21,7 @@
   &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
-  <a href="#-lyrics-40-ways">Lyric styles</a>
+  <a href="#-lyrics-42-ways">Lyric styles</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
 </p>
@@ -65,7 +65,7 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). <b>40 styles</b>, from 3D chrome and a glass globe to a black hole, a gramophone pouring out the words, a rainy window, falling snow, a chat in bubbles and code raining down the screen, many of them drawn by the graphics card, each with its own typeface and in any text colour you pick. Hindi included. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>42 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and pick a colour or use the album palette. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -104,25 +104,24 @@
   </tr>
 </table>
 
-## 🎤 Lyrics, 40 ways
+## 🎤 Lyrics, 42 ways
 
 <p align="center">
   <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
 </p>
 
+Browse the covers in **Lyrics**, filter by family and star a style to keep it in **★ Saved**. The centre cover plays a live preview.
+
+**Sakura** shows one line at a time in floral lettering as petals fall across your monitors. **Sky Lanterns** carries each word on a glowing 3D lantern. Pick a colour or let the album cover set the glow. The words switch between light and dark to stay readable.
+
 | Family | Styles |
 |---|---|
-| **Read along** | Lines · Typewriter · Tiles (a slot-machine reel per word) · Metro (a train route through the song) |
-| **Big & bold** | Big Words · Smear (words whip in with a motion blur) · Chrome (real 3D liquid metal) · Collage · Ransom Note (every letter cut from a different magazine) · Block |
-| **In motion** | Slot · Rush (words fly out of the screen) · Portal (dive through each word's letter holes) · String · Origami · Cloud (a drifting cloud of words) |
-| **In 3D** | Lens · Fisheye · Swirl (a ring per word) · Globe (a spinning glass globe) |
-| **On the GPU** | Black Hole (words orbit and fall in) · Burn (words catch fire into embers) · Morph (each word melts into the next) · Hologram · Smoke · Kaleido · Ribbon (the lyrics on twisting silk, edge to edge) · Graffiti · Galaxy · Bubbles |
-| **Real things in 3D** | Gramophone (the words pour out of its golden horn) · Cassette (the lyrics printed on its tape, like film) |
-| **On the glass** | Rain on Glass (words written in the mist with a fingertip, drops running down) |
-| **Winter** | Snow (3D snowflakes tumbling, fairy lights, words like a Christmas card) |
-| **In a chat** | Messages (the song as texts between two people, in bubbles) |
-| **Retro** | Code Rain (the line freezes out of falling characters) · ASCII Wave · ASCII Cover (your album drawn in characters, each word carved in) · LED Board (a scrolling dot-matrix sign) |
-| **In the sky** | Stars — words join up into constellations |
+| **Nature** | Sakura · Sky Lanterns · Snow · Rain on Glass · Stars · Cloud · Bubbles |
+| **Type** | Lines · Big Words · Typewriter · Block · Tiles · Ransom Note · Collage · Messages |
+| **Motion** | Rush · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
+| **3D** | Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
+| **Effects** | Galaxy · Black Hole · Burn · Hologram · Smoke · Morph · Kaleido · Graffiti |
+| **Retro** | Code Rain · ASCII Wave · ASCII Cover · LED Board |
 
 On a **Black**, **White**, **Cover** (the album as flowing silk) or **Aura** (a glow made of the album's own colours) background, in the album's palette or a colour you pick.
 
@@ -184,7 +183,7 @@ All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your se
 | App | C# · **WinUI 3** · .NET 8 · Windows App SDK 1.8 (unpackaged), built entirely in code without XAML |
 | Now playing | Windows media session controls (`GlobalSystemMediaTransportControls`) |
 | Motion | Composition animations, masks and 3D projection, on a frame loop in step with the display |
-| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome, Globe, Rush, Gramophone and Cassette styles and the GPU styles (Black Hole, Burn, Morph, Hologram, Smoke, Kaleido, Ribbon, Graffiti, Galaxy, Bubbles, Rain on Glass, Snow, and the four retro character-grid styles), the snowfall, the silk Cover and the Aura glow, drawn into XAML |
+| 3D & backgrounds | Direct3D 11 via [Vortice](https://github.com/amerkoleci/Vortice.Windows): the 3D Chrome, Globe, Rush, Gramophone, Cassette and Sky Lanterns styles and the GPU styles (Black Hole, Burn, Morph, Hologram, Smoke, Kaleido, Ribbon, Graffiti, Galaxy, Bubbles, Rain on Glass, Snow, and the four retro character-grid styles), the snowfall, the silk Cover and the Aura glow, drawn into XAML |
 | Lyrics | [lrclib.net](https://lrclib.net), with enhanced LRC parsed for word timing, and a local cache |
 | Album art | The player's own, or Apple's public iTunes search when a browser sends none (artist and song only); website icons from the site itself |
 | Game mode | Windows' full-screen state and the per-app "GPU Engine" counters Task Manager uses |
