@@ -21,7 +21,7 @@
   &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
-  <a href="#-lyrics-45-ways">Lyric styles</a>
+  <a href="#-lyrics-50-ways">Lyric styles</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
 </p>
@@ -65,7 +65,7 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>45 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>50 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -79,7 +79,7 @@
     </td>
     <td valign="top">
       <h3>🔊 Sound & weather</h3>
-      Switch output devices and set master and per-app volume with live meters. The weather finds your city on its own, through Windows location or your connection.
+      Open <b>Settings → Sound</b> to switch output devices and set master and per-app volume with live meters. <b>Settings → Weather</b> finds your city on its own, through Windows location or your connection.
     </td>
   </tr>
   <tr>
@@ -99,18 +99,22 @@
     </td>
     <td valign="top">
       <h3>🔄 Updates itself</h3>
-      Checks NotchWave's GitHub releases every few hours (never stuck: a check gives up cleanly), downloads a new version quietly and lets you restart into it, from the tray or from <b>General → Updates</b>.
+      Checks NotchWave's GitHub releases every few hours (never stuck: a check gives up cleanly), downloads a new version quietly and lets you restart into it, from the tray or from <b>Settings → Updates</b>.
     </td>
   </tr>
 </table>
 
-## 🎤 Lyrics, 45 ways
+## 🎤 Lyrics, 50 ways
 
 <p align="center">
   <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
 </p>
 
 Browse the covers in **Lyrics**, filter by family and star a style to keep it in **★ Saved**. The centre cover plays a live preview.
+
+**The Architect** builds each word from tiny lyrics from the song, then zooms into the next word. **Shutter Speed** swaps words in alternating horizontal strips. Find both in **Motion**.
+
+In **3D**, **Floating Type** rolls words vertically, **Perspective** moves lyrics along the walls of a room and **Möbius** carries them around a twisting loop.
 
 In **Autumn**, maple leaves drift across the lyrics. **Infinite Zoom** takes you through a tunnel of words. **Dolly Zoom** keeps the current word steady as the lettering behind it stretches away.
 
@@ -120,10 +124,18 @@ In **Autumn**, maple leaves drift across the lyrics. **Infinite Zoom** takes you
 |---|---|
 | **Nature** | Sakura · Sky Lanterns · Autumn · Snow · Rain on Glass · Stars · Cloud · Bubbles |
 | **Type** | Lines · Big Words · Typewriter · Block · Tiles · Ransom Note · Collage · Messages |
-| **Motion** | Infinite Zoom · Dolly Zoom · Rush · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
-| **3D** | Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
+| **Motion** | The Architect · Shutter Speed · Infinite Zoom · Dolly Zoom · Rush · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
+| **3D** | Möbius · Perspective · Floating Type · Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
 | **Effects** | Galaxy · Black Hole · Burn · Hologram · Smoke · Morph · Kaleido · Graffiti |
 | **Retro** | Code Rain · ASCII Wave · ASCII Cover · LED Board |
+
+### Edge Lighting
+
+Open **Edge Lighting** to preview four ways to light the edges of your screen during lyrics. **Steady** keeps an even glow, **Flow** travels clockwise, **Ocean** widens and recedes in waves, and **Halo** moves a highlight around a continuous border.
+
+Choose **Album**, **Custom** or **Rainbow**, then adjust brightness and width. Enable desktop and NotchWave lock screen lyrics independently. **All monitors** extends the glow without repeating the words. The light fades in once and stays on across lines. With **Settings → Performance → Effects** set to **Light**, the glow stays steady.
+
+### Lyric size and colour
 
 Choose **Small**, **Medium** or **Large** in any style. **Black** backgrounds use white lyrics and **White** backgrounds use dark lyrics. **Cover** and **Aura** bring out richer colours from the album artwork, or you can pick your own colour.
 
@@ -150,7 +162,7 @@ Choose **Small**, **Medium** or **Large** in any style. **Black** backgrounds us
 
 Needs Windows 10 (1809) or Windows 11, x64.
 
-Something not working? **General → Help → Report a problem** opens a GitHub issue already filled in with your setup and the log, for you to finish and send.
+Something not working? **Settings → Help → Report a problem** opens a GitHub issue already filled in with your setup and the log, for you to finish and send.
 
 <details>
 <summary><b>Shortcuts and uninstalling</b></summary>
@@ -160,7 +172,7 @@ Something not working? **General → Help → Report a problem** opens a GitHub 
 **Uninstall.** Use any of these:
 - **Windows Settings → Apps → Installed apps → NotchWave → Uninstall**
 - Control Panel's **Programs and Features**
-- **General → Uninstall NotchWave** inside the app
+- **Settings → Uninstall NotchWave** inside the app
 
 All three use Velopack's bundled uninstaller (`Update.exe --uninstall`). Your settings and lyric cache are kept. Installed builds repair a missing Control Panel entry on startup.
 </details>
