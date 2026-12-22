@@ -65,7 +65,7 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Synced from <a href="https://lrclib.net">lrclib.net</a> and timed to the word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>50 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Create your own in <b>Lyrics Studio</b> or use synced lyrics from <a href="https://lrclib.net">lrclib.net</a>. Timing follows each word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>50 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -128,6 +128,16 @@ In **Autumn**, maple leaves drift across the lyrics. **Infinite Zoom** takes you
 | **3D** | Möbius · Perspective · Floating Type · Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
 | **Effects** | Galaxy · Black Hole · Burn · Hologram · Smoke · Morph · Kaleido · Graffiti |
 | **Retro** | Code Rain · ASCII Wave · ASCII Cover · LED Board |
+
+### Lyrics Studio
+
+If lyrics are missing or the timing is off, open **Lyrics → Lyrics Studio** in the main window. Start with the current song or open a local audio file from **My lyrics**.
+
+1. **Write** one line at a time or paste the whole song. Press **Enter** for a new line. Drafts save automatically on this PC.
+2. **Focus** on one line or one word at a time. Press **Enter** to play and tap **Space** when the highlighted line or word starts. **Backspace** undoes a cue. **← / →** seek five seconds where the player supports it. Local files also support half and three-quarter speed.
+3. Choose **Use lyrics** to save the timing, then **Back to Lyrics** to choose a style. Your saved version takes priority over cached and online lyrics. Choose **Restore original** in **My lyrics** to switch back.
+
+Import or export TXT, LRC, enhanced LRC (.elrc) and SRT. Drafts and finished songs stay in `%LOCALAPPDATA%\NotchWave\LyricsStudio`.
 
 ### Edge Lighting
 
