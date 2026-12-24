@@ -21,7 +21,7 @@
   &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
-  <a href="#-lyrics-50-ways">Lyric styles</a>
+  <a href="#-lyrics-53-ways">Lyric styles</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
 </p>
@@ -65,17 +65,17 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Create your own in <b>Lyrics Studio</b> or use synced lyrics from <a href="https://lrclib.net">lrclib.net</a>. Timing follows each word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>50 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Create your own in <b>Lyrics Studio</b> or use synced lyrics from <a href="https://lrclib.net">lrclib.net</a>. Timing follows each word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>53 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
-      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, a 3D <b>Gramophone</b> with a golden horn, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. Every other monitor shows the album art and the song's progress on the same background, or keep the main screen plain black or white. It fades in when the music starts, and a few seconds after you pause it fades back to your normal wallpaper. In winter, turn on <b>Snowfall</b>: snow on your desktop all the time, over any wallpaper (live ones too) and every window but yours, swept along by your mouse, and <b>snow that settles</b> on your windows, the taskbar and your icons until you shake it off.
+      While music plays, a layer slides in behind your icons: a spinning <b>Turntable</b>, a record pulled from its <b>Sleeve</b>, a 3D <b>Gramophone</b> with a golden horn, an <b>Aura</b> of the album's colours, or full-screen <b>Lyrics</b>, at the size you like. By default, other monitors show the album art and the song's progress on the same background, or keep the main screen plain black or white. It fades in when the music starts, and a few seconds after you pause it fades back to your normal wallpaper. In winter, turn on <b>Snowfall</b>: snow on your desktop all the time, over any wallpaper (live ones too) and every window but yours, swept along by your mouse, and <b>snow that settles</b> on restored windows, visible desktop icons and every taskbar. Move slowly through taskbar snow to roll a snowball. Swipe quickly across it to burst it into powder.
     </td>
   </tr>
   <tr>
     <td valign="top">
       <h3>🔒 NotchWave Lock</h3>
-      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white (and with Rain on Glass, rain on every screen). One background for the whole screen: Aura, Cover, Black, White, your desktop or a picture. Every other monitor shows the album and its progress on that same background. Lock and unlock clicks, like a phone; every other screen matches.
+      <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white (and with Rain on Glass, rain on every screen). One background for the whole screen: Aura, Cover, Black, White, your desktop or a picture. By default, other monitors show the album and its progress on that same background. Lock and unlock clicks, like a phone; every other screen matches.
     </td>
     <td valign="top">
       <h3>🔊 Sound & weather</h3>
@@ -104,13 +104,23 @@
   </tr>
 </table>
 
-## 🎤 Lyrics, 50 ways
+## 🎤 Lyrics, 53 ways
 
 <p align="center">
   <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
 </p>
 
-Browse the covers in **Lyrics**, filter by family and star a style to keep it in **★ Saved**. The centre cover plays a live preview.
+Browse the covers in **Lyrics**, filter by family and star a style to keep it in **★ Saved**. The centre cover plays a live preview. All page numbers stay visible, with the current page highlighted.
+
+**Rosefall** carries each word on a petal from left to right across every desktop display. Choose your own petal colour or use the album palette on Cover and Aura.
+
+**Tunnel Rush** sends bold words through expanding frames. **Pressure** puts the current word between two translucent bands scrolling in opposite directions.
+
+<p align="center">
+  <img src="docs/assets/Rosefall.jpg" width="32%" alt="Rosefall">
+  <img src="docs/assets/TunnelRush.jpg" width="32%" alt="Tunnel Rush">
+  <img src="docs/assets/Pressure.jpg" width="32%" alt="Pressure">
+</p>
 
 **The Architect** builds each word from tiny lyrics from the song, then zooms into the next word. **Shutter Speed** swaps words in alternating horizontal strips. Find both in **Motion**.
 
@@ -122,9 +132,9 @@ In **Autumn**, maple leaves drift across the lyrics. **Infinite Zoom** takes you
 
 | Family | Styles |
 |---|---|
-| **Nature** | Sakura · Sky Lanterns · Autumn · Snow · Rain on Glass · Stars · Cloud · Bubbles |
+| **Nature** | Rosefall · Sakura · Sky Lanterns · Autumn · Snow · Rain on Glass · Stars · Cloud · Bubbles |
 | **Type** | Lines · Big Words · Typewriter · Block · Tiles · Ransom Note · Collage · Messages |
-| **Motion** | The Architect · Shutter Speed · Infinite Zoom · Dolly Zoom · Rush · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
+| **Motion** | Tunnel Rush · Pressure · The Architect · Shutter Speed · Infinite Zoom · Dolly Zoom · Rush · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
 | **3D** | Möbius · Perspective · Floating Type · Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
 | **Effects** | Galaxy · Black Hole · Burn · Hologram · Smoke · Morph · Kaleido · Graffiti |
 | **Retro** | Code Rain · ASCII Wave · ASCII Cover · LED Board |
