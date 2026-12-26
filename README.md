@@ -21,7 +21,7 @@
   &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
-  <a href="#-lyrics-57-ways">Lyric styles</a>
+  <a href="#-lyrics-60-ways">Lyric styles</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
 </p>
@@ -65,7 +65,7 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Create your own in <b>Lyrics Studio</b> or use synced lyrics from <a href="https://lrclib.net">lrclib.net</a>. Timing follows each word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>57 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Create your own in <b>Lyrics Studio</b> or use synced lyrics from <a href="https://lrclib.net">lrclib.net</a>. Timing follows each word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>60 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -104,7 +104,7 @@
   </tr>
 </table>
 
-## 🎤 Lyrics, 57 ways
+## 🎤 Lyrics, 60 ways
 
 <p align="center">
   <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
@@ -112,7 +112,19 @@
 
 Browse the covers in **Lyrics**, filter by family and star a style to keep it in **★ Saved**. The centre cover plays a live preview. All page numbers stay visible, with the current page highlighted.
 
-### New in [0.2.2](https://github.com/AyushPandey218/NotchWave/releases/tag/v0.2.2)
+### New in [0.2.3](https://github.com/AyushPandey218/NotchWave/releases/tag/v0.2.3)
+
+**Time Freeze** is our 60th lyric style. In **Lyrics → 3D**, watch the camera orbit suspended letters until they line up into a word. Quick verses get short turns and slower passages get wider sweeps.
+
+In **Motion**, **Bubble Wave** sends a ripple through rounded letters as they appear one by one. **−Z** keeps up to four earlier words floating above the current word. All three follow your lyric colour and size settings.
+
+<p align="center">
+  <img src="docs/assets/TimeFreeze.jpg" width="32%" alt="Time Freeze">
+  <img src="docs/assets/BubbleWave.jpg" width="32%" alt="Bubble Wave">
+  <img src="docs/assets/MinusZ.jpg" width="32%" alt="−Z">
+</p>
+
+### Camera moves and transitions
 
 In **Match Cut**, a shared letter holds the two words together as the others rotate into place. **Aperture** follows the lyrics through a moving window cut into a black screen.
 
@@ -153,8 +165,8 @@ In **Autumn**, maple leaves drift across the lyrics. **Infinite Zoom** takes you
 |---|---|
 | **Nature** | Rosefall · Sakura · Sky Lanterns · Autumn · Snow · Rain on Glass · Stars · Cloud · Bubbles |
 | **Type** | Lines · Big Words · Typewriter · Block · Tiles · Ransom Note · Collage · Messages |
-| **Motion** | Match Cut · Word Atlas · Infinite Canvas · Aperture · Tunnel Rush · Pressure · The Architect · Shutter Speed · Infinite Zoom · Dolly Zoom · Z-Axis · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
-| **3D** | Möbius · Perspective · Floating Type · Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
+| **Motion** | Bubble Wave · −Z · Match Cut · Word Atlas · Infinite Canvas · Aperture · Tunnel Rush · Pressure · The Architect · Shutter Speed · Infinite Zoom · Dolly Zoom · Z-Axis · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
+| **3D** | Time Freeze · Möbius · Perspective · Floating Type · Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
 | **Effects** | Galaxy · Black Hole · Burn · Hologram · Smoke · Morph · Kaleido · Graffiti |
 | **Retro** | Code Rain · ASCII Wave · ASCII Cover · LED Board |
 
