@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NotchWave · A Dynamic Island for Windows</title>
-<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced lyrics in 61 styles on your desktop and lock screen, snow that falls and settles on your desktop, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
+<meta name="description" content="NotchWave puts a Dynamic Island on Windows: your music in a notch, synced lyrics in 62 styles on your desktop and lock screen, snow that falls and settles on your desktop, quick controls, a calendar, timers and alarms, a quick launcher, game mode, system stats, camera and mic dots, device batteries and a 3D notch pet you can dress up. Free.">
 <meta property="og:title" content="NotchWave · Windows, in tune.">
 <meta property="og:description" content="A Dynamic Island for Windows, with your lyrics on the notch, the desktop and the lock screen. Free.">
 <meta property="og:image" content="https://ayushpandey218.github.io/NotchWave/assets/social-preview.png">
@@ -322,9 +322,11 @@ footer a:hover{color:var(--ink)}
       <p>Choose <strong>Use lyrics</strong> to hear your song with your own timing the next time it plays. Import and export TXT, LRC, ELRC and SRT.</p>
     </div>
     <div class="head rv">
-      <div class="caps">Lyrics, 61 ways</div>
+      <div class="caps">Lyrics, 62 ways</div>
       <h2>Every word,<br>right on time.</h2>
-      <p>Preview all 61 styles in Cinema, star your favourites or press Ctrl+K to search. ★ marks our picks below.</p>
+      <p>Preview all 62 styles in Cinema, star your favourites or press Ctrl+K to search. ★ marks our picks below.</p>
+      <p><strong>Unfold</strong> brings each line in as a notification card. Follow the highlighted word while the last two lines settle underneath.</p>
+      <img src="assets/Unfold.jpg" width="384" style="max-width:100%;height:auto;border-radius:16px" alt="Unfold showing three stacked lyric cards" loading="lazy">
       <p><strong>Source Code</strong> types each lyric into a scrolling editor. Follow the cursor through JavaScript, Python, CSS and comments. Sometimes the next line appears in a diagnostic popup.</p>
       <div style="display:flex;gap:2%;margin:20px 0">
         <img src="assets/SourceCode.png" width="49%" alt="A lyric typed into a JavaScript string" loading="lazy">
@@ -445,8 +447,8 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 document.querySelectorAll('.rv').forEach(e => io.observe(e));
 
 // ----- the lyric styles marquee and chips -----
-const styles = ['Source Code', 'Time Freeze', 'Bubble Wave', '−Z', 'Match Cut', 'Word Atlas', 'Infinite Canvas', 'Aperture', 'Z-Axis', 'Rosefall', 'Tunnel Rush', 'Pressure', 'The Architect', 'Shutter Speed', 'Floating Type', 'Perspective', 'Möbius', 'Autumn', 'Infinite Zoom', 'Dolly Zoom', 'Sakura', 'Sky Lanterns', 'Lines', 'Big Words', 'Black Hole', 'Portal', 'Galaxy', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Burn', 'Morph', 'Metro', 'Tiles', 'Swirl', 'Hologram', 'Ribbon', 'String', 'Collage', 'Block', 'Origami', 'Smoke', 'Kaleido', 'Graffiti', 'Bubbles', 'Cloud', 'Smear', 'Typewriter', 'Slot', 'Gramophone', 'Cassette', 'Rain on Glass', 'Ransom Note', 'Snow', 'Messages', 'Code Rain', 'ASCII Wave', 'ASCII Cover', 'LED Board'];
-const heroes = new Set(['Source Code', 'Time Freeze', 'Bubble Wave', '−Z', 'Match Cut', 'Word Atlas', 'Infinite Canvas', 'Aperture', 'Z-Axis', 'Rosefall', 'Tunnel Rush', 'Pressure', 'The Architect', 'Shutter Speed', 'Floating Type', 'Perspective', 'Möbius', 'Autumn', 'Infinite Zoom', 'Dolly Zoom', 'Sakura', 'Sky Lanterns', 'Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Black Hole', 'Portal', 'Galaxy']);
+const styles = ['Unfold', 'Source Code', 'Time Freeze', 'Bubble Wave', '−Z', 'Match Cut', 'Word Atlas', 'Infinite Canvas', 'Aperture', 'Z-Axis', 'Rosefall', 'Tunnel Rush', 'Pressure', 'The Architect', 'Shutter Speed', 'Floating Type', 'Perspective', 'Möbius', 'Autumn', 'Infinite Zoom', 'Dolly Zoom', 'Sakura', 'Sky Lanterns', 'Lines', 'Big Words', 'Black Hole', 'Portal', 'Galaxy', 'Lens', 'Fisheye', 'Stars', 'Chrome', 'Globe', 'Burn', 'Morph', 'Metro', 'Tiles', 'Swirl', 'Hologram', 'Ribbon', 'String', 'Collage', 'Block', 'Origami', 'Smoke', 'Kaleido', 'Graffiti', 'Bubbles', 'Cloud', 'Smear', 'Typewriter', 'Slot', 'Gramophone', 'Cassette', 'Rain on Glass', 'Ransom Note', 'Snow', 'Messages', 'Code Rain', 'ASCII Wave', 'ASCII Cover', 'LED Board'];
+const heroes = new Set(['Unfold', 'Source Code', 'Time Freeze', 'Bubble Wave', '−Z', 'Match Cut', 'Word Atlas', 'Infinite Canvas', 'Aperture', 'Z-Axis', 'Rosefall', 'Tunnel Rush', 'Pressure', 'The Architect', 'Shutter Speed', 'Floating Type', 'Perspective', 'Möbius', 'Autumn', 'Infinite Zoom', 'Dolly Zoom', 'Sakura', 'Sky Lanterns', 'Lines', 'Big Words', 'Lens', 'Fisheye', 'Stars', 'Black Hole', 'Portal', 'Galaxy']);
 const row = document.getElementById('styles');
 row.innerHTML = [...styles, ...styles].map(s => `<span class="${heroes.has(s) ? 'hero' : ''}">${s}</span>`).join('');
 document.getElementById('chips').innerHTML = styles.map(s => `<span class="chip ${heroes.has(s) ? 'lime' : ''}">${heroes.has(s) ? '★ ' : ''}${s}</span>`).join('');
