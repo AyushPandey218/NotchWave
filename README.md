@@ -21,7 +21,7 @@
   &nbsp;·&nbsp;
   <a href="#-features">Features</a>
   &nbsp;·&nbsp;
-  <a href="#-lyrics-60-ways">Lyric styles</a>
+  <a href="#-lyrics-61-ways">Lyric styles</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/AyushPandey218/NotchWave/releases">What's new</a>
 </p>
@@ -55,7 +55,7 @@
   <tr>
     <td width="50%" valign="top">
       <h3>🏝️ The notch</h3>
-      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into nine tabs: <b>Music</b> (cover, controls, lyrics, and a wavy seek bar to drag through the song), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Clock</b> (timers, the stopwatch and alarms), <b>Apps</b> (your pinned apps, folders and websites), <b>Pet</b>, <b>Privacy</b> (which apps use your camera and mic), <b>Devices</b> (the battery of everything connected) and <b>System</b> (CPU, GPU, memory and network, with a minute of history), plus a button that opens NotchWave. During a full-screen game, <b>game mode</b> shrinks it to GPU, CPU and memory use and the time, or hides it. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus.
+      Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into nine tabs: <b>Music</b> (cover, controls, lyrics, and a wavy seek bar to drag through the song), <b>Controls</b> (volume, brightness, Wi-Fi, Bluetooth, mic, output), a month <b>Calendar</b>, <b>Clock</b> (timers, the stopwatch and alarms), <b>Apps</b> (your pinned apps, folders and websites), <b>Pet</b>, <b>Privacy</b> (which apps use your camera and mic), <b>Devices</b> (the battery of everything connected) and <b>System</b> (Activity Rings for CPU, GPU and RAM, plus live download and upload speeds), plus a button that opens NotchWave. During a full-screen game, <b>game mode</b> shrinks it to GPU, CPU and memory use and the time, or hides it. <b>Classic</b> or <b>floating</b>, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus.
     </td>
     <td width="50%" valign="top">
       <h3>⚡ Moments</h3>
@@ -65,7 +65,7 @@
   <tr>
     <td valign="top">
       <h3>🎤 Word-perfect lyrics</h3>
-      Create your own in <b>Lyrics Studio</b> or use synced lyrics from <a href="https://lrclib.net">lrclib.net</a>. Timing follows each word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>60 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cover Flow, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
+      Create your own in <b>Lyrics Studio</b> or use synced lyrics from <a href="https://lrclib.net">lrclib.net</a>. Timing follows each word when the lyrics carry word timing (estimated by syllable when they don't). Choose from <b>61 styles</b>, including floral lettering in Sakura, glowing 3D Sky Lanterns and a spinning glass Globe. Preview them in Cinema, save your favourites and choose a text size. Hindi lyrics are supported. Music sites in your browser (Spotify, YouTube Music…) work just like apps, with their real album covers, found online when a site sends none. One smooth clock keeps every screen in time, with a <b>Lyrics sync</b> setting for Bluetooth headphones and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song. They fit portrait screens too.
     </td>
     <td valign="top">
       <h3>💿 A living desktop</h3>
@@ -104,15 +104,28 @@
   </tr>
 </table>
 
-## 🎤 Lyrics, 60 ways
+## 🎤 Lyrics, 61 ways
 
 <p align="center">
   <img src="docs/assets/styles.png" alt="Six of the lyric styles: 3D Chrome, Globe, Metro, Tiles, Collage on the silk Cover, and Swirl on Aura" width="100%">
 </p>
 
-Browse the covers in **Lyrics**, filter by family and star a style to keep it in **★ Saved**. The centre cover plays a live preview. All page numbers stay visible, with the current page highlighted.
+Browse the covers in **Lyrics**, filter by family and star a style to keep it in **★ Saved**. Cinema plays the selected style above the controls. Press **Ctrl+K** to search for a style or setting. All page numbers stay visible, with the current page highlighted.
 
-### New in [0.2.3](https://github.com/AyushPandey218/NotchWave/releases/tag/v0.2.3)
+### New in [0.2.4](https://github.com/AyushPandey218/NotchWave/releases/tag/v0.2.4)
+
+**Source Code** types each lyric into a scrolling editor. JavaScript, Python, CSS, comments and the occasional diagnostic popup appear automatically as the song plays. Find it under **Lyrics → Styles → Type**.
+
+<p align="center">
+  <img src="docs/assets/SourceCode.png" width="49%" alt="A lyric being typed into a JavaScript string">
+  <img src="docs/assets/SourceCodePopup.png" width="49%" alt="A lyric inside a diagnostic popup">
+</p>
+
+**Invert Aperture** swaps the moving window and its surroundings. Select Aperture, open **Appearance** and turn on the switch to put your cover outside the frame.
+
+In the notch, **System** shows three Activity Rings and live network speeds. **Devices** puts low batteries first. You can also pause the clock tools under **Notch → Timer & alarms** without losing saved alarms.
+
+### Depth and motion
 
 **Time Freeze** is our 60th lyric style. In **Lyrics → 3D**, watch the camera orbit suspended letters until they line up into a word. Quick verses get short turns and slower passages get wider sweeps.
 
@@ -164,7 +177,7 @@ In **Autumn**, maple leaves drift across the lyrics. **Infinite Zoom** takes you
 | Family | Styles |
 |---|---|
 | **Nature** | Rosefall · Sakura · Sky Lanterns · Autumn · Snow · Rain on Glass · Stars · Cloud · Bubbles |
-| **Type** | Lines · Big Words · Typewriter · Block · Tiles · Ransom Note · Collage · Messages |
+| **Type** | Source Code · Lines · Big Words · Typewriter · Block · Tiles · Ransom Note · Collage · Messages |
 | **Motion** | Bubble Wave · −Z · Match Cut · Word Atlas · Infinite Canvas · Aperture · Tunnel Rush · Pressure · The Architect · Shutter Speed · Infinite Zoom · Dolly Zoom · Z-Axis · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon |
 | **3D** | Time Freeze · Möbius · Perspective · Floating Type · Chrome · Globe · Lens · Fisheye · Gramophone · Cassette |
 | **Effects** | Galaxy · Black Hole · Burn · Hologram · Smoke · Morph · Kaleido · Graffiti |
