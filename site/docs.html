@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotchWave · Docs</title>
+<meta name="description" content="NotchWave docs: getting started, FAQ and troubleshooting, and a full feature reference for the Dynamic Island for Windows.">
+<meta property="og:title" content="NotchWave · Docs">
+<meta property="og:description" content="Getting started, FAQ, troubleshooting and the full feature reference for NotchWave.">
+<meta property="og:image" content="https://ayushpandey218.github.io/NotchWave/assets/social-preview.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0A0A; --panel:#111210; --panel2:#161814; --line:#23261F;
+  --ink:#F4F4F2; --dim:#A3A59E; --faint:#6B6E66;
+  --lime:#C8FF3E; --lime-ink:#0A0A0A; --green:#34C759; --orange:#FF9F0A;
+  --r:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1160px,92vw);margin:0 auto}
+.caps{font-size:12px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--lime)}
+::selection{background:var(--lime);color:var(--lime-ink)}
+code{font-family:"Cascadia Code",Consolas,monospace;font-size:.92em;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--dim)}
+kbd{font-family:inherit;font-size:.88em;background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;color:var(--ink);white-space:nowrap}
+strong{color:var(--ink)}
+.lk{color:var(--lime)}
+
+/* ---------- nav ---------- */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(10,10,10,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand img{width:30px;height:30px;border-radius:8px}
+nav .links{display:flex;gap:24px;margin-left:auto;font-size:14px;color:var(--dim)}
+nav .links a:hover{color:var(--ink)}
+nav .links a.on{color:var(--lime)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;border-radius:999px;transition:transform .15s,box-shadow .2s,background .2s;cursor:pointer;border:0;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-lime{background:var(--lime);color:var(--lime-ink)}
+.btn-lime:hover{box-shadow:0 0 0 6px rgba(200,255,62,.15),0 12px 40px rgba(200,255,62,.25)}
+.btn-sm{padding:9px 16px;font-size:13px}
+.win{width:18px;height:18px;flex:none}
+@media (max-width:760px){nav .links{display:none}nav .btn-sm{margin-left:auto}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:100px 0 30px;text-align:center;overflow:hidden}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.hero .glow.a{width:720px;height:380px;left:50%;top:-200px;transform:translateX(-50%);background:rgba(200,255,62,.14)}
+.hero h1{font-size:clamp(48px,8vw,100px);font-weight:800;letter-spacing:-.055em;line-height:.95;margin-top:30px}
+.hero h1 span{color:var(--lime)}
+.hero p.lead{font-size:clamp(17px,2vw,21px);color:#CFD1CB;max-width:640px;margin:22px auto 0;letter-spacing:-.01em}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.pill-btn{display:inline-flex;align-items:center;padding:11px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-size:14px;font-weight:600;transition:border-color .2s,color .2s}
+.pill-btn:hover{border-color:#3a3f33;color:var(--ink)}
+.pill-btn.lime{border-color:rgba(200,255,62,.4);color:var(--lime)}
+
+/* ---------- sections ---------- */
+section{padding:80px 0 0}
+.head{max-width:720px;margin-bottom:34px}
+.head h2{font-size:clamp(34px,5vw,58px);font-weight:800;letter-spacing:-.045em;line-height:1;margin-top:14px}
+.head p{font-size:17px;color:var(--dim);margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:30px;margin-top:16px}
+.card h3{font-size:21px;letter-spacing:-.02em;margin-bottom:10px}
+.card p{color:var(--dim);font-size:15px}
+.card p+p{margin-top:10px}
+.card ul{color:var(--dim);font-size:15px;padding-left:22px;margin-top:8px}
+.card ul li{margin-top:6px}
+.card ul li::marker{color:var(--lime)}
+.note{margin-top:16px;padding:18px 22px;border-radius:16px;background:var(--panel);border:1px dashed #33372d;color:var(--dim);font-size:14px}
+.note b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--lime-ink);font-weight:800;display:grid;place-items:center}
+.step h3{font-size:19px;margin-top:16px;letter-spacing:-.02em}
+.step p{color:var(--dim);margin-top:6px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+@media (max-width:900px){.steps{grid-template-columns:1fr}}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.tbl th{text-align:left;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:8px 14px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--line);color:var(--dim);vertical-align:top}
+.tbl td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tblwrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 6px;overflow-x:auto}
+@media (max-width:640px){.tbl td:first-child{white-space:normal}}
+
+/* ---------- FAQ ---------- */
+.faq{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0;transition:border-color .2s}
+.q:hover{border-color:#3a3f33}
+.q summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;padding:18px 24px;font-size:16px;font-weight:600}
+.q summary::-webkit-details-marker{display:none}
+.q summary .chev{margin-left:auto;color:var(--faint);transition:transform .25s;flex:none}
+.q[open] .chev{transform:rotate(180deg)}
+.q .a{padding:0 24px 22px;color:var(--dim);font-size:15px}
+.q .a p{margin-top:10px}
+.q .a ul{padding-left:22px;margin-top:8px}
+.q .a li{margin-top:6px}
+.q .a li::marker{color:var(--lime)}
+.q .a b{color:var(--ink)}
+.q .a .lk{color:var(--lime)}
+
+/* ---------- styles table ---------- */
+.family{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px 26px;margin-top:12px}
+.family h3{font-size:16px;color:var(--lime);letter-spacing:.02em}
+.family p{color:var(--dim);font-size:15px;margin-top:8px;line-height:1.8}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--faint);font-size:14px;margin-top:110px}
+footer .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+footer .right{margin-left:auto;display:flex;gap:18px;align-items:center}
+footer a:hover{color:var(--ink)}
+.coffee{background:#FFDD00;color:#0D0C0A;padding:9px 16px;border-radius:999px;font-weight:700;font-size:13px}
+
+/* ---------- reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.1l7.4-1v7.2H3V5.1zm0 13.8l7.4 1v-7.1H3v6.1zm8.2 1.1L21 21.4v-8.6h-9.8v7.2zm0-15.9v7.3H21V2.6l-9.8 1.5z"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></symbol>
+</svg>
+
+<nav id="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="">NotchWave</a>
+    <div class="links"><a class="on" href="docs.html">Docs</a><a href="index.html#features">Features</a><a href="index.html#lyrics">Lyrics</a><a href="index.html#install">Install</a><a href="https://github.com/AyushPandey218/NotchWave">GitHub</a></div>
+    <a class="btn btn-lime btn-sm dl" href="https://github.com/AyushPandey218/NotchWave/releases/latest/download/NotchWaveApp-win-Setup.exe"><svg class="win"><use href="#win"/></svg>Download</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="glow a"></div>
+  <div class="wrap">
+    <div class="caps">Docs</div>
+    <h1>Everything, <span>explained.</span></h1>
+    <p class="lead">Getting started, answers to the questions people actually ask, and a full reference for every feature.</p>
+    <div class="pills">
+      <a class="pill-btn lime" href="#getting-started">Getting started</a>
+      <a class="pill-btn" href="#faq">FAQ &amp; troubleshooting</a>
+      <a class="pill-btn" href="#features">Feature reference</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= GETTING STARTED ================= -->
+<section id="getting-started">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="caps">Getting started</div>
+      <h2>Up in a minute.</h2>
+      <p>NotchWave is a Dynamic Island for Windows: a notch that hangs from the top of your screen, shows what's playing, sings along with synced lyrics, and dresses up your desktop and lock screen.</p>
+    </div>
+    <div class="note rv"><b>Requirements:</b> Windows 10 (build 1809) or Windows 11, x64. No admin rights needed.</div>
+    <div class="steps">
+      <div class="step rv"><div class="n">1</div><h3>Download</h3><p>Get <code>NotchWaveApp-win-Setup.exe</code> from the <a class="lk" href="https://github.com/AyushPandey218/NotchWave/releases/latest">latest release</a> and run it.</p></div>
+      <div class="step rv"><div class="n">2</div><h3>Let it install</h3><p>There's no wizard. NotchWave's splash and its progress bar show while it installs, then it starts.</p></div>
+      <div class="step rv"><div class="n">3</div><h3>It updates itself</h3><p>Checks run every few hours. Updates download quietly so you can restart into them whenever you like — from the tray menu or <strong>Settings → Updates</strong>.</p></div>
+    </div>
+    <div class="note rv"><b>Seeing "Windows protected your PC"?</b> NotchWave is free and not code-signed, so Windows SmartScreen may warn on first run. Click <b>More info → Run anyway</b>. That's expected.</div>
+
+    <div class="grid2">
+      <div class="card rv">
+        <h3>First launch</h3>
+        <p>NotchWave lives in the <strong>tray</strong>. Left-click the tray icon to open the main window; right-click for a menu with open, lock, notch on/off, timer, stopwatch, alarms, check for updates and quit.</p>
+        <p><strong>Hover over the top of your screen</strong> and the notch opens. Scroll over it to flip through its nine tabs. Play something — Spotify, a browser tab or any media app — and the notch picks it up automatically.</p>
+      </div>
+      <div class="card rv">
+        <h3>Where things are</h3>
+        <p><strong>Settings → Sound</strong> — switch output devices, set master and per-app volume.</p>
+        <p><strong>Settings → Weather</strong> — NotchWave finds your city automatically via Windows location or your connection.</p>
+        <p><strong>Lyrics → Lyrics Studio</strong> — write and time your own lyrics when the online ones are missing or off.</p>
+        <p><strong>Settings → Effects</strong> — Best, Balanced or Light, to fit your PC's performance.</p>
+      </div>
+    </div>
+
+    <div class="tblwrap rv">
+      <table class="tbl">
+        <tr><th>Do this</th><th>How</th></tr>
+        <tr><td>Open the notch</td><td>Hover over the top of the screen</td></tr>
+        <tr><td>Switch tabs</td><td>Scroll over the open notch</td></tr>
+        <tr><td>Lock the screen</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd></td></tr>
+        <tr><td>Fix lyrics timing</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd></td></tr>
+        <tr><td>Search styles &amp; settings</td><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td></tr>
+        <tr><td>Timer, stopwatch, alarms</td><td>Clock tab, or right-click the tray icon</td></tr>
+        <tr><td>Pin apps</td><td>Apps tab — up to eight apps, folders and websites</td></tr>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <div class="card rv">
+        <h3>Uninstall</h3>
+        <p>Use any of these — all three use Velopack's bundled uninstaller:</p>
+        <ul>
+          <li><strong>Windows Settings → Apps → Installed apps → NotchWave → Uninstall</strong></li>
+          <li>Control Panel's <strong>Programs and Features</strong></li>
+          <li><strong>Settings → Uninstall NotchWave</strong> inside the app</li>
+        </ul>
+        <p style="margin-top:12px">Your settings and lyric timing are kept if you reinstall.</p>
+      </div>
+      <div class="card rv">
+        <h3>Something not working?</h3>
+        <p><strong>Settings → Help → Report a problem</strong> opens a GitHub issue already filled in with your setup and the log, for you to finish and send.</p>
+        <p style="margin-top:12px">Keep reading the <a class="lk" href="#faq">FAQ</a> or the <a class="lk" href="#features">feature reference</a> below.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="faq">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="caps">FAQ &amp; troubleshooting</div>
+      <h2>Answers, for real.</h2>
+      <p>Everything people actually ask, grouped by topic.</p>
+    </div>
+    <div class="faq rv">
+      <details class="q" open>
+        <summary>"Windows protected your PC" pops up<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>NotchWave is not code-signed, so SmartScreen shows this warning on first run. Click <b>More info → Run anyway</b>. That's expected — the download is the official installer from GitHub Releases.</p></div>
+      </details>
+      <details class="q">
+        <summary>I ran the installer but NotchWave didn't start<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>Check your tray. If it's missing, launch <code>%LOCALAPPDATA%\NotchWaveApp\NotchWave.exe</code> yourself. Start-menu and desktop shortcuts are created by a separate helper after launch (10-second timeout), so if Windows' shell was busy they may not appear — shortcut creation retries on the next launch.</p></div>
+      </details>
+      <details class="q">
+        <summary>Do I need admin rights?<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>No. The install runs without admin rights, and updates too.</p></div>
+      </details>
+      <details class="q">
+        <summary>The notch isn't showing anything while I play music<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>NotchWave reads Windows' media session controls, so it picks up anything actively playing: Spotify (desktop or web), YouTube Music, YouTube, and most media apps. If nothing shows:</p>
+        <ul>
+          <li>Make sure something is actually playing (not just paused).</li>
+          <li>Check the notch is enabled: right-click the tray icon and make sure the notch is on.</li>
+          <li>Try <b>Settings → Help → Report a problem</b> if it persists — it collects your setup and log automatically.</li>
+        </ul></div>
+      </details>
+      <details class="q">
+        <summary>The notch covers my taskbar / I can't find it<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>The notch hangs from the top of the screen. It can be set to <b>Classic</b> or <b>floating</b>, any size, and it follows your mouse across displays or stays put — all in Settings. It stays above normal and maximized windows without taking focus.</p></div>
+      </details>
+      <details class="q">
+        <summary>Game mode<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>During a full-screen game, the notch shrinks to GPU, CPU and memory use plus the time — or hides completely. Configure it in Settings.</p></div>
+      </details>
+      <details class="q">
+        <summary>No lyrics found for a song<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>Lyrics come from <a class="lk" href="https://lrclib.net">lrclib.net</a> with a local cache. If a song has none online, open <b>Lyrics → Lyrics Studio</b> and write your own. Your saved version always takes priority over cached and online lyrics.</p></div>
+      </details>
+      <details class="q">
+        <summary>Lyrics are out of sync<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><ul>
+          <li><b>Globally</b> (e.g. with Bluetooth headphones): use the <b>Lyrics sync</b> setting in Settings.</li>
+          <li><b>For one song</b>: press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to shift this song's lyrics 0.1 s earlier/later — the correction is remembered.</li>
+          <li><b>Word-by-word timing</b>: lyrics that carry word timing follow each word exactly; others are estimated by syllable. For precision, fix the timing in Lyrics Studio.</li>
+        </ul></div>
+      </details>
+      <details class="q">
+        <summary>Can I use Hindi lyrics?<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>Yes, Hindi lyrics are supported.</p></div>
+      </details>
+      <details class="q">
+        <summary>How do I import my own lyrics?<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>Lyrics Studio imports and exports TXT, LRC, enhanced LRC (.elrc) and SRT. Drafts and finished songs stay in <code>%LOCALAPPDATA%\NotchWave\LyricsStudio</code>.</p></div>
+      </details>
+      <details class="q">
+        <summary>The desktop scene disappeared<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>The living desktop fades in when music starts and fades back to your normal wallpaper a few seconds after you pause. If music is playing and nothing appears, check the desktop scene setting in Settings.</p></div>
+      </details>
+      <details class="q">
+        <summary>Other monitors look different<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>By default, other monitors show the album art and song progress on the same background. You can set them to plain black or white in Settings.</p></div>
+      </details>
+      <details class="q">
+        <summary>Snowfall isn't showing<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>Snowfall is a winter option in Settings. It works over any wallpaper (live ones too) and every window but NotchWave's own.</p></div>
+      </details>
+      <details class="q">
+        <summary>The lock screen looks wrong<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>Lock and unlock with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>. On the lock screen, Space or a click swaps between the clock and the lyrics; press twice or press <kbd>Esc</kbd> to dismiss. Edge lighting on the lock screen can be enabled independently of notch lyrics in Settings.</p></div>
+      </details>
+      <details class="q">
+        <summary>NotchWave is slowing things down<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p><b>Settings → Effects</b> offers <b>Best</b>, <b>Balanced</b> and <b>Light</b> — choose Light for fewer animations and a lighter frame rate. Every animation runs in step with your display either way.</p></div>
+      </details>
+      <details class="q">
+        <summary>What are the green and orange dots?<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>Green and orange dots in the notch report camera and microphone activity. Microphone activity comes from live Windows capture sessions; camera activity uses Windows usage records checked against running apps, so stale records from exited apps are ignored. The <b>Privacy</b> tab shows which apps are using your camera and mic.</p><p>Some protected apps and drivers may not expose activity.</p></div>
+      </details>
+      <details class="q">
+        <summary>How do I update?<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p>NotchWave checks GitHub releases every few hours and downloads updates quietly. Restart into the new version from the tray menu or <b>Settings → Updates</b>. If a check ever fails it gives up cleanly and retries later — it never gets stuck.</p></div>
+      </details>
+      <details class="q">
+        <summary>Reporting problems<svg class="chev" width="16" height="16"><use href="#chev"/></svg></summary>
+        <div class="a"><p><b>Settings → Help → Report a problem</b> opens a GitHub issue already filled in with your setup and the log, for you to finish and send.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section id="features">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="caps">Feature reference</div>
+      <h2>Every feature,<br>in full.</h2>
+    </div>
+
+    <div class="card rv">
+      <h3>The notch</h3>
+      <p>Hangs from the top of your screen with the line being sung, the time and the weather. Hover and it opens into nine tabs:</p>
+      <div class="tblwrap" style="margin-top:14px;border:0;background:var(--panel2)">
+        <table class="tbl">
+          <tr><th>Tab</th><th>What's in it</th></tr>
+          <tr><td>Music</td><td>Album cover, playback controls, lyrics, and a wavy seek bar to drag through the song</td></tr>
+          <tr><td>Controls</td><td>Volume, brightness, Wi-Fi, Bluetooth, mic, output</td></tr>
+          <tr><td>Calendar</td><td>A month calendar, plus reminders like "Lecture in 10 min" from any Google or Outlook iCal link</td></tr>
+          <tr><td>Clock</td><td>Timers, the stopwatch and alarms</td></tr>
+          <tr><td>Apps</td><td>Up to eight pinned apps, folders and websites, each with its own icon</td></tr>
+          <tr><td>Pet</td><td>Your pet — pat it, feed it, dance, put it to bed</td></tr>
+          <tr><td>Privacy</td><td>Which apps are using your camera and microphone</td></tr>
+          <tr><td>Devices</td><td>Battery levels of everything connected, low batteries first</td></tr>
+          <tr><td>System</td><td>Activity Rings for CPU, GPU and RAM, plus live download and upload speeds</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:14px"><strong>Modes and placement:</strong> Classic or floating, any size; follows your mouse across displays or stays put; stays above normal and maximized windows without taking focus.</p>
+      <p><strong>Game mode:</strong> during a full-screen game, the notch shrinks to GPU, CPU and memory use and the time — or hides completely.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card rv">
+        <h3>Moments</h3>
+        <ul>
+          <li><strong>Camera and mic dots</strong> — green and orange dots report camera and microphone activity, checked against running apps.</li>
+          <li><strong>Device batteries</strong> — earbuds or a controller show their battery as they connect.</li>
+          <li><strong>Timer, stopwatch and alarms</strong> surface in moments too.</li>
+          <li><strong>Calendar reminders</strong> — e.g. "Lecture in 10 min" from any Google or Outlook iCal link.</li>
+        </ul>
+      </div>
+      <div class="card rv">
+        <h3>A living desktop</h3>
+        <p>While music plays, a layer slides in behind your icons: <strong>Turntable</strong>, <strong>Sleeve</strong>, a 3D <strong>Gramophone</strong>, an <strong>Aura</strong> of the album's colours, or full-screen <strong>Lyrics</strong>. It fades in when the music starts and fades back to your wallpaper when you pause.</p>
+        <p><strong>Snowfall (winter):</strong> snow on your desktop all the time, swept along by your mouse — and snow that settles on windows, icons and the taskbar. Roll a snowball by moving slowly; burst it into powder with a quick swipe.</p>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <h3>Word-perfect lyrics</h3>
+      <p>Timing follows each word when the lyrics carry word timing (estimated by syllable when they don't). One smooth clock keeps every screen in time.</p>
+      <ul>
+        <li><strong>Lyrics sync</strong> setting for Bluetooth headphones, and <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd> to fix a single song.</li>
+        <li><strong>Cinema</strong> plays the selected style above the controls.</li>
+        <li><kbd>Ctrl</kbd>+<kbd>K</kbd> searches styles and settings.</li>
+        <li>Lyrics fit portrait screens too, and browser music sites (Spotify, YouTube Music, YouTube) work just like apps, with real album covers.</li>
+      </ul>
+    </div>
+
+    <div class="card rv">
+      <h3>Lyrics Studio</h3>
+      <p>Missing lyrics or off timing? Open <strong>Lyrics → Lyrics Studio</strong>. Start with the current song or open a lyric file from <strong>My lyrics</strong>.</p>
+      <div class="steps" style="margin-top:16px">
+        <div class="step"><div class="n">1</div><h3>Write</h3><p>One line at a time or paste the whole song. Press <kbd>Enter</kbd> for a new line. Drafts save automatically on this PC.</p></div>
+        <div class="step"><div class="n">2</div><h3>Focus</h3><p>Press <kbd>Enter</kbd> to play and tap <kbd>Space</kbd> when the highlighted line or word starts. <kbd>Backspace</kbd> undoes a cue. <kbd>←</kbd> / <kbd>→</kbd> seek five seconds.</p></div>
+        <div class="step"><div class="n">3</div><h3>Use lyrics</h3><p>Saves the timing, then <strong>Back to Lyrics</strong> to choose a style. Your saved version takes priority over cached and online lyrics.</p></div>
+      </div>
+      <p style="margin-top:14px">Import or export TXT, LRC, enhanced LRC (.elrc) and SRT. Drafts and finished songs stay in <code>%LOCALAPPDATA%\NotchWave\LyricsStudio</code>.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card rv">
+        <h3>Lyric size and colour</h3>
+        <p><strong>Size:</strong> Small, Medium or Large in any style.</p>
+        <p><strong>Colour:</strong> Black backgrounds use white lyrics and white backgrounds use dark lyrics. Cover and Aura bring out richer colours from the album artwork, or you can pick your own.</p>
+      </div>
+      <div class="card rv">
+        <h3>Edge Lighting</h3>
+        <p>Four ways to light the edges of your screen during lyrics: <strong>Steady</strong> (even glow), <strong>Flow</strong> (travels clockwise), <strong>Ocean</strong> (waves) and <strong>Halo</strong> (a highlight orbits). Choose <strong>Album</strong>, <strong>Custom</strong> or <strong>Rainbow</strong>, adjust brightness and width, and enable it on the notch or the lock screen independently.</p>
+      </div>
+    </div>
+
+    <div class="card rv">
+      <h3>62 styles, six families</h3>
+      <p>Browse the covers in <strong>Lyrics</strong>, filter by family and star a style to keep it in <strong>★ Saved</strong>.</p>
+      <div class="family"><h3>Nature</h3><p>Rosefall · Sakura · Sky Lanterns · Autumn · Snow · Rain on Glass · Stars · Cloud · Bubbles</p></div>
+      <div class="family"><h3>Type</h3><p>Unfold · Source Code · Lines · Big Words · Typewriter · Block · Tiles · Ransom Note · Collage · Messages</p></div>
+      <div class="family"><h3>Motion</h3><p>Bubble Wave · −Z · Match Cut · Word Atlas · Infinite Canvas · Aperture · Tunnel Rush · Pressure · The Architect · Shutter Speed · Infinite Zoom · Dolly Zoom · Z-Axis · Swirl · String · Smear · Portal · Slot · Origami · Metro · Ribbon</p></div>
+      <div class="family"><h3>3D</h3><p>Time Freeze · Möbius · Perspective · Floating Type · Chrome · Globe · Lens · Fisheye · Gramophone · Cassette</p></div>
+      <div class="family"><h3>Effects</h3><p>Galaxy · Black Hole · Burn · Hologram · Smoke · Morph · Kaleido · Graffiti</p></div>
+      <div class="family"><h3>Retro</h3><p>Code Rain · Code Wave · ASCII Cover · LED Board</p></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card rv">
+        <h3>NotchWave Lock</h3>
+        <p><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>, or after you've been away: a full-screen clock with the song's lyrics and its vinyl spinning over a progress bar, in black and white (and with Rain on Glass, rain on every screen).</p>
+        <p>One background for the whole screen: <strong>Aura</strong>, <strong>Cover</strong>, <strong>Black</strong>, <strong>White</strong>, your desktop or a picture. Lock and unlock clicks, like a phone; every other screen matches.</p>
+      </div>
+      <div class="card rv">
+        <h3>A pet that's yours</h3>
+        <p>A little 3D friend in the notch, in the album's colour or one you pick, with a name and something to wear: headphones, sunglasses, a party hat, a crown or a bow.</p>
+        <p>It hops to the beat, follows your mouse, nods along when you type, celebrates when a timer ends, wakes up for alarms, asks you to take a break after 50 minutes, and naps when it's quiet.</p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card rv">
+        <h3>Clock &amp; quick launch</h3>
+        <p>Start a timer or the stopwatch and set <strong>alarms</strong> right from the notch — an alarm rings once with a chime and survives a restart.</p>
+        <p>Pin up to eight apps, folders and websites in the <strong>Apps</strong> tab and open them with a click. The clock tools can be paused under <strong>Notch → Timer &amp; alarms</strong> without losing saved alarms.</p>
+      </div>
+      <div class="card rv">
+        <h3>Sound, weather, effects &amp; updates</h3>
+        <p><strong>Settings → Sound</strong> — switch output devices and set master and per-app volume with live meters. <strong>Settings → Weather</strong> — finds your city on its own.</p>
+        <p><strong>Effects:</strong> Best, Balanced or Light — choose the frame rate and how much moves. <strong>Updates:</strong> checks GitHub releases every few hours, downloads quietly, restart into it from the tray or <strong>Settings → Updates</strong>.</p>
+      </div>
+    </div>
+
+    <div class="tblwrap rv">
+      <table class="tbl">
+        <tr><th>Do this</th><th>To</th></tr>
+        <tr><td>Hover the notch</td><td>Open it</td></tr>
+        <tr><td>Left-click the tray icon</td><td>Open NotchWave</td></tr>
+        <tr><td>Right-click the tray icon</td><td>A menu: open · lock · notch on/off · timer · stopwatch · alarms · check for updates · quit</td></tr>
+        <tr><td>Scroll over the open notch</td><td>Next or previous tab</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd></td><td>NotchWave Lock</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>[</kbd> / <kbd>]</kbd></td><td>This song's lyrics 0.1 s earlier / later (remembered)</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Search styles and settings</td></tr>
+        <tr><td>On the lock screen: <kbd>Space</kbd> or a click</td><td>Switch between the clock and the lyrics</td></tr>
+        <tr><td>On the lock screen: press twice, or <kbd>Esc</kbd></td><td>Dismiss</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="">NotchWave</a>
+    <span>Made by Ayush Pandey · inspired by the Dynamic Island</span>
+    <div class="right">
+      <a href="https://github.com/AyushPandey218/NotchWave/releases">Releases</a>
+      <a href="https://github.com/AyushPandey218/NotchWave">GitHub</a>
+      <a class="coffee" href="https://buymeacoffee.com/ayush_wg218">☕ Buy me a coffee</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ----- the latest release: point download buttons at the exact file -----
+const REPO = 'AyushPandey218/NotchWave', SETUP = 'NotchWaveApp-win-Setup.exe';
+fetch(`https://api.github.com/repos/${REPO}/releases?per_page=100`).then(r => r.ok ? r.json() : Promise.reject()).then(list => {
+  const latest = list.find(r => !r.draft && !r.prerelease);
+  if (!latest) return;
+  const asset = latest.assets.find(a => a.name === SETUP);
+  if (asset) document.querySelectorAll('a.dl').forEach(a => a.href = asset.browser_download_url);
+}).catch(() => {});
+
+// ----- nav turns solid on scroll (page already starts solid) -----
+// ----- reveal on scroll -----
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(e => io.observe(e));
+</script>
+</body>
+</html>
